@@ -85,6 +85,23 @@ const sliderThumb: CssRuleObject = {
   cursor: "pointer",
 };
 
+/* ---- skeleton placeholders ---- */
+
+/* Shared surface for ui-skeleton and its shapes. The border is a neutral
+   mix strong enough to identify the placeholder; the shimmer itself is only
+   a moving gradient and the emitter stops it under reduced motion. */
+const skeletonVisual: CssRuleObject = {
+  "box-sizing": "border-box",
+  border: "1px solid color-mix(in oklab, var(--ui-border) 55%, var(--ui-surface-fg))",
+  "background-color": "var(--ui-skeleton-bg, var(--ui-surface-muted))",
+  "background-image":
+    "linear-gradient(90deg, transparent 0%, color-mix(in oklab, var(--ui-surface-fg) 12%, transparent) 50%, transparent 100%)",
+  "background-size": "200% 100%",
+  "background-position": "200% 0",
+  "background-repeat": "no-repeat",
+  animation: "ui-skeleton-shimmer 1.6s linear infinite",
+};
+
 /* ---- text fields (input / textarea / select) ---- */
 
 const fieldBase: CssRuleObject = {
@@ -1630,17 +1647,51 @@ export const defaultAdapter = defineAdapter({
       },
     },
     /* ui-skeleton: a placeholder block while content loads. Mark it
-       aria-hidden and put aria-busy on the region that is loading. */
+       aria-hidden and put aria-busy on the region that is loading. The
+       medium size is the default; ui-sm and ui-lg set only the height hook. */
     skeleton: {
       base: {
+        ...skeletonVisual,
         display: "block",
-        "box-sizing": "border-box",
         width: "var(--ui-skeleton-w, 100%)",
         height: "var(--ui-skeleton-h, 1rem)",
-        "border-radius": "calc(var(--ui-radius) * 0.75)",
-        "background-color": "var(--ui-skeleton-bg, color-mix(in oklab, var(--ui-surface-fg) 12%, transparent))",
-        animation: "ui-pulse 1.5s ease-in-out infinite",
-        "@media (prefers-reduced-motion: reduce)": { animation: "none" },
+        "border-radius": "var(--ui-skeleton-radius, calc(var(--ui-radius) * 0.75))",
+      },
+      sizes: {
+        sm: { "--ui-skeleton-h": "0.75rem" },
+        lg: { "--ui-skeleton-h": "1.5rem" },
+      },
+    },
+    /* ui-skeleton-text: a line of text. Its height follows the local font
+       size unless --ui-skeleton-h or a size class sets it. */
+    "skeleton-text": {
+      base: {
+        ...skeletonVisual,
+        display: "block",
+        width: "var(--ui-skeleton-w, 100%)",
+        height: "var(--ui-skeleton-h, 1em)",
+        "border-radius": "var(--ui-skeleton-radius, calc(var(--ui-radius) * 0.5))",
+      },
+      sizes: {
+        sm: { "--ui-skeleton-h": "0.75em" },
+        lg: { "--ui-skeleton-h": "1.25em" },
+      },
+    },
+    /* ui-skeleton-circle: an avatar-shaped placeholder. Width and height are
+       the same unless the consumer deliberately sets both hooks. */
+    "skeleton-circle": {
+      base: {
+        ...skeletonVisual,
+        display: "inline-block",
+        "flex-shrink": "0",
+        width: "var(--ui-skeleton-w, 2.5rem)",
+        height: "var(--ui-skeleton-h, var(--ui-skeleton-w, 2.5rem))",
+        "vertical-align": "middle",
+        "border-radius": "var(--ui-skeleton-radius, 9999px)",
+      },
+      sizes: {
+        sm: { "--ui-skeleton-w": "1.75rem" },
+        lg: { "--ui-skeleton-w": "3.5rem" },
       },
     },
     /* ui-spinner: a busy indicator. A ring whose arc is the intent colour.
@@ -2086,6 +2137,10 @@ export const defaultAdapter = defineAdapter({
 export const defaultKeyframes: Record<string, CssRuleObject> = {
   spin: { to: { transform: "rotate(360deg)" } },
   pulse: { "50%": { opacity: "0.55" } },
+  "skeleton-shimmer": {
+    from: { "background-position": "200% 0" },
+    to: { "background-position": "-200% 0" },
+  },
   "progress-slide": {
     from: { "background-position": "0% 0" },
     to: { "background-position": "100% 0" },

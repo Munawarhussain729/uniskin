@@ -214,6 +214,20 @@ const alertIntent = {
 /* the arc already follows the intent colour; stating it makes the slot explicit */
 const spinnerIntent = { "--ui-spinner-color": "var(--ui-c-text)" };
 
+/* sizes are variables so consumers can still pin --ui-skeleton-w/-h inline */
+const skeletonSizes = {
+  sm: { "--ui-skeleton-h": "0.75rem" },
+  lg: { "--ui-skeleton-h": "1.5rem" },
+};
+const skeletonTextSizes = {
+  sm: { "--ui-skeleton-h": "0.75em" },
+  lg: { "--ui-skeleton-h": "1.25em" },
+};
+const skeletonCircleSizes = {
+  sm: { "--ui-skeleton-w": "2rem" },
+  lg: { "--ui-skeleton-w": "3.5rem" },
+};
+
 export default defineAdapter({
   name: "bootstrap",
   /* Uniskin's own switches (.dark, [data-theme="dark"]) plus Bootstrap's */
@@ -515,11 +529,21 @@ export default defineAdapter({
     /* ---- .placeholder / .placeholder-glow --------------------------- */
     skeleton: {
       base: {
-        "--ui-skeleton-bg": "var(--bs-secondary-color, color-mix(in oklab, var(--ui-surface-fg) 75%, transparent))",
-        opacity: "0.5",
-        "border-radius": "var(--bs-border-radius, 0.375rem)",
-        "min-height": "1em",
+        "--ui-skeleton-bg": "var(--ui-surface-muted)",
+        "--ui-skeleton-radius": "var(--bs-border-radius, 0.375rem)",
       },
+      sizes: skeletonSizes,
+    },
+    "skeleton-text": {
+      base: {
+        "--ui-skeleton-bg": "var(--ui-surface-muted)",
+        "--ui-skeleton-radius": "var(--bs-border-radius-sm, 0.25rem)",
+      },
+      sizes: skeletonTextSizes,
+    },
+    "skeleton-circle": {
+      base: { "--ui-skeleton-bg": "var(--ui-surface-muted)" },
+      sizes: skeletonCircleSizes,
     },
     /* Bootstrap .popover: max-width 276px, 0.5rem 1rem body padding */
     popover: {

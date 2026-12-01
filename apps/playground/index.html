@@ -814,7 +814,33 @@
       <button class="ui-button ui-outline" popovertarget="pop-b">Top end</button>
       <div class="ui-popover ui-sm" id="pop-b" popover data-placement="top-end" aria-label="Hint">Small, above, end-aligned.</div>
     </div>
-    <h2 class="group">Avatar, skeleton, spinner, separator</h2>
+    <h2 class="group">Skeleton</h2>
+    <div id="skeleton-section" style="display:grid;gap:.75rem;max-width:34rem">
+      <p role="status" class="hint" style="margin:0">Loading content…</p>
+      <div id="skeleton-demo" aria-busy="true">
+        <div class="ui-card">
+          <div class="ui-card-body" style="display:grid;gap:1rem">
+            <div style="display:flex;gap:.75rem;align-items:center;flex-wrap:wrap">
+              <span class="ui-skeleton-circle ui-sm" aria-hidden="true"></span>
+              <span class="ui-skeleton-circle" aria-hidden="true"></span>
+              <span class="ui-skeleton-circle ui-lg" aria-hidden="true"></span>
+              <div style="display:grid;gap:.5rem;flex:1;min-width:10rem">
+                <span class="ui-skeleton-text ui-sm" aria-hidden="true" style="--ui-skeleton-w:38%"></span>
+                <span class="ui-skeleton-text" aria-hidden="true" style="--ui-skeleton-w:72%"></span>
+                <span class="ui-skeleton-text ui-lg" aria-hidden="true" style="--ui-skeleton-w:55%"></span>
+              </div>
+            </div>
+            <div style="display:grid;gap:.5rem">
+              <span class="ui-skeleton ui-sm" aria-hidden="true" style="--ui-skeleton-w:42%"></span>
+              <span class="ui-skeleton" aria-hidden="true" style="--ui-skeleton-w:68%"></span>
+              <span class="ui-skeleton ui-lg" aria-hidden="true"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <h2 class="group">Avatar, spinner, separator</h2>
     <div id="small-demo" style="display:grid;gap:1rem;max-width:30rem">
       <div style="display:flex;gap:.5rem;align-items:center;flex-wrap:wrap">
         <span class="ui-avatar ui-sm" role="img" aria-label="Ada Lovelace">AL</span>
@@ -828,11 +854,6 @@
         <span class="ui-avatar ui-soft ui-danger" role="img" aria-label="Soft danger">SD</span>
         <span class="ui-avatar ui-outline ui-primary" role="img" aria-label="Outline primary">OP</span>
         <span class="ui-avatar" id="avatar-img"><img alt="Pixel" src="data:image/gif;base64,R0lGODlhAQABAIAAAAUEBAAAACwAAAAAAQABAAACAkQBADs="></span>
-      </div>
-      <div aria-busy="true" id="skeleton-demo" style="display:grid;gap:.5rem">
-        <span class="ui-skeleton" aria-hidden="true" style="--ui-skeleton-h:1.5rem;--ui-skeleton-w:40%"></span>
-        <span class="ui-skeleton" aria-hidden="true"></span>
-        <span class="ui-skeleton" aria-hidden="true" style="--ui-skeleton-w:75%"></span>
       </div>
       <div id="spinner-demo" style="display:flex;gap:.75rem;align-items:center;flex-wrap:wrap">
         <span class="ui-spinner ui-sm" role="status" aria-label="Loading, small"></span>

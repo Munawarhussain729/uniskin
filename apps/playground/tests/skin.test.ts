@@ -79,7 +79,9 @@ const COMPONENTS: Record<string, Slots> = {
   "menu-label": {},
   "menu-separator": {},
   avatar: { intents: true, styles: ["outline", "soft"], sizes: true },
-  skeleton: {},
+  skeleton: { sizes: true },
+  "skeleton-text": { sizes: true },
+  "skeleton-circle": { sizes: true },
   spinner: { intents: true, sizes: true },
   popover: { sizes: true },
   separator: {},
@@ -901,10 +903,30 @@ describe("ui-avatar / ui-skeleton / ui-separator (roadmap 0.8.0)", () => {
     expect(ruleBlock(css, ".ui-avatar.ui-lg")).not.toContain("width:");
   });
 
-  it("the skeleton pulses and stops under reduced motion", () => {
-    const sk = ruleBlock(skin("default"), ".ui-skeleton");
-    expect(sk).toContain("ui-pulse");
-    expect(sk).toMatch(/prefers-reduced-motion: reduce\)\s*\{[^}]*animation: none/);
+  it("the skeleton shimmers with a gradient, and sizes only set variables", () => {
+    const css = skin("default");
+    const sk = ruleBlock(css, ".ui-skeleton");
+    expect(sk).toContain("ui-skeleton-shimmer");
+    expect(sk).toContain("background-image");
+    expect(sk).toContain("--ui-skeleton-radius");
+    expect(ruleBlock(css, ".ui-skeleton.ui-lg")).toContain("--ui-skeleton-h");
+    expect(ruleBlock(css, ".ui-skeleton.ui-lg")).not.toMatch(/(^|\s)(width|height):/);
+  });
+
+  it("the text and circle shapes have their own geometry and sizes", () => {
+    const css = skin("default");
+    expect(ruleBlock(css, ".ui-skeleton-text")).toContain("height: var(--ui-skeleton-h, 1em)");
+    expect(ruleBlock(css, ".ui-skeleton-text.ui-lg")).toContain("--ui-skeleton-h");
+    const circle = ruleBlock(css, ".ui-skeleton-circle");
+    expect(circle).toContain("width: var(--ui-skeleton-w, 2.5rem)");
+    expect(circle).toContain("height: var(--ui-skeleton-h, var(--ui-skeleton-w, 2.5rem))");
+    expect(circle).toContain("border-radius: var(--ui-skeleton-radius, 9999px)");
+    expect(ruleBlock(css, ".ui-skeleton-circle.ui-lg")).toContain("--ui-skeleton-w");
+  });
+
+  it("the skeleton shimmer stops under reduced motion", () => {
+    for (const cls of [".ui-skeleton", ".ui-skeleton-text", ".ui-skeleton-circle"])
+      expect(ruleBlock(skin("default"), cls)).toMatch(/prefers-reduced-motion: reduce\)\s*\{[^}]*animation: none/);
   });
 
   it("the separator has a vertical form on aria-orientation and data-orientation", () => {
@@ -913,12 +935,13 @@ describe("ui-avatar / ui-skeleton / ui-separator (roadmap 0.8.0)", () => {
     expect(sep).toContain('[data-orientation="vertical"]');
   });
 
-  it('prefix: "uk" renames all three and the pulse keyframes', () => {
+  it('prefix: "uk" renames the avatar, skeleton shapes, separator and shimmer keyframes', () => {
     const css = compileWithFiles(
-      { "index.html": '<span class="uk-avatar">A</span><i class="uk-skeleton"></i><hr class="uk-separator">' },
+      { "index.html": '<span class="uk-avatar">A</span><i class="uk-skeleton"></i><i class="uk-skeleton-text"></i><i class="uk-skeleton-circle"></i><hr class="uk-separator">' },
       'prefix: "uk";',
     );
-    for (const c of [".uk-avatar", ".uk-skeleton", ".uk-separator", "uk-pulse"]) expect(css).toContain(c);
+    for (const c of [".uk-avatar", ".uk-skeleton", ".uk-skeleton-text", ".uk-skeleton-circle", ".uk-separator", "uk-skeleton-shimmer"])
+      expect(css).toContain(c);
     expect(css).not.toMatch(/\.ui-/);
   });
 });

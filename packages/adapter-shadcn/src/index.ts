@@ -67,6 +67,20 @@ const uiMap = {
 /* the arc already follows the intent colour; stating it makes the slot explicit */
 const spinnerIntent = { "--ui-spinner-color": "var(--ui-c-text)" };
 
+/* sizes are variables so consumers can still pin --ui-skeleton-w/-h inline */
+const skeletonSizes = {
+  sm: { "--ui-skeleton-h": "0.75rem" },
+  lg: { "--ui-skeleton-h": "1.5rem" },
+};
+const skeletonTextSizes = {
+  sm: { "--ui-skeleton-h": "0.75em" },
+  lg: { "--ui-skeleton-h": "1.25em" },
+};
+const skeletonCircleSizes = {
+  sm: { "--ui-skeleton-w": "1.75rem" },
+  lg: { "--ui-skeleton-w": "3.5rem" },
+};
+
 export default defineAdapter({
   name: "shadcn",
   darkTokens: {
@@ -273,7 +287,18 @@ export default defineAdapter({
         "font-weight": "500",
       },
     },
-    skeleton: { base: { "--ui-skeleton-bg": "hsl(var(--accent))", "border-radius": "calc(var(--ui-radius) - 2px)" } },
+    skeleton: {
+      base: { "--ui-skeleton-bg": "hsl(var(--accent))", "--ui-skeleton-radius": "calc(var(--ui-radius) - 2px)" },
+      sizes: skeletonSizes,
+    },
+    "skeleton-text": {
+      base: { "--ui-skeleton-bg": "hsl(var(--accent))", "--ui-skeleton-radius": "calc(var(--ui-radius) - 4px)" },
+      sizes: skeletonTextSizes,
+    },
+    "skeleton-circle": {
+      base: { "--ui-skeleton-bg": "hsl(var(--accent))" },
+      sizes: skeletonCircleSizes,
+    },
     /* shadcn PopoverContent: w-72 p-4, rounded-md border bg-popover shadow-md */
     popover: {
       base: { "--ui-popover-w": "18rem", "--ui-popover-pad": "1rem", "--ui-popover-shadow": "0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1)" },

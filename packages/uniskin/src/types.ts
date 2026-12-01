@@ -100,6 +100,8 @@ export const VOCABULARY = [
   "menu-separator",
   "avatar",
   "skeleton",
+  "skeleton-text",
+  "skeleton-circle",
   "spinner",
   "popover",
   "separator",

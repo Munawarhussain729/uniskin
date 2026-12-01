@@ -204,6 +204,20 @@ const alertIntent = {
 /* the arc already follows the intent colour; stating it makes the slot explicit */
 const spinnerIntent = { "--ui-spinner-color": "var(--ui-c-text)" };
 
+/* sizes are variables so consumers can still pin --ui-skeleton-w/-h inline */
+const skeletonSizes = {
+  sm: { "--ui-skeleton-h": "0.75rem" },
+  lg: { "--ui-skeleton-h": "1.5rem" },
+};
+const skeletonTextSizes = {
+  sm: { "--ui-skeleton-h": "0.75em" },
+  lg: { "--ui-skeleton-h": "1.25em" },
+};
+const skeletonCircleSizes = {
+  sm: { "--ui-skeleton-w": "32px" },
+  lg: { "--ui-skeleton-w": "48px" },
+};
+
 export default defineAdapter({
   name: "radix",
   darkRootSelector: '.dark, .dark-theme, [data-theme="dark"]',
@@ -466,7 +480,16 @@ export default defineAdapter({
 
     /* ---- Skeleton: gray-3 block, radius-2 --------------------------- */
     skeleton: {
-      base: { "--ui-skeleton-bg": "var(--ui-surface-muted)", "border-radius": "var(--radius-2, 4px)" },
+      base: { "--ui-skeleton-bg": "var(--ui-surface-muted)", "--ui-skeleton-radius": "var(--radius-2, 4px)" },
+      sizes: skeletonSizes,
+    },
+    "skeleton-text": {
+      base: { "--ui-skeleton-bg": "var(--ui-surface-muted)", "--ui-skeleton-radius": "var(--radius-1, 3px)" },
+      sizes: skeletonTextSizes,
+    },
+    "skeleton-circle": {
+      base: { "--ui-skeleton-bg": "var(--ui-surface-muted)" },
+      sizes: skeletonCircleSizes,
     },
     /* Radix Themes Popover.Content: 12px padding, panel surface */
     popover: {

@@ -78,6 +78,34 @@ for (const adapter of ADAPTERS) {
         const bg = await page.locator("#skeleton-demo .ui-skeleton").first().evaluate((el) => getComputedStyle(el).backgroundColor);
         expect(bg).not.toBe("rgba(0, 0, 0, 0)");
       });
+
+      test("skeleton shapes are ordered sm < md < lg and circles stay square", async ({ page }) => {
+        const measure = (selector: string) =>
+          page.locator(selector).evaluateAll((els) =>
+            els.map((el) => {
+              const r = el.getBoundingClientRect();
+              return { cls: el.getAttribute("class"), w: r.width, h: r.height, radius: getComputedStyle(el).borderRadius };
+            }),
+          );
+        const blocks = await measure("#skeleton-demo .ui-skeleton");
+        const block = (cls: string) => blocks.find((x) => x.cls === cls)!.h;
+        expect(block("ui-skeleton ui-sm")).toBeLessThan(block("ui-skeleton"));
+        expect(block("ui-skeleton")).toBeLessThan(block("ui-skeleton ui-lg"));
+
+        const lines = await measure("#skeleton-demo .ui-skeleton-text");
+        const line = (cls: string) => lines.find((x) => x.cls === cls)!.h;
+        expect(line("ui-skeleton-text ui-sm")).toBeLessThan(line("ui-skeleton-text"));
+        expect(line("ui-skeleton-text")).toBeLessThan(line("ui-skeleton-text ui-lg"));
+
+        const circles = await measure("#skeleton-demo .ui-skeleton-circle");
+        const circle = (cls: string) => circles.find((x) => x.cls === cls)!;
+        expect(circle("ui-skeleton-circle ui-sm").w).toBeLessThan(circle("ui-skeleton-circle").w);
+        expect(circle("ui-skeleton-circle").w).toBeLessThan(circle("ui-skeleton-circle ui-lg").w);
+        for (const c of circles) {
+          expect(c.w, c.cls ?? "").toBe(c.h);
+          expect(parseFloat(c.radius), c.cls ?? "").toBeGreaterThanOrEqual(c.w / 2);
+        }
+      });
     });
   }
 }

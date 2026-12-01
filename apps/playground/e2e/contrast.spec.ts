@@ -103,5 +103,14 @@ for (const adapter of ADAPTERS) {
         }
       }
     });
+
+    test(`${adapter}/${mode}: skeleton placeholder boundary is >= 3:1`, async ({ page }) => {
+      await openPlayground(page, adapter, mode);
+      const r = await page.locator("#skeleton-demo .ui-skeleton").first().evaluate(
+        (el, fn) => (eval(`(${fn})`) as (node: Element) => { border: number })(el),
+        measure.toString(),
+      );
+      expect(r.border, `${adapter}/${mode} skeleton border`).toBeGreaterThanOrEqual(3);
+    });
   }
 }

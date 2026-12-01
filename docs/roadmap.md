@@ -223,7 +223,7 @@ patches, per semver.
 
 ## After 1.0
 
-### 1.2.0: spinner and popover (in progress; both implemented, release pending)
+### 1.2.0: spinner and popover (implemented, release pending)
 
 1.1.0 added the Bootstrap, Flowbite and Radix Themes adapters. 1.2.0 finishes
 the components left in the "Deliberately deferred" list of ADR-003. Both are
@@ -238,6 +238,20 @@ Exit: each component passes the per-component checklist from ADR-003 (axe,
 reduced motion, `prefix: "uk"` smoke test, screenshots at 360, 768 and 1280 px
 in light and dark); every adapter keeps `checkAdapter` at full coverage; the
 Version Packages PR is merged. Publishing stays the owner's step.
+
+### 1.3.0: skeleton (implemented, release pending)
+
+1.3.0 expands the existing `ui-skeleton` placeholder into a complete loading
+skeleton. It is an additive minor change; nothing in the 1.0 surface changes.
+
+| Item | Notes |
+|------|-------|
+| `ui-skeleton`, `ui-skeleton-text`, `ui-skeleton-circle` | Rectangular, text-line and avatar-shaped placeholders with a muted surface, neutral border and gradient shimmer. Sizes use the existing slot (`ui-sm`, default medium, `ui-lg`); there are no intents. `--ui-skeleton-radius` joins the existing width, height and background hooks. Under reduced motion the shimmer stops and the static muted block remains. Defined in all six skins. Vocabulary v1.18. |
+
+Exit: the expanded component passes the per-component checklist from ADR-003
+(axe, reduced motion, `prefix: "uk"` smoke test, screenshots at 360, 768 and
+1280 px in light and dark); every adapter keeps `checkAdapter` at full
+coverage; the Version Packages PR is merged. Publishing stays the owner's step.
 
 ## Risks
 

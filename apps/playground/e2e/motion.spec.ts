@@ -79,6 +79,18 @@ test("loading spin/pulse under prefers-reduced-motion: reduce", async ({ page })
         stillAnimating.push(`${adapter} | ui-progress[${i}] | element`);
     }
 
+    // ui-skeleton: the shimmer must stop under reduce on every shape
+    const skeletons = page.locator(".ui-skeleton, .ui-skeleton-text, .ui-skeleton-circle");
+    for (let i = 0; i < (await skeletons.count()); i++) {
+      const info = await skeletons.nth(i).evaluate((el) => ({
+        cls: el.getAttribute("class"),
+        name: getComputedStyle(el).animationName,
+        dur: getComputedStyle(el).animationDuration,
+      }));
+      if (running(info.name, info.dur))
+        stillAnimating.push(`${adapter} | ${info.cls} | skeleton shimmer`);
+    }
+
     // ui-tooltip: the opacity fade must stop under reduce
     const bubbles = page.locator(".ui-tooltip");
     for (let i = 0; i < (await bubbles.count()); i++) {

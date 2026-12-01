@@ -77,7 +77,7 @@ MARKUP_OVERRIDES.avatar = `<span class="ui-avatar" role="img" aria-label="Ada Lo
 <span class="ui-avatar ui-soft ui-success" role="img" aria-label="Linus">LT</span>`;
 
 /* Composites read better un-centered. */
-const BLOCK_LAYOUT = new Set(["card", "modal", "tabs", "dropdown", "toast"]);
+const BLOCK_LAYOUT = new Set(["card", "modal", "tabs", "dropdown", "toast", "skeleton"]);
 
 /** First doc paragraph under a heading, markdown formatting stripped. */
 function blurbOf(section: string): string {
