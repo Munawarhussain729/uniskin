@@ -1,6 +1,6 @@
 # Roadmap and release plan
 
-Status: the 1.x line is stable; the 2.0.0 final-component program is in
+Status: the 1.x line is stable; the 1.3.0 final-component program is in
 design. The scope of each release was a plan, not a promise; the numbers
 changed along the way, as recorded below.
 
@@ -13,8 +13,8 @@ release mechanics are in [releasing.md](releasing.md).
 ## How releases work
 
 - **Versioning.** Every package follows semver. A minor bump carries
-  features, a patch bump carries fixes and a major bump is the milestone
-  version. `uniskin` and the five adapters (`@uniskin/shadcn`,
+  features, a patch bump carries fixes and a major bump carries breaking
+  changes. `uniskin` and the five adapters (`@uniskin/shadcn`,
   `@uniskin/daisyui`, `@uniskin/bootstrap`, `@uniskin/flowbite` and
   `@uniskin/radix`) move together.
 - **Vocabulary label.** The vocabulary has its own label (`v1.19` today)
@@ -244,28 +244,12 @@ Exit (met): each component passed the per-component checklist from ADR-003
 coverage; the Version Packages PR was merged and 1.2.0 was published for all
 six packages.
 
-### 1.3.0: skeleton (folded into 1.2.0)
+### 1.3.0: complete the CSS-only component set (design)
 
-Correction: there is no 1.3.0 release in the npm release history. The 1.2.0
-Version Packages PR was not merged until after `ui-skeleton` had also merged,
-and the published 1.2.0 package already contains the skeleton. The skeleton
-work therefore shipped in the same 1.2.0 release as the spinner and popover
-(vocabulary v1.18), not as a separate package version.
-
-### 1.4.0: kbd (folded into 1.2.0)
-
-Correction: there is no 1.4.0 release in the npm release history. `ui-kbd`
-merged before the same Version Packages PR as spinner, popover and skeleton,
-and the published 1.2.0 package already contains it. It is therefore part of
-1.2.0 (vocabulary v1.19), not a separate package version.
-
-### 2.0.0: complete the CSS-only component set (design)
-
-2.0.0 is the milestone release for the finished CSS-only component set. The
-major version records the milestone and the adapters' move to a `^2.0.0` peer
-range; it is **not** a breaking release. Nothing in the stable surface is
-renamed, removed or re-meaned, and the migration note is “upgrade all packages
-together, no code changes”.
+1.3.0 finishes the CSS-only component set. It is an additive minor release:
+nothing in the stable surface changes. Component work ends here; later work
+goes elsewhere. (Skeleton and kbd, once planned as 1.3.0 and 1.4.0, shipped
+in 1.2.0.)
 
 The design contract is [ADR-005](decisions/005-final-components.md). Work is
 one component per PR, in this order, with vocabulary v1.20 through v1.28:
@@ -289,16 +273,13 @@ keyboard/axe/contrast/reduced-motion/RTL/prefix coverage, screenshots in light
 and dark, one visual refinement pass, a QA note in the correct month and a
 minor changeset. One PR is open at a time.
 
-The final release-preparation PR then adds a major changeset for all six
-packages stating plainly that there are no breaking changes. It updates the
-stability and migration docs, READMEs, site and this roadmap; updates release
-tooling text that still names only the original three packages; verifies the
-packed `uniskin` peer ranges; extends and runs the pre-publish release-smoke
-checks for the default skin and all five adapters (including the upgrade path
-from the latest 1.x); and records a final accessibility/visual pass over the
-whole vocabulary.
+The final wrap-up PR updates the READMEs, site and this roadmap; updates
+release tooling text that still names only the original three packages;
+extends the release-smoke checks to the default skin and all five adapters;
+and records a final accessibility and visual pass over the whole vocabulary.
+It adds no major changeset and changes no peer range.
 
-Exit: all nine component groups are merged; the release-preparation PR is
+Exit: all nine component groups are merged; the wrap-up PR is
 merged; the Version Packages PR is reviewed by the owner. Publishing, tagging
 and merging the Version Packages PR remain owner steps.
 
@@ -314,5 +295,5 @@ and merging the Version Packages PR remain owner steps.
   that starts embedding responsive hiding or menu behaviour is out of scope
   and returns for a decision.
 - **Release tooling** still has three-package remnants (the smoke matrix
-  and the GitHub Release body). They are release-blocking 2.0.0 preparation
+  and the GitHub Release body). They are release-blocking 1.3.0 preparation
   work, not post-release cleanup.

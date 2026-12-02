@@ -1,4 +1,4 @@
-# 005 — Final components: completing the CSS-only vocabulary for 2.0.0
+# 005 — Final components: completing the CSS-only vocabulary in 1.3.0
 
 Status: proposed for owner approval
 Date: 2026-12-02
@@ -9,7 +9,7 @@ one component group, in the order below, and follows the conventions and
 verification checklist in
 [ADR-003](003-vocabulary-expansion.md#per-component-pr-verification-checklist).
 
-2.0.0 is a milestone version, not a permission to break the 1.x surface.
+The program ships in 1.3.0, an additive minor release.
 Nothing in [docs/stability.md](../stability.md) is renamed, removed or
 re-meaned. The program also stays inside these limits:
 
