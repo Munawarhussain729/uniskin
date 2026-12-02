@@ -55,6 +55,20 @@ const alertIntent = {
 /* the arc already follows the intent colour; stating it makes the slot explicit */
 const spinnerIntent = { "--ui-spinner-color": "var(--ui-c-text)" };
 
+/* sizes are variables so consumers can still pin --ui-skeleton-w/-h inline */
+const skeletonSizes = {
+  sm: { "--ui-skeleton-h": "0.75rem" },
+  lg: { "--ui-skeleton-h": "1.5rem" },
+};
+const skeletonTextSizes = {
+  sm: { "--ui-skeleton-h": "0.75em" },
+  lg: { "--ui-skeleton-h": "1.25em" },
+};
+const skeletonCircleSizes = {
+  sm: { "--ui-skeleton-w": "1.75rem" },
+  lg: { "--ui-skeleton-w": "3.5rem" },
+};
+
 export default defineAdapter({
   name: "daisyui",
   /* the --ui-* tokens are var() aliases of daisyUI's theme variables; re-declare
@@ -205,7 +219,18 @@ export default defineAdapter({
         "--ui-on-c": "var(--color-neutral-content, oklch(98% 0 0))",
       },
     },
-    skeleton: { base: { "--ui-skeleton-bg": "var(--color-base-300, oklch(95% 0 0))", "border-radius": "var(--radius-box, 1rem)" } },
+    skeleton: {
+      base: { "--ui-skeleton-bg": "var(--color-base-300, oklch(95% 0 0))", "--ui-skeleton-radius": "var(--radius-box, 1rem)" },
+      sizes: skeletonSizes,
+    },
+    "skeleton-text": {
+      base: { "--ui-skeleton-bg": "var(--color-base-300, oklch(95% 0 0))", "--ui-skeleton-radius": "var(--radius-field, 0.25rem)" },
+      sizes: skeletonTextSizes,
+    },
+    "skeleton-circle": {
+      base: { "--ui-skeleton-bg": "var(--color-base-300, oklch(95% 0 0))" },
+      sizes: skeletonCircleSizes,
+    },
     /* daisyUI popover: a base-100 card-like panel, rounded-box, shadow-sm */
     popover: {
       base: { "--ui-popover-w": "14rem", "--ui-popover-pad": "1rem" },

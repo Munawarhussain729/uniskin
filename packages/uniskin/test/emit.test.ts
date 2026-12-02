@@ -32,12 +32,14 @@ describe("keyframes prefix", () => {
     const { base } = buildRules(defaultAdapter, "ui", defaultKeyframes);
     expect(base["@keyframes ui-spin"]).toEqual(defaultKeyframes.spin);
     expect(base["@keyframes ui-pulse"]).toEqual(defaultKeyframes.pulse);
+    expect(base["@keyframes ui-skeleton-shimmer"]).toEqual(defaultKeyframes["skeleton-shimmer"]);
   });
 
   it("emits @keyframes under a custom prefix", () => {
     const { base } = buildRules(defaultAdapter, "uk", defaultKeyframes);
     expect(base["@keyframes uk-spin"]).toEqual(defaultKeyframes.spin);
     expect(base["@keyframes uk-pulse"]).toEqual(defaultKeyframes.pulse);
+    expect(base["@keyframes uk-skeleton-shimmer"]).toEqual(defaultKeyframes["skeleton-shimmer"]);
     for (const key of Object.keys(base)) {
       expect(key).not.toMatch(/^@keyframes ui-/);
     }
@@ -47,12 +49,13 @@ describe("keyframes prefix", () => {
     const { utilities } = buildRules(defaultAdapter, "uk", defaultKeyframes);
     const values = Object.values(utilities).flatMap(animationValues);
     expect(values.length).toBeGreaterThan(0);
-    // both stock keyframes are referenced somewhere
+    // the stock keyframes are referenced somewhere
     expect(values.some((v) => v.includes("uk-spin"))).toBe(true);
     expect(values.some((v) => v.includes("uk-pulse"))).toBe(true);
+    expect(values.some((v) => v.includes("uk-skeleton-shimmer"))).toBe(true);
     // no reference keeps the default ui- name
     for (const value of values) {
-      expect(value).not.toMatch(/(?<![-\w])ui-(spin|pulse)\b/);
+      expect(value).not.toMatch(/(?<![-\w])ui-(spin|pulse|skeleton-shimmer)\b/);
     }
   });
 
@@ -61,6 +64,7 @@ describe("keyframes prefix", () => {
     const values = Object.values(utilities).flatMap(animationValues);
     expect(values.some((v) => v.includes("ui-spin"))).toBe(true);
     expect(values.some((v) => v.includes("ui-pulse"))).toBe(true);
+    expect(values.some((v) => v.includes("ui-skeleton-shimmer"))).toBe(true);
     for (const value of values) {
       expect(value).not.toContain("uk-");
     }

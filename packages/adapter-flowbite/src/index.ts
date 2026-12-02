@@ -187,6 +187,20 @@ const alertIntent = {
 /* the arc already follows the intent colour; stating it makes the slot explicit */
 const spinnerIntent = { "--ui-spinner-color": "var(--ui-c-text)" };
 
+/* sizes are variables so consumers can still pin --ui-skeleton-w/-h inline */
+const skeletonSizes = {
+  sm: { "--ui-skeleton-h": "0.5rem" },
+  lg: { "--ui-skeleton-h": "1rem" },
+};
+const skeletonTextSizes = {
+  sm: { "--ui-skeleton-h": "0.75em" },
+  lg: { "--ui-skeleton-h": "1.25em" },
+};
+const skeletonCircleSizes = {
+  sm: { "--ui-skeleton-w": "2rem" },
+  lg: { "--ui-skeleton-w": "3.5rem" },
+};
+
 export default defineAdapter({
   name: "flowbite",
   darkTokens: dark,
@@ -448,7 +462,20 @@ export default defineAdapter({
 
     /* ---- skeleton: gray-200 / dark gray-700, animate-pulse ---------- */
     skeleton: {
-      base: { "--ui-skeleton-bg": "var(--ui-surface-muted)", "border-radius": "9999px", height: "0.625rem" },
+      base: {
+        "--ui-skeleton-bg": "var(--ui-surface-muted)",
+        "--ui-skeleton-radius": "9999px",
+        "--ui-skeleton-h": "0.625rem",
+      },
+      sizes: skeletonSizes,
+    },
+    "skeleton-text": {
+      base: { "--ui-skeleton-bg": "var(--ui-surface-muted)", "--ui-skeleton-radius": "9999px" },
+      sizes: skeletonTextSizes,
+    },
+    "skeleton-circle": {
+      base: { "--ui-skeleton-bg": "var(--ui-surface-muted)" },
+      sizes: skeletonCircleSizes,
     },
     /* Flowbite popover: w-64 text-sm, p-3, rounded-lg border shadow-sm */
     popover: {

@@ -1,6 +1,6 @@
 # Vocabulary reference
 
-Every class in Uniskin vocabulary v1.17, grouped by component. The prefix is
+Every class in Uniskin vocabulary v1.18, grouped by component. The prefix is
 `ui-` by default — if you set `prefix: "uk"` in the `@plugin` options,
 read every `ui-*` class below as `uk-*`.
 
@@ -692,24 +692,36 @@ A circle holding initials, an icon or an `<img>`.
   `aria-hidden` when the name is printed next to it). There is no status
   dot or group stacking.
 
-### `ui-skeleton`
+### `ui-skeleton`, `ui-skeleton-text`, `ui-skeleton-circle`
 
-A placeholder block shown while content loads. It pulses, and stops under
-`prefers-reduced-motion`.
+A CSS-only placeholder for content that has not arrived yet. `ui-skeleton`
+is the rectangular block, `ui-skeleton-text` is a line-height-tall text
+line, and `ui-skeleton-circle` is an avatar-shaped circle. Each has a muted
+surface, a neutral border and a gradient shimmer.
 
 ```html
+<p role="status">Loading inbox…</p>
 <div aria-busy="true">
-  <span class="ui-skeleton" aria-hidden="true" style="--ui-skeleton-w: 40%"></span>
-  <span class="ui-skeleton" aria-hidden="true"></span>
+  <span class="ui-skeleton-circle" aria-hidden="true"></span>
+  <span class="ui-skeleton-text" aria-hidden="true" style="--ui-skeleton-w: 55%"></span>
+  <span class="ui-skeleton-text ui-sm" aria-hidden="true" style="--ui-skeleton-w: 80%"></span>
+  <span class="ui-skeleton ui-lg" aria-hidden="true"></span>
 </div>
 ```
 
-- **No modifiers.** Size it with `--ui-skeleton-w` (default `100%`) and
-  `--ui-skeleton-h` (default `1rem`), or with your own width, height and
-  radius; `--ui-skeleton-bg` sets the colour.
-- **Consumer provides:** `aria-hidden="true"` on each block and
-  `aria-busy="true"` on the region that is loading, so screen readers
-  hear the real content when it arrives rather than empty boxes.
+- **Shapes:** `ui-skeleton` for a block or media area, `ui-skeleton-text`
+  for a line of text, `ui-skeleton-circle` for an avatar or icon.
+- **Sizes:** `ui-sm` and `ui-lg`; medium is the default and has no class.
+  There are no intent, style or state modifiers.
+- **Hooks:** `--ui-skeleton-w`, `--ui-skeleton-h`, `--ui-skeleton-bg` and
+  `--ui-skeleton-radius`. The defaults are `100%` by `1rem` for a block,
+  `100%` by `1em` for a text line, and a `2.5rem` square for a circle.
+- **Reduced motion:** the shimmer stops, leaving the static muted block.
+- **Consumer provides:** `aria-hidden="true"` on every placeholder — they
+  are decorative — and `aria-busy="true"` on the region that is loading.
+  Announce the wait once with a persistent `role="status"` element (visible
+  or visually hidden); do not put `role="status"` on every skeleton. Remove
+  the placeholders and the busy state when the real content arrives.
 
 ### `ui-spinner`
 
@@ -904,7 +916,9 @@ fewer — anything omitted falls back to the default):
 | `ui-menu-label`  | — | — | — | — |
 | `ui-menu-separator` | — | — | — | — |
 | `ui-avatar`      | ✓ | outline soft | ✓ | — |
-| `ui-skeleton`    | — | — | — | — |
+| `ui-skeleton`    | — | — | ✓ | — |
+| `ui-skeleton-text` | — | — | ✓ | — |
+| `ui-skeleton-circle` | — | — | ✓ | — |
 | `ui-spinner`     | ✓ | — | ✓ | — |
 | `ui-popover`     | — | — | ✓ | — |
 | `ui-separator`   | — | — | — | — |
