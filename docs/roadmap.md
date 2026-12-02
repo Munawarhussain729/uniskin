@@ -1,23 +1,23 @@
-# Roadmap and release plan to 1.0.0
+# Roadmap and release plan
 
-Status: complete on `main` (1.0.0 is versioned; publishing it is the
-owner's step). The scope of each release was a plan, not a promise; the
-numbers changed along the way, as recorded below.
+Status: the 1.x line is stable; the 2.0.0 final-component program is in
+design. The scope of each release was a plan, not a promise; the numbers
+changed along the way, as recorded below.
 
-Latest published release: **0.4.0** (vocabulary v1.4). **0.5.0**
-(`2399ba0`, vocabulary v1.6), **0.6.0** (`a137182`, vocabulary v1.8) and
-**0.7.0** (vocabulary v1.15) are versioned on `main` and waiting to be
-published; see
-[Release log](#release-log). The component order comes
-from [ADR-003](decisions/003-vocabulary-expansion.md); the release
-mechanics are in [releasing.md](releasing.md).
+Latest published release: **1.2.0** (vocabulary v1.19), published for
+`uniskin` and all five adapters. The original component order
+comes from [ADR-003](decisions/003-vocabulary-expansion.md); the final
+component designs are in [ADR-005](decisions/005-final-components.md); the
+release mechanics are in [releasing.md](releasing.md).
 
 ## How releases work
 
-- **Versioning.** Every package is `0.x`. A minor bump carries features
-  and any breaking change; a patch bump carries fixes. `uniskin`,
-  `@uniskin/shadcn` and `@uniskin/daisyui` move together.
-- **Vocabulary label.** The vocabulary has its own label (`v1.4` today)
+- **Versioning.** Every package follows semver. A minor bump carries
+  features, a patch bump carries fixes and a major bump is the milestone
+  version. `uniskin` and the five adapters (`@uniskin/shadcn`,
+  `@uniskin/daisyui`, `@uniskin/bootstrap`, `@uniskin/flowbite` and
+  `@uniskin/radix`) move together.
+- **Vocabulary label.** The vocabulary has its own label (`v1.19` today)
   that increases by one minor step whenever classes are added. It is not
   the package version.
 - **One change per PR.** One component per branch, each with a
@@ -26,17 +26,18 @@ mechanics are in [releasing.md](releasing.md).
 - **Conventional Commits** for every commit and PR title (`feat:`,
   `fix:`, `docs:`, `test:`, `chore:`), branches named
   `feat/ui-<name>`, `fix/<topic>`, `docs/<topic>`.
-- **Patch releases** (`0.x.y`) ship fixes between feature releases, as
-  needed, through the same sequence.
+- **Patch releases** increment the patch part of `x.y.z` and ship fixes
+  between feature releases, as needed, through the same sequence.
 
 ### Release sequence (every version)
 
 1. Every planned PR is merged and `main` is green.
 2. The Version Packages PR is reviewed and merged (check the bumped
    versions and the changelog text).
-3. Publish `uniskin`, then `@uniskin/shadcn`, then `@uniskin/daisyui`
+3. Publish `uniskin`, then the five adapters
    ([releasing.md](releasing.md); needs the owner's 2FA).
-4. `scripts/release-smoke.sh <version>` passes for all three adapters.
+4. `scripts/release-smoke.sh <version>` passes for the default skin and all
+   five adapter skins.
 5. Push the tag `uniskin@<version>`; the GitHub Release is created from
    the changelog.
 6. Redeploy the site and check `/`, `/builder/` and the adapter CSS.
@@ -52,44 +53,42 @@ needs the owner's 2FA, the next release's features may already be on
 ```sh
 git checkout <version commit>
 pnpm install --frozen-lockfile && pnpm -r build
-pnpm --filter uniskin publish && pnpm --filter @uniskin/shadcn publish && pnpm --filter @uniskin/daisyui publish
+pnpm --filter uniskin publish \
+  && pnpm --filter @uniskin/shadcn publish \
+  && pnpm --filter @uniskin/daisyui publish \
+  && pnpm --filter @uniskin/bootstrap publish \
+  && pnpm --filter @uniskin/flowbite publish \
+  && pnpm --filter @uniskin/radix publish
 git tag uniskin@<version> <version commit> && git push origin uniskin@<version>
 ```
+
+For versions before 1.1.0, omit the adapters that did not exist yet; the
+fixed six-package sequence applies from 1.1.0 onward.
 
 | Version | Vocabulary | Version commit | State |
 |---------|------------|----------------|-------|
 | 0.4.0 | v1.4 | `c6f81a3` | published |
-| 0.5.0 | v1.6 | `2399ba0` | versioned, not yet published |
-| 0.6.0 | v1.8 | `a137182` | versioned, not yet published |
-| 0.7.0 | v1.15 | `62e7d8c` | versioned, not yet published |
-| 0.8.0 | v1.15 | `e6c3a1d` | versioned, not yet published (the release candidate) |
-| 1.0.0 | v1.15 | `ce2191a` | versioned, not yet published |
+| 0.5.0 | v1.6 | `2399ba0` | published |
+| 0.6.0 | v1.8 | `a137182` | published |
+| 0.7.0 | v1.15 | `62e7d8c` | versioned, never published |
+| 0.8.0 | v1.15 | `e6c3a1d` | versioned, never published (the release candidate) |
+| 1.0.0 | v1.15 | `ce2191a` | published |
+| 1.0.1 | v1.15 | `76f058c` | published |
+| 1.1.0 | v1.15 | `3000a20` | published |
+| 1.2.0 | v1.19 | `5059320` | published |
 
 Merging a Version Packages PR only versions a release. A GitHub Release
 appears when the tag is pushed, and the tag comes after the npm publish. To
-catch up on 0.5.0 and 0.6.0, publish in order, each from its own commit:
+publish an unreleased version, check out its version commit and follow the
+manual sequence in [releasing.md](releasing.md), so the publish exactly
+matches the code and lockfile that versioned it.
 
-```sh
-# 0.5.0
-git checkout 2399ba0 && pnpm install --frozen-lockfile && pnpm -r build
-pnpm --filter uniskin publish && pnpm --filter @uniskin/shadcn publish && pnpm --filter @uniskin/daisyui publish
-git tag uniskin@0.5.0 2399ba0
-
-# 0.6.0
-git checkout a137182 && pnpm install --frozen-lockfile && pnpm -r build
-pnpm --filter uniskin publish && pnpm --filter @uniskin/shadcn publish && pnpm --filter @uniskin/daisyui publish
-git tag uniskin@0.6.0 a137182
-
-# 0.7.0, 0.8.0 and 1.0.0 the same way, from 62e7d8c, e6c3a1d and ce2191a
-
-git checkout main && git push origin uniskin@0.5.0 uniskin@0.6.0
-```
-
-Everything between 0.4.0 and 1.0.0 is additive and none of it is breaking, so
-publishing only 1.0.0 is also valid; the intermediate versions are then
-versioned history that npm never sees. If you do publish them, 0.8.0 is the
-release candidate: run `scripts/release-smoke.sh 0.8.0 --upgrade-from 0.4.0`
-against it before publishing 1.0.0.
+Everything between 0.4.0 and the current 1.x line is additive and none of it
+is breaking, so publishing only the latest version in a line is also valid;
+intermediate versions can remain versioned history that npm never sees. That
+is what happened to 0.7.0 and 0.8.0. If an old version is ever published for
+archival completeness, publish in order and run the smoke test with the
+previous published version as `--upgrade-from`.
 
 Run `scripts/release-smoke.sh <version>` after each publish. Pushing the
 tags starts the GitHub Release workflow; it failed with a GitHub-side error
@@ -198,7 +197,7 @@ together (`fixed` in the changeset config); the upgrade notes are
 [migrating.md](migrating.md). The freeze review found one inconsistency, in
 the coverage matrix (table row states are not slots), and fixed it.
 
-### 1.0.0 (versioned; to publish)
+### 1.0.0 (published)
 
 Criteria, all required:
 
@@ -223,57 +222,94 @@ patches, per semver.
 
 ## After 1.0
 
-### 1.2.0: spinner and popover (implemented, release pending)
+### 1.2.0: spinner, popover, skeleton and kbd (published)
 
 1.1.0 added the Bootstrap, Flowbite and Radix Themes adapters. 1.2.0 finishes
-the components left in the "Deliberately deferred" list of ADR-003. Both are
-additive minor changes; nothing in the 1.0 surface changes.
+the components left in the "Deliberately deferred" list of ADR-003 and rounds
+out their loading/inline companions. All four are additive minor changes;
+nothing in the 1.0 surface changes. They are one release because the Version
+Packages PR was merged only after all four component PRs were on `main`.
 
 | Item | Notes |
 |------|-------|
 | `ui-spinner` | A CSS-only busy indicator for places where `ui-loading` on a control does not fit. Intents and sizes, `role="status"` guidance, and a static ring under reduced motion (the emitter stops the rotation). Defined in all six skins. Vocabulary v1.16. |
 | `ui-popover` | A small anchored panel on the native Popover API (`popover` attribute), placed with `data-placement` like the tooltip and dropdown. It is the Escape-capable upgrade path that decision 11 promised. Defined in all six skins. Vocabulary v1.17. |
-
-Exit: each component passes the per-component checklist from ADR-003 (axe,
-reduced motion, `prefix: "uk"` smoke test, screenshots at 360, 768 and 1280 px
-in light and dark); every adapter keeps `checkAdapter` at full coverage; the
-Version Packages PR is merged. Publishing stays the owner's step.
-
-### 1.3.0: skeleton (implemented, release pending)
-
-1.3.0 expands the existing `ui-skeleton` placeholder into a complete loading
-skeleton. It is an additive minor change; nothing in the 1.0 surface changes.
-
-| Item | Notes |
-|------|-------|
 | `ui-skeleton`, `ui-skeleton-text`, `ui-skeleton-circle` | Rectangular, text-line and avatar-shaped placeholders with a muted surface, neutral border and gradient shimmer. Sizes use the existing slot (`ui-sm`, default medium, `ui-lg`); there are no intents. `--ui-skeleton-radius` joins the existing width, height and background hooks. Under reduced motion the shimmer stops and the static muted block remains. Defined in all six skins. Vocabulary v1.18. |
+| `ui-kbd` | A monospace `<kbd>` key cap with a muted fill, small radius, tight padding, `nowrap` text and a slightly heavier bottom edge. Sizes use the existing slot; there are no intents, styles or states. `--ui-kbd-bg` and `--ui-kbd-radius` are the hooks. Defined in all six skins. Vocabulary v1.19. |
 
-Exit: the expanded component passes the per-component checklist from ADR-003
+Exit (met): each component passed the per-component checklist from ADR-003
 (axe, reduced motion, `prefix: "uk"` smoke test, screenshots at 360, 768 and
-1280 px in light and dark); every adapter keeps `checkAdapter` at full
-coverage; the Version Packages PR is merged. Publishing stays the owner's step.
+1280 px in light and dark); every adapter kept `checkAdapter` at full
+coverage; the Version Packages PR was merged and 1.2.0 was published for all
+six packages.
 
-### 1.4.0: kbd (implemented, release pending)
+### 1.3.0: skeleton (folded into 1.2.0)
 
-1.4.0 adds the inline keyboard-key indicator. It is an additive minor change;
-nothing in the 1.0 surface changes.
+Correction: there is no 1.3.0 release in the npm release history. The 1.2.0
+Version Packages PR was not merged until after `ui-skeleton` had also merged,
+and the published 1.2.0 package already contains the skeleton. The skeleton
+work therefore shipped in the same 1.2.0 release as the spinner and popover
+(vocabulary v1.18), not as a separate package version.
 
-| Item | Notes |
-|------|-------|
-| `ui-kbd` | A monospace `<kbd>` key cap with a muted fill, small radius, tight padding, `nowrap` text and a slightly heavier bottom edge. Sizes use the existing slot (`ui-sm`, default medium, `ui-lg`); there are no intents, styles or states. `--ui-kbd-bg` and `--ui-kbd-radius` are the hooks. It is static, so there is no motion or reduced-motion behaviour. Defined in all six skins. Vocabulary v1.19. |
+### 1.4.0: kbd (folded into 1.2.0)
 
-Exit: the component passes the per-component checklist from ADR-003 (axe,
-`prefix: "uk"` smoke test, screenshots at 360, 768 and 1280 px in light and
-dark); every adapter keeps `checkAdapter` at full coverage; the Version
-Packages PR is merged. Publishing stays the owner's step.
+Correction: there is no 1.4.0 release in the npm release history. `ui-kbd`
+merged before the same Version Packages PR as spinner, popover and skeleton,
+and the published 1.2.0 package already contains it. It is therefore part of
+1.2.0 (vocabulary v1.19), not a separate package version.
+
+### 2.0.0: complete the CSS-only component set (design)
+
+2.0.0 is the milestone release for the finished CSS-only component set. The
+major version records the milestone and the adapters' move to a `^2.0.0` peer
+range; it is **not** a breaking release. Nothing in the stable surface is
+renamed, removed or re-meaned, and the migration note is “upgrade all packages
+together, no code changes”.
+
+The design contract is [ADR-005](decisions/005-final-components.md). Work is
+one component per PR, in this order, with vocabulary v1.20 through v1.28:
+
+| Phase | Component group | Vocabulary |
+|------:|-----------------|------------|
+| 1 | `ui-link` | v1.20 |
+| 2 | `ui-file` | v1.21 |
+| 3 | `ui-button-group` | v1.22 |
+| 4 | `ui-input-group` + `ui-input-addon` | v1.23 |
+| 5 | `ui-list` + `ui-list-item` | v1.24 |
+| 6 | `ui-stat` + label/value/hint parts | v1.25 |
+| 7 | `ui-empty` + title/description/actions parts | v1.26 |
+| 8 | `ui-steps` + `ui-step` | v1.27 |
+| 9 | `ui-navbar` + layout/brand/navigation/link/action parts | v1.28 |
+
+Every component PR has the ADR-003 checklist, the default theme plus all five
+adapters, full Bootstrap/Flowbite/Radix conformance, documentation, examples,
+keyboard/axe/contrast/reduced-motion/RTL/prefix coverage, screenshots in light
+and dark, one visual refinement pass, a QA note in the correct month and a
+minor changeset. One PR is open at a time.
+
+The final release-preparation PR then adds a major changeset for all six
+packages stating plainly that there are no breaking changes, updates the
+stability and migration docs, updates release tooling text that still names
+only the original three packages, verifies the packed `uniskin` peer ranges,
+extends and runs the pre-publish release-smoke checks for the default skin
+and all five adapters (including the upgrade path from the latest 1.x), and
+records a final accessibility/visual pass over the whole vocabulary.
+
+Exit: all nine component groups are merged; the release-preparation PR is
+merged; the Version Packages PR is reviewed by the owner. Publishing, tagging
+and merging the Version Packages PR remain owner steps.
 
 ## Risks
 
-- **Menus (0.7.0)** are the likeliest to slip: they carry the most JS and
-  accessibility risk. If so, ship 0.8.0's components first and move the
-  menu to 0.8.x.
-- **Tooltip** cannot fully meet WCAG 1.4.13 without JavaScript; the docs
-  must say so rather than overstate.
-- **Adapter-contract changes** after 0.9.0 would delay 1.0.0. Anything
-  that needs an owner decision is raised as an issue in 0.5.0 or 0.6.0,
-  not at the end.
+- **Joined controls** (`ui-button-group`, `ui-input-group`) are the hardest
+  CSS geometry: border collapse, focus-ring stacking, control variants and
+  RTL all interact. They get the closest visual inspection.
+- **Steps** depend on generated markers/connectors and a narrow new
+  `data-state="completed"` hook. If owner approval does not accept that
+  hook, the component stops rather than inventing a new modifier kind.
+- **Navbar** is scope-sensitive: layout and look only. Any implementation
+  that starts embedding responsive hiding or menu behaviour is out of scope
+  and returns for a decision.
+- **Release tooling** still has three-package remnants (the smoke matrix
+  and the GitHub Release body). They are release-blocking 2.0.0 preparation
+  work, not post-release cleanup.
