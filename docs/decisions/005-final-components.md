@@ -888,9 +888,19 @@ Rationale for the restraint:
 
 ## Component-specific verification additions
 
-The ADR-003 checklist applies unchanged, including the visual refinement
-pass and the QA note for the PR's actual month. Each implementation PR also
-covers these points:
+The ADR-003 checklist applies, but its older adapter counts are superseded
+by this program's definition of done. Every implementation PR updates
+`VOCABULARY` and `COVERAGE`; defines the component in the default theme and
+all five adapters; keeps Bootstrap, Flowbite and Radix Themes at full
+conformance; updates the vocabulary reference and accessibility notes,
+adapter-guide hooks, READMEs and counts, playground, site examples and
+roadmap; adds emit and skin tests plus e2e coverage in all six skins in
+light and dark; keeps axe free of new allow-list entries; covers keyboard,
+contrast, reduced motion, RTL where directional and the `uk` prefix; and
+includes screenshots at 360, 768 and 1280 px in light and dark, one visual
+refinement pass, a QA note for the PR's actual month and a minor changeset.
+`pnpm lint`, `pnpm -r build`, `pnpm -r typecheck` and `pnpm -r test` must
+pass. Each implementation PR also covers these points:
 
 - **Link:** measure text contrast in prose in all skins; test
   `[aria-current]`; confirm underline remains visible in forced colours.

@@ -283,18 +283,20 @@ one component per PR, in this order, with vocabulary v1.20 through v1.28:
 | 9 | `ui-navbar` + layout/brand/navigation/link/action parts | v1.28 |
 
 Every component PR has the ADR-003 checklist, the default theme plus all five
-adapters, full Bootstrap/Flowbite/Radix conformance, documentation, examples,
+adapters, full Bootstrap/Flowbite/Radix conformance, documentation in the
+vocabulary reference and adapter guide, READMEs and counts, playground and site examples,
 keyboard/axe/contrast/reduced-motion/RTL/prefix coverage, screenshots in light
 and dark, one visual refinement pass, a QA note in the correct month and a
 minor changeset. One PR is open at a time.
 
 The final release-preparation PR then adds a major changeset for all six
-packages stating plainly that there are no breaking changes, updates the
-stability and migration docs, updates release tooling text that still names
-only the original three packages, verifies the packed `uniskin` peer ranges,
-extends and runs the pre-publish release-smoke checks for the default skin
-and all five adapters (including the upgrade path from the latest 1.x), and
-records a final accessibility/visual pass over the whole vocabulary.
+packages stating plainly that there are no breaking changes. It updates the
+stability and migration docs, READMEs, site and this roadmap; updates release
+tooling text that still names only the original three packages; verifies the
+packed `uniskin` peer ranges; extends and runs the pre-publish release-smoke
+checks for the default skin and all five adapters (including the upgrade path
+from the latest 1.x); and records a final accessibility/visual pass over the
+whole vocabulary.
 
 Exit: all nine component groups are merged; the release-preparation PR is
 merged; the Version Packages PR is reviewed by the owner. Publishing, tagging
