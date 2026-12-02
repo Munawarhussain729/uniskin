@@ -37,7 +37,8 @@ release mechanics are in [releasing.md](releasing.md).
 3. Publish `uniskin`, then the five adapters
    ([releasing.md](releasing.md); needs the owner's 2FA).
 4. `scripts/release-smoke.sh <version>` passes for the default skin and all
-   five adapter skins.
+   five adapter skins, with equivalent supplemental checks until the script
+   covers all six (see [releasing.md](releasing.md)).
 5. Push the tag `uniskin@<version>`; the GitHub Release is created from
    the changelog.
 6. Redeploy the site and check `/`, `/builder/` and the adapter CSS.
