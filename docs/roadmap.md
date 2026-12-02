@@ -253,6 +253,20 @@ Exit: the expanded component passes the per-component checklist from ADR-003
 1280 px in light and dark); every adapter keeps `checkAdapter` at full
 coverage; the Version Packages PR is merged. Publishing stays the owner's step.
 
+### 1.4.0: kbd (implemented, release pending)
+
+1.4.0 adds the inline keyboard-key indicator. It is an additive minor change;
+nothing in the 1.0 surface changes.
+
+| Item | Notes |
+|------|-------|
+| `ui-kbd` | A monospace `<kbd>` key cap with a muted fill, small radius, tight padding, `nowrap` text and a slightly heavier bottom edge. Sizes use the existing slot (`ui-sm`, default medium, `ui-lg`); there are no intents, styles or states. `--ui-kbd-bg` and `--ui-kbd-radius` are the hooks. It is static, so there is no motion or reduced-motion behaviour. Defined in all six skins. Vocabulary v1.19. |
+
+Exit: the component passes the per-component checklist from ADR-003 (axe,
+`prefix: "uk"` smoke test, screenshots at 360, 768 and 1280 px in light and
+dark); every adapter keeps `checkAdapter` at full coverage; the Version
+Packages PR is merged. Publishing stays the owner's step.
+
 ## Risks
 
 - **Menus (0.7.0)** are the likeliest to slip: they carry the most JS and

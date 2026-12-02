@@ -74,6 +74,25 @@ for (const adapter of ADAPTERS) {
         expect(v.h).toBeGreaterThan(10);
       });
 
+      test("kbd sizes are ordered sm < md < lg and stay on one line", async ({ page }) => {
+        const keys = await page.locator("#kbd-demo .ui-kbd").evaluateAll((els) =>
+          els.map((el) => {
+            const r = el.getBoundingClientRect();
+            const cs = getComputedStyle(el);
+            return { cls: el.getAttribute("class"), h: r.height, fs: parseFloat(cs.fontSize), wrap: cs.whiteSpace };
+          }),
+        );
+        const first = (cls: string) => keys.find((k) => k.cls === cls)!;
+        const sm = first("ui-kbd ui-sm");
+        const md = first("ui-kbd");
+        const lg = first("ui-kbd ui-lg");
+        expect(sm.fs).toBeLessThan(md.fs);
+        expect(md.fs).toBeLessThan(lg.fs);
+        expect(sm.h).toBeLessThan(md.h);
+        expect(md.h).toBeLessThan(lg.h);
+        for (const key of keys) expect(key.wrap).toBe("nowrap");
+      });
+
       test("the skeleton shows a visible block", async ({ page }) => {
         const bg = await page.locator("#skeleton-demo .ui-skeleton").first().evaluate((el) => getComputedStyle(el).backgroundColor);
         expect(bg).not.toBe("rgba(0, 0, 0, 0)");

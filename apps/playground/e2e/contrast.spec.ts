@@ -49,9 +49,10 @@ function measure(el: Element) {
   const own = over(rgba(cs.backgroundColor), surround);
   const border = over(rgba(cs.borderTopColor), surround);
   const edge = Math.max(ratio(border, surround), ratio(own, surround));
-  const r: { edge: number; border: number; dot: number | null } = {
+  const r: { edge: number; border: number; text: number; dot: number | null } = {
     edge,
     border: ratio(border, surround),
+    text: ratio(rgba(cs.color), own),
     dot: null,
   };
   if (el.matches("input[type=radio]")) {
@@ -83,7 +84,7 @@ for (const adapter of ADAPTERS) {
       }
       const results = await page.evaluate(
         ({ cases, fn }) => {
-          const measureFn = eval(`(${fn})`) as (el: Element) => { edge: number; border: number; dot: number | null };
+          const measureFn = eval(`(${fn})`) as (el: Element) => { edge: number; border: number; text: number; dot: number | null };
           const host = document.createElement("div");
           host.style.cssText = "padding:16px;background:var(--ui-surface,#fff)";
           document.body.prepend(host);
@@ -102,6 +103,16 @@ for (const adapter of ADAPTERS) {
           expect(r.dot, `${adapter}/${mode} ${r.name} dot`).toBeGreaterThanOrEqual(3);
         }
       }
+    });
+
+    test(`${adapter}/${mode}: kbd text and key boundary are legible`, async ({ page }) => {
+      await openPlayground(page, adapter, mode);
+      const r = await page.locator("#kbd-demo .ui-kbd").first().evaluate(
+        (el, fn) => (eval(`(${fn})`) as (node: Element) => { border: number; text: number })(el),
+        measure.toString(),
+      );
+      expect(r.text, `${adapter}/${mode} kbd text`).toBeGreaterThanOrEqual(4.5);
+      expect(r.border, `${adapter}/${mode} kbd border`).toBeGreaterThanOrEqual(3);
     });
 
     test(`${adapter}/${mode}: skeleton placeholder boundary is >= 3:1`, async ({ page }) => {

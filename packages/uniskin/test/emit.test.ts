@@ -137,6 +137,20 @@ describe("prefers-reduced-motion", () => {
   });
 });
 
+describe("ui-kbd", () => {
+  it("emits the static inline key and its size slots", () => {
+    const { utilities } = buildRules(defaultAdapter, "ui", defaultKeyframes);
+    expect(utilities[".ui-kbd"]).toMatchObject({
+      "font-size": "0.875em",
+      "white-space": "nowrap",
+      "border-bottom-width": "2px",
+    });
+    expect(utilities[".ui-kbd.ui-sm"]).toMatchObject({ "font-size": "0.75em" });
+    expect(utilities[".ui-kbd.ui-lg"]).toMatchObject({ "font-size": "1em" });
+    expect(JSON.stringify(utilities[".ui-kbd"])).not.toContain("animation");
+  });
+});
+
 describe("overlay and intent tokens", () => {
   const { utilities, base } = buildRules(defaultAdapter, "ui", defaultKeyframes);
   const css = JSON.stringify([utilities, base]);

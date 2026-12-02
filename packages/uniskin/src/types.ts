@@ -104,6 +104,7 @@ export const VOCABULARY = [
   "skeleton-circle",
   "spinner",
   "popover",
+  "kbd",
   "separator",
   "breadcrumb",
   "pagination",

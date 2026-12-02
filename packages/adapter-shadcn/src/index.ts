@@ -307,6 +307,18 @@ export default defineAdapter({
         lg: { "--ui-popover-w": "24rem", "--ui-popover-pad": "1.25rem" },
       },
     },
+    /* shadcn Kbd: muted fill, small radius, foreground text kept at AA */
+    kbd: {
+      base: {
+        "--ui-kbd-bg": "hsl(var(--muted))",
+        "--ui-kbd-radius": "calc(var(--radius) - 4px)",
+        color: "hsl(var(--foreground))",
+      },
+      sizes: {
+        sm: { padding: "0.0625rem 0.25rem", "font-size": "0.75em" },
+        lg: { padding: "0.1875rem 0.5rem", "font-size": "1em" },
+      },
+    },
     /* shadcn spinner (Loader2): 1rem icon, 2px ring */
     spinner: {
       base: { "--ui-spinner-size": "1rem", "--ui-spinner-width": "2px" },

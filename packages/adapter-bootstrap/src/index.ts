@@ -553,6 +553,18 @@ export default defineAdapter({
         lg: { "--ui-popover-w": "16rem", "--ui-popover-pad": "0.75rem 1.25rem" },
       },
     },
+    /* Bootstrap kbd documentation key: compact, tertiary fill, small radius */
+    kbd: {
+      base: {
+        "--ui-kbd-bg": "var(--bs-tertiary-bg, var(--ui-neutral-soft))",
+        "--ui-kbd-radius": "var(--bs-border-radius-sm, 0.25rem)",
+        "font-weight": "400",
+      },
+      sizes: {
+        sm: { padding: "0.0625rem 0.25rem", "font-size": "0.75em" },
+        lg: { padding: "0.1875rem 0.5rem", "font-size": "1em" },
+      },
+    },
     /* ---- .spinner-border: 2rem, 0.25em ring; sm 1rem ---------------- */
     spinner: {
       base: { "--ui-spinner-size": "2rem", "--ui-spinner-width": "0.25rem" },

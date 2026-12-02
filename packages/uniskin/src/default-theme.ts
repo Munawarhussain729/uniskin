@@ -1764,6 +1764,31 @@ export const defaultAdapter = defineAdapter({
         lg: { "--ui-popover-fs": "1.0625rem", "--ui-popover-pad": "1rem", "--ui-popover-w": "16rem" },
       },
     },
+    /* ui-kbd: an inline keyboard-key indicator for <kbd>. The heavier
+       bottom border gives the key its raised edge; sizes only scale the
+       inline type and padding. It is static, so there is no motion work. */
+    kbd: {
+      base: {
+        display: "inline-block",
+        "box-sizing": "border-box",
+        padding: "0.125rem 0.375rem",
+        border: "1px solid color-mix(in oklab, var(--ui-border) 55%, var(--ui-surface-fg))",
+        "border-bottom-width": "2px",
+        "border-bottom-color": "color-mix(in oklab, var(--ui-border) 35%, var(--ui-surface-fg))",
+        "border-radius": "var(--ui-kbd-radius, calc(var(--ui-radius) * 0.5))",
+        "background-color": "var(--ui-kbd-bg, var(--ui-surface-muted))",
+        color: "var(--ui-surface-fg)",
+        "font-family": 'ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace',
+        "font-size": "0.875em",
+        "line-height": "1.25",
+        "vertical-align": "baseline",
+        "white-space": "nowrap",
+      },
+      sizes: {
+        sm: { padding: "0.0625rem 0.25rem", "font-size": "0.75em" },
+        lg: { padding: "0.1875rem 0.5rem", "font-size": "1em" },
+      },
+    },
     /* ui-separator: a 1px rule, horizontal by default; vertical with
        aria-orientation="vertical" (or data-orientation="vertical") */
     separator: {

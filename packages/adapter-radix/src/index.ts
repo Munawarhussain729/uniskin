@@ -499,6 +499,18 @@ export default defineAdapter({
         lg: { "--ui-popover-w": "18rem", "--ui-popover-pad": "16px" },
       },
     },
+    /* Radix Themes kbd: gray-3 fill, radius-1 key */
+    kbd: {
+      base: {
+        "--ui-kbd-bg": "var(--ui-surface-muted)",
+        "--ui-kbd-radius": "var(--radius-1, 3px)",
+        "font-weight": "500",
+      },
+      sizes: {
+        sm: { padding: "0.0625rem 0.25rem", "font-size": "0.75em" },
+        lg: { padding: "0.1875rem 0.5rem", "font-size": "1em" },
+      },
+    },
     /* ---- Spinner size 2: 20px, 2px ring ----------------------------- */
     spinner: {
       base: { "--ui-spinner-size": "20px", "--ui-spinner-width": "2px" },
