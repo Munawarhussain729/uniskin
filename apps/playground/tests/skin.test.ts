@@ -84,6 +84,7 @@ const COMPONENTS: Record<string, Slots> = {
   "skeleton-circle": { sizes: true },
   spinner: { intents: true, sizes: true },
   popover: { sizes: true },
+  kbd: { sizes: true },
   separator: {},
   breadcrumb: { sizes: true },
   pagination: { intents: true, sizes: true },
@@ -987,6 +988,28 @@ describe("ui-popover (roadmap 1.2.0)", () => {
   it('prefix: "uk" renames the class', () => {
     const css = compileWithFiles({ "index.html": '<div class="uk-popover uk-lg" popover></div>' }, 'prefix: "uk";');
     expect(css).toContain(".uk-popover");
+    expect(css).not.toMatch(/\.ui-/);
+  });
+});
+
+describe("ui-kbd (roadmap 1.4.0)", () => {
+  it("is an inline monospace key with a raised bottom edge, and sizes only scale it", () => {
+    const css = skin("default");
+    const k = ruleBlock(css, ".ui-kbd");
+    expect(k).toContain("font-family: ui-monospace");
+    expect(k).toContain("white-space: nowrap");
+    expect(k).toContain("border-bottom-width: 2px");
+    expect(k).toContain("background-color: var(--ui-kbd-bg, var(--ui-surface-muted))");
+    expect(k).toContain("border-radius: var(--ui-kbd-radius, calc(var(--ui-radius) * 0.5))");
+    expect(k).not.toContain("animation:");
+    expect(ruleBlock(css, ".ui-kbd.ui-lg")).toContain("font-size");
+    expect(ruleBlock(css, ".ui-kbd.ui-lg")).toContain("padding");
+  });
+
+  it('prefix: "uk" renames the class', () => {
+    const css = compileWithFiles({ "index.html": '<kbd class="uk-kbd uk-lg">K</kbd>' }, 'prefix: "uk";');
+    expect(css).toContain(".uk-kbd");
+    expect(css).toContain(".uk-kbd.uk-lg");
     expect(css).not.toMatch(/\.ui-/);
   });
 });

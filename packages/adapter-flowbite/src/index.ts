@@ -485,6 +485,18 @@ export default defineAdapter({
         lg: { "--ui-popover-w": "20rem", "--ui-popover-pad": "1rem" },
       },
     },
+    /* Flowbite kbd: gray fill, semibold label, rounded-md key */
+    kbd: {
+      base: {
+        "--ui-kbd-bg": "var(--ui-surface-muted)",
+        "--ui-kbd-radius": "0.375rem",
+        "font-weight": "600",
+      },
+      sizes: {
+        sm: { padding: "0.0625rem 0.25rem", "font-size": "0.75em" },
+        lg: { padding: "0.1875rem 0.5rem", "font-size": "1em" },
+      },
+    },
     /* ---- spinner: 2rem, 3px ring (Flowbite's w-8 h-8) ---------------- */
     spinner: {
       base: { "--ui-spinner-size": "2rem", "--ui-spinner-width": "3px" },

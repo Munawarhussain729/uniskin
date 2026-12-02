@@ -239,6 +239,17 @@ export default defineAdapter({
         lg: { "--ui-popover-w": "20rem", "--ui-popover-pad": "1.25rem" },
       },
     },
+    /* daisyUI kbd: base-200 fill, rounded-field */
+    kbd: {
+      base: {
+        "--ui-kbd-bg": "var(--color-base-200, oklch(98% 0 0))",
+        "--ui-kbd-radius": "var(--radius-field, 0.25rem)",
+      },
+      sizes: {
+        sm: { padding: "0.0625rem 0.25rem", "font-size": "0.75em" },
+        lg: { padding: "0.1875rem 0.5rem", "font-size": "1em" },
+      },
+    },
     /* daisyUI loading-spinner: 1.5rem; xs 1rem; lg 2.5rem */
     spinner: {
       base: { "--ui-spinner-size": "1.5rem", "--ui-spinner-width": "2px" },

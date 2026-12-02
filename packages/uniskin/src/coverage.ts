@@ -74,6 +74,7 @@ export const COVERAGE: Record<ComponentName, Coverage> = {
   "skeleton-circle": { ...NONE, sizes: SIZES },
   spinner: { ...NONE, intents: INTENTS, sizes: SIZES },
   popover: { ...NONE, sizes: SIZES },
+  kbd: { ...NONE, sizes: SIZES },
   separator: NONE,
   breadcrumb: { ...NONE, sizes: SIZES },
   pagination: { ...NONE, intents: INTENTS, sizes: SIZES },

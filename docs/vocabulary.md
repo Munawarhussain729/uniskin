@@ -1,6 +1,6 @@
 # Vocabulary reference
 
-Every class in Uniskin vocabulary v1.18, grouped by component. The prefix is
+Every class in Uniskin vocabulary v1.19, grouped by component. The prefix is
 `ui-` by default — if you set `prefix: "uk"` in the `@plugin` options,
 read every `ui-*` class below as `uk-*`.
 
@@ -773,6 +773,26 @@ for interactive content that a tooltip must not hold.
   (`aria-label` or `aria-labelledby`) when it is more than short text.
   Use `popover="manual"` if it must not light-dismiss.
 
+### `ui-kbd`
+
+An inline keyboard-key indicator for the native `<kbd>` element. It uses a
+monospace face, a muted raised key cap with a slightly heavier bottom edge,
+a small radius, tight padding and no line wrapping.
+
+```html
+<p>Press <kbd class="ui-kbd">⌘</kbd> + <kbd class="ui-kbd">K</kbd> to search.</p>
+<p>Small: <kbd class="ui-kbd ui-sm">Esc</kbd>; large: <kbd class="ui-kbd ui-lg">Enter</kbd>.</p>
+```
+
+- **Sizes:** `ui-sm` and `ui-lg`; medium is the default and has no class.
+  There are no intent, style or state modifiers.
+- **Hooks:** `--ui-kbd-bg` and `--ui-kbd-radius`.
+- **Motion:** none — the component is static.
+- **Consumer provides:** a real `<kbd>` element for keyboard input or a key
+  hint. The element is text, not a control: it is not focusable and does not
+  activate the shortcut. Keep the action or control label in the surrounding
+  text, as in the example.
+
 ### `ui-separator`
 
 A 1px rule. Horizontal by default; vertical with `aria-orientation="vertical"`
@@ -921,6 +941,7 @@ fewer — anything omitted falls back to the default):
 | `ui-skeleton-circle` | — | — | ✓ | — |
 | `ui-spinner`     | ✓ | — | ✓ | — |
 | `ui-popover`     | — | — | ✓ | — |
+| `ui-kbd`         | — | — | ✓ | — |
 | `ui-separator`   | — | — | — | — |
 | `ui-breadcrumb`  | — | — | ✓ | — |
 | `ui-pagination`  | ✓ | — | ✓ | — |
