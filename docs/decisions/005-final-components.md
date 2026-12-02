@@ -266,8 +266,8 @@ A set of related `ui-button`s joined into one visual control cluster.
   two competing sources of button sizing.
 - **Orientation:** horizontal by default; `data-orientation="vertical"`
   stacks the children. No responsive orientation is built in.
-- **Children:** direct `.ui-button` elements (`button`, `a` or input button)
-  are joined. Other content is out of scope.
+- **Children:** direct `.ui-button` elements (`button`, `a` or
+  `<input type="submit">`) are joined. Other content is out of scope.
 
 ### Rendering and hooks
 
@@ -345,10 +345,12 @@ the side: the first child is the prefix side, the last child the suffix side.
 - **Group sizes:** `ui-sm`, `ui-lg`, applied to the control, addon and any
   joined button together. Medium is the default.
 - **Other modifiers:** none on the group or addon. Intents and styles remain
-  on the `ui-input`, `ui-select` or `ui-file` control; states remain on the
-  control itself.
+  on the `ui-input` or `ui-select` control; states remain on the control
+  itself.
 - **Children:** one control plus zero or more addons. A direct `ui-button`
   may be joined as an action addon; `ui-input-addon` itself is static.
+  `ui-file` is not part of this contract: its native selector button already
+  occupies the inline-start segment and its layout is browser-specific.
 - **Orientation:** horizontal only. Prefix/suffix is an inline concept, and
   RTL follows logical order.
 
@@ -614,7 +616,7 @@ Hooks:
 
 | Adapter | Upstream mapping |
 |---------|------------------|
-| shadcn | `Empty`, `EmptyTitle`, `EmptyDescription` and `EmptyContent` map directly, except Uniskin has no media part. |
+| shadcn | `Empty`, `EmptyTitle` and `EmptyDescription` map closely. `EmptyContent` is the upstream home for actions, while Uniskin names the narrower `ui-empty-actions`; there is no media part. |
 | daisyUI | No dedicated empty-state component; use the centred hero/card typography scale and muted description colour. |
 | Bootstrap | No dedicated empty-state component; centred content, muted body text and spacing utilities are the reference. |
 | Flowbite | Empty-state blocks/examples rather than a core component; centred illustration, heading, body and action spacing are the reference. |
@@ -815,11 +817,11 @@ The docs and playground show two compositions of existing components:
    link. Tailwind or consumer CSS decides at which widths this disclosure and
    the inline list are shown.
 2. **Drawer with `ui-modal`.** A native `<dialog class="ui-modal"
-   data-placement="start" aria-label="Main menu">` contains a vertical
-   `ui-menu` or list of navigation links. The consumer calls `showModal()` /
-   `close()` (or uses a framework binding), so focus containment and Escape
-   remain the dialog's native behaviour. Again, no navbar JavaScript is
-   added.
+   data-placement="start" aria-label="Main menu">` contains a
+   `ui-modal-box`, which contains a vertical `ui-menu` or list of navigation
+   links. The consumer calls `showModal()` / `close()` (or uses a framework
+   binding), so focus containment and Escape remain the dialog's native
+   behaviour. Again, no navbar JavaScript is added.
 
 ### Adapter mapping
 
@@ -896,7 +898,7 @@ covers these points:
   layout in the browser matrix available to the project; test `aria-invalid`.
 - **Button group:** keyboard-tab through every child in horizontal, vertical,
   LTR and RTL; screenshot focus rings at joins.
-- **Input group:** test input, select, file and button children; prefix and
+- **Input group:** test input, select and button children; prefix and
   suffix in both orders; invalid and disabled control; long addon at 360px;
   RTL joins.
 - **List:** test static `<li>` rows and native link/button rows, current and
