@@ -271,6 +271,7 @@ is harmless:
 | `ui-list-item` | `--ui-list-item-hover-bg`, `--ui-list-item-hover-fg`, `--ui-list-item-active-bg`, `--ui-list-item-active-fg`. The row also uses logical `border-inline-start` plus weight for active/current rows; keep that non-colour cue when remapping colours |
 | `ui-stat` | `--ui-stat-gap`, `--ui-stat-label-color`, `--ui-stat-value-color`, `--ui-stat-value-size` (sizes set it), `--ui-stat-hint-color`. The component is typography only: do not add card chrome, trend intents or live-region behaviour in an adapter |
 | `ui-empty` | `--ui-empty-pad` (sizes set it), `--ui-empty-gap`, `--ui-empty-max-w`, `--ui-empty-title-size`, `--ui-empty-description-color` |
+| `ui-steps` | `--ui-steps-gap`, `--ui-step-marker-size` (sizes set it), `--ui-step-marker-bg`, `--ui-step-marker-border`, `--ui-step-current-bg`, `--ui-step-current-fg`, `--ui-step-completed-bg`, `--ui-step-completed-fg`, `--ui-step-line`, `--ui-step-completed-line`, `--ui-step-label-color`. Preserve the numeric/check-mark non-colour cues and logical connector direction |
 | `ui-avatar` | `--ui-avatar-size` (diameter; sizes set it), `--ui-avatar-bg`, `--ui-avatar-fg` |
 | `ui-skeleton` | `--ui-skeleton-w`, `--ui-skeleton-h` (sizes set height on block/text and width on circle), `--ui-skeleton-bg`, `--ui-skeleton-radius` |
 | `ui-spinner` | `--ui-spinner-size` (diameter; sizes set it), `--ui-spinner-width` (ring thickness), `--ui-spinner-color` (the arc), `--ui-spinner-track` (the rest of the ring) |

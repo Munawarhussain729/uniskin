@@ -53,6 +53,7 @@ Requires **tailwindcss 4.3.3 or newer** and the `uniskin` core package.
 - `ui-list` follows `list`/`list-row` geometry with a stepped base-surface hover and bordered rounded rows.
 - `ui-stat` follows `stat`/`stat-title`/`stat-value`/`stat-desc` typography for one statistic.
 - `ui-empty` uses centred hero-like typography with a muted description and wrapped actions.
+- `ui-steps` follows `steps`/`step` geometry while keeping Uniskin’s numeric and check-mark cues.
 
 ## Customise
 

@@ -263,7 +263,7 @@ one component per PR, in this order, with vocabulary v1.20 through v1.28:
 | 5 | `ui-list` + `ui-list-item` (implemented) | v1.24 |
 | 6 | `ui-stat` + label/value/hint parts (implemented) | v1.25 |
 | 7 | `ui-empty` + title/description/actions parts (implemented) | v1.26 |
-| 8 | `ui-steps` + `ui-step` | v1.27 |
+| 8 | `ui-steps` + `ui-step` (implemented) | v1.27 |
 | 9 | `ui-navbar` + layout/brand/navigation/link/action parts | v1.28 |
 
 Every component PR has the ADR-003 checklist, the default theme plus all five

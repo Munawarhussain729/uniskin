@@ -61,5 +61,7 @@ describe("components section examples", () => {
     expect(examples.find((e) => e.id === "stat")?.classes).toEqual(["ui-stat", "ui-stat-label", "ui-stat-value", "ui-stat-hint"]);
     expect(examples.find((e) => e.id === "empty")?.layout).toBe("block");
     expect(examples.find((e) => e.id === "empty")?.classes).toEqual(["ui-empty", "ui-empty-title", "ui-empty-description", "ui-empty-actions"]);
+    expect(examples.find((e) => e.id === "steps")?.layout).toBe("block");
+    expect(examples.find((e) => e.id === "steps")?.classes).toEqual(["ui-steps", "ui-step"]);
   });
 });
