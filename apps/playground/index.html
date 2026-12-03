@@ -139,6 +139,66 @@
       <button class="ui-button ui-outline" aria-pressed="true">aria-pressed</button>
     </div>
 
+    <h2 class="group">Button groups</h2>
+    <section id="button-group-demo" aria-label="Button group examples" style="display:grid;gap:1rem;max-width:46rem">
+      <div class="row">
+        <div class="ui-button-group" id="bg-solid" role="group" aria-label="Solid text alignment">
+          <button class="ui-button" id="bg-solid-start">Start</button>
+          <button class="ui-button ui-primary ui-active" id="bg-solid-center">Center</button>
+          <button class="ui-button ui-secondary" id="bg-solid-end">End</button>
+        </div>
+        <div class="ui-button-group" id="bg-outline" role="group" aria-label="Outline text alignment">
+          <button class="ui-button ui-primary ui-outline" id="bg-outline-start">Start</button>
+          <button class="ui-button ui-primary ui-outline" id="bg-outline-center" aria-pressed="true">Center</button>
+          <button class="ui-button ui-primary ui-outline" id="bg-outline-end">End</button>
+        </div>
+      </div>
+      <div class="row">
+        <div class="ui-button-group" id="bg-soft" role="group" aria-label="Soft export actions">
+          <button class="ui-button ui-success ui-soft" id="bg-soft-csv">CSV</button>
+          <button class="ui-button ui-warning ui-soft" id="bg-soft-pdf">PDF</button>
+          <button class="ui-button ui-danger ui-soft" id="bg-soft-delete">Delete</button>
+        </div>
+        <div class="ui-button-group" id="bg-mixed" role="group" aria-label="Mixed button types">
+          <button class="ui-button ui-outline" id="bg-mixed-button">Button</button>
+          <a class="ui-button ui-outline" id="bg-mixed-link" href="#button-group-demo">Link</a>
+          <input class="ui-button ui-outline" id="bg-mixed-submit" type="submit" value="Submit" />
+        </div>
+      </div>
+      <div class="row">
+        <div class="ui-button-group" id="bg-small" role="group" aria-label="Small pagination actions">
+          <button class="ui-button ui-primary ui-sm" id="bg-small-prev">Previous</button>
+          <button class="ui-button ui-primary ui-sm" id="bg-small-next">Next</button>
+        </div>
+        <div class="ui-button-group" id="bg-large" role="group" aria-label="Large export actions">
+          <button class="ui-button ui-secondary ui-lg" id="bg-large-draft">Draft</button>
+          <button class="ui-button ui-secondary ui-lg" id="bg-large-publish">Publish</button>
+        </div>
+        <div class="ui-button-group" id="bg-single" role="group" aria-label="Single action">
+          <button class="ui-button ui-primary" id="bg-single-button">Only action</button>
+        </div>
+      </div>
+      <div class="row" style="align-items:flex-start">
+        <div class="ui-button-group" id="bg-vertical" data-orientation="vertical" role="group" aria-label="Vertical export actions">
+          <button class="ui-button ui-outline" id="bg-vertical-csv">CSV export</button>
+          <button class="ui-button ui-outline" id="bg-vertical-pdf" aria-pressed="true">PDF export</button>
+          <button class="ui-button ui-outline" id="bg-vertical-print">Print</button>
+        </div>
+        <div class="ui-button-group" id="bg-disabled" role="group" aria-label="Disabled review actions">
+          <button class="ui-button ui-outline" id="bg-disabled-open">Open</button>
+          <button class="ui-button ui-outline" id="bg-disabled-middle" disabled>Disabled</button>
+          <button class="ui-button ui-outline" id="bg-disabled-archive">Archive</button>
+        </div>
+        <div dir="rtl" lang="ar">
+          <div class="ui-button-group" id="bg-rtl" role="group" aria-label="إجراءات عربية">
+            <button class="ui-button ui-primary ui-outline" id="bg-rtl-first">البداية</button>
+            <button class="ui-button ui-primary ui-outline" id="bg-rtl-second">الوسط</button>
+            <button class="ui-button ui-primary ui-outline" id="bg-rtl-third">النهاية</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <h2 class="group">Links</h2>
     <section id="link-demo" aria-label="Link examples" style="display:grid;gap:.65rem;max-width:42rem">
       <p id="link-prose" style="margin:0;font-size:1.05rem;line-height:1.6">

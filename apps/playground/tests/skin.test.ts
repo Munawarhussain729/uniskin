@@ -38,7 +38,9 @@ const FULL: Slots = {
  */
 const COMPONENTS: Record<string, Slots> = {
   button: FULL,
+  "button-group": {},
   link: { intents: true, sizes: true, states: ["disabled", "active"] },
+  file: FULL,
   input: FULL,
   textarea: FULL,
   select: FULL,
@@ -173,6 +175,44 @@ describe("compiled skins", () => {
   }
 });
 
+describe("ui-button-group geometry", () => {
+  for (const adapter of ADAPTERS) {
+    it(`${adapter}: joins children logically in horizontal and vertical orientations`, () => {
+      const block = ruleBlock(skin(adapter), ".ui-button-group");
+      expect(block).toContain("display: inline-flex");
+      expect(block).toContain("& > .ui-button");
+      expect(block).toContain("border-radius: 0");
+      expect(block).toContain('&:not([data-orientation="vertical"]) > .ui-button + .ui-button');
+      expect(block).toContain("margin-inline-start: -1px");
+      expect(block).toContain("border-inline-start-color");
+      expect(block).toContain('&[data-orientation="vertical"]');
+      expect(block).toContain("flex-direction: column");
+      expect(block).toContain("margin-top: -1px");
+      expect(block).toContain("& > .ui-button:focus-visible");
+      expect(block).toContain("z-index: 2");
+      expect(block).toContain("--ui-button-group-radius");
+      expect(block).toContain("--ui-button-group-separator");
+      expect(block).toContain("--ui-button-group-shadow");
+    });
+  }
+
+  it("shadcn uses one shared shadow and keeps grouped focus/pressed shadows", () => {
+    const block = ruleBlock(skin("shadcn"), ".ui-button-group");
+    expect(block).toContain("--ui-button-group-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05)");
+    expect(block).toContain("box-shadow: none");
+    expect(block).toContain("& > .ui-button.ui-active:focus-visible");
+  });
+
+  it("bootstrap and radix forward child size radii", () => {
+    expect(ruleBlock(skin("bootstrap"), ".ui-button-group")).toContain(
+      "& > .ui-button.ui-sm",
+    );
+    expect(ruleBlock(skin("radix"), ".ui-button-group")).toContain(
+      "& > .ui-button.ui-lg",
+    );
+  });
+});
+
 describe("key declarations", () => {
   it("default: neutral button driven by --ui-* tokens", () => {
     const block = ruleBlock(skin("default"), ".ui-button");
@@ -255,6 +295,7 @@ describe("adapter coverage warnings", () => {
 
 describe("content scanning", () => {
   const markup = [
+    "ui-button-group",
     "ui-link ui-primary ui-active",
     "ui-input ui-danger ui-soft ui-sm",
     "ui-textarea ui-lg",
