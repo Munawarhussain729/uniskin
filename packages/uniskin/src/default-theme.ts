@@ -461,6 +461,62 @@ export const defaultAdapter = defineAdapter({
       },
     },
 
+    "button-group": {
+      base: {
+        display: "inline-flex",
+        "align-items": "stretch",
+        "vertical-align": "middle",
+        "border-radius": "var(--ui-button-group-radius, var(--ui-radius))",
+        "box-shadow": "var(--ui-button-group-shadow, none)",
+        isolation: "isolate",
+
+        "& > .ui-button": {
+          position: "relative",
+          "z-index": "0",
+          "flex": "0 1 auto",
+          "min-width": "0",
+          "border-radius": "0",
+        },
+        "&:not([data-orientation=\"vertical\"]) > .ui-button:first-child": {
+          "border-start-start-radius": "var(--ui-button-group-radius, var(--ui-radius))",
+          "border-end-start-radius": "var(--ui-button-group-radius, var(--ui-radius))",
+        },
+        "&:not([data-orientation=\"vertical\"]) > .ui-button:last-child": {
+          "border-start-end-radius": "var(--ui-button-group-radius, var(--ui-radius))",
+          "border-end-end-radius": "var(--ui-button-group-radius, var(--ui-radius))",
+        },
+        "& > .ui-button:only-child": {
+          "border-radius": "var(--ui-button-group-radius, var(--ui-radius))",
+        },
+        "&:not([data-orientation=\"vertical\"]) > .ui-button + .ui-button": {
+          "margin-inline-start": "-1px",
+          "border-inline-start-color":
+            "var(--ui-button-group-separator, color-mix(in oklab, currentColor 42%, transparent))",
+        },
+        "& > .ui-button:hover, & > .ui-button:active, & > .ui-button.ui-active, & > .ui-button[aria-pressed=\"true\"], & > .ui-button[aria-selected=\"true\"], & > .ui-button:disabled, & > .ui-button.ui-disabled, & > .ui-button[aria-disabled=\"true\"]": {
+          "z-index": "1",
+        },
+        "& > .ui-button:focus-visible": { "z-index": "2" },
+
+        '&[data-orientation="vertical"]': {
+          "flex-direction": "column",
+          "& > .ui-button:first-child": {
+            "border-start-start-radius": "var(--ui-button-group-radius, var(--ui-radius))",
+            "border-start-end-radius": "var(--ui-button-group-radius, var(--ui-radius))",
+          },
+          "& > .ui-button:last-child": {
+            "border-end-start-radius": "var(--ui-button-group-radius, var(--ui-radius))",
+            "border-end-end-radius": "var(--ui-button-group-radius, var(--ui-radius))",
+          },
+          "& > .ui-button + .ui-button": {
+            "margin-top": "-1px",
+            "border-top-color":
+              "var(--ui-button-group-separator, color-mix(in oklab, currentColor 42%, transparent))",
+          },
+        },
+      },
+    },
+
     /* ui-link: inline navigation, not a button substitute. The medium size
        deliberately inherits the surrounding text; ui-sm/ui-lg opt out. The
        resting underline is the affordance, so hover strengthens rather than

@@ -33,7 +33,7 @@ and add the `@plugin` line shown above to your Tailwind v4 entry CSS.
 
 - **The whole vocabulary.** Every component and every documented modifier is
   defined for Flowbite, not left to the default skin: `checkAdapter` from
-  `uniskin/conformance` reports 343 of 343 combinations.
+  `uniskin/conformance` reports 344 of 344 combinations.
 - **Flowbite's own look.** `px-5 py-2.5 rounded-lg` buttons, `bg-gray-50`
   inputs, `bg-*-50` alerts and `bg-*-100` badges, `h-2.5` progress, the dark
   `bg-gray-900` tooltip, `w-44` dropdown menus, `h-8` pagination and the blue
@@ -46,6 +46,7 @@ and add the `@plugin` line shown above to your Tailwind v4 entry CSS.
   and `prefers-color-scheme`): gray-800 surfaces, `*-900` tints with `*-300`
   text and blue-600 fills.
 - `ui-file` follows Flowbite's bordered rounded file-input control and sizing scale.
+- `ui-button-group` follows Flowbite's square-internal-corner joined buttons in both orientations.
 - **Accessibility checked.** The same axe, contrast and keyboard tests as the
   other skins pass in light and dark.
 

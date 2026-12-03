@@ -141,6 +141,45 @@ describe("prefers-reduced-motion", () => {
   });
 });
 
+describe("ui-button-group", () => {
+  it("emits joined horizontal and vertical geometry without modifier slots", () => {
+    const { utilities } = buildRules(defaultAdapter, "ui", defaultKeyframes);
+    const base = utilities[".ui-button-group"];
+    expect(base).toMatchObject({
+      display: "inline-flex",
+      "border-radius": "var(--ui-button-group-radius, var(--ui-radius))",
+      "box-shadow": "var(--ui-button-group-shadow, none)",
+    });
+    expect(base?.["& > .ui-button"]).toMatchObject({
+      position: "relative",
+      "border-radius": "0",
+    });
+    expect(
+      base?.['&:not([data-orientation="vertical"]) > .ui-button + .ui-button'],
+    ).toMatchObject({ "margin-inline-start": "-1px" });
+    expect(JSON.stringify(base)).toContain("border-inline-start-color");
+    expect(JSON.stringify(base)).toContain("--ui-button-group-separator");
+    expect(JSON.stringify(base)).toContain("z-index");
+    const vertical = base?.['&[data-orientation="vertical"]'] as CssRuleObject;
+    expect(vertical["flex-direction"]).toBe("column");
+    expect(vertical["& > .ui-button + .ui-button"]).toMatchObject({ "margin-top": "-1px" });
+
+    for (const modifier of ["primary", "outline", "sm", "active"]) {
+      expect(utilities[`.ui-button-group.ui-${modifier}`]).toBeUndefined();
+    }
+  });
+
+  it("re-prefixes nested child button selectors under a custom prefix", () => {
+    const { utilities } = buildRules(defaultAdapter, "uk", defaultKeyframes);
+    const base = utilities[".uk-button-group"];
+    expect(base).toBeDefined();
+    expect(base?.["& > .uk-button"]).toBeDefined();
+    expect(base?.['&:not([data-orientation="vertical"]) > .uk-button + .uk-button']).toBeDefined();
+    expect(JSON.stringify(base)).not.toContain(".ui-button");
+    expect(utilities[".ui-button-group"]).toBeUndefined();
+  });
+});
+
 describe("ui-link", () => {
   it("emits the underlined inline link, current hook, sizes and states", () => {
     const { utilities } = buildRules(defaultAdapter, "ui", defaultKeyframes);

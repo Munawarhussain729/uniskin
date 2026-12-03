@@ -534,5 +534,24 @@ export default defineAdapter({
         lg: { height: "2.5rem", padding: "0 2rem" },
       },
     },
+
+    "button-group": {
+      base: {
+        "--ui-button-group-radius": "var(--radius)",
+        "--ui-button-group-separator": "color-mix(in oklab, currentColor 32%, transparent)",
+        "--ui-button-group-shadow": "0 1px 2px 0 rgb(0 0 0 / 0.05)",
+        "& > .ui-button": { "box-shadow": "none" },
+        "& > .ui-button:focus-visible": {
+          "box-shadow": "0 0 0 1px hsl(var(--background)), 0 0 0 4px hsl(var(--ring) / 0.5)",
+        },
+        "& > .ui-button.ui-active, & > .ui-button[aria-pressed='true'], & > .ui-button[aria-selected='true']": {
+          "box-shadow": "inset 0 2px 4px rgb(0 0 0 / 0.2)",
+        },
+        "& > .ui-button.ui-active:focus-visible, & > .ui-button[aria-pressed='true']:focus-visible, & > .ui-button[aria-selected='true']:focus-visible": {
+          "box-shadow":
+            "inset 0 2px 4px rgb(0 0 0 / 0.2), 0 0 0 1px hsl(var(--background)), 0 0 0 4px hsl(var(--ring) / 0.5)",
+        },
+      },
+    },
   },
 });

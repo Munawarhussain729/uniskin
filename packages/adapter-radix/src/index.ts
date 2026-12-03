@@ -252,6 +252,15 @@ export default defineAdapter({
       states: opacityStates,
     },
 
+    "button-group": {
+      base: {
+        "--ui-button-group-radius": "var(--radius-2, 4px)",
+        "--ui-button-group-separator": "color-mix(in oklab, currentColor 45%, transparent)",
+        "& > .ui-button.ui-sm": { "--ui-button-group-radius": "var(--radius-1, 3px)" },
+        "& > .ui-button.ui-lg": { "--ui-button-group-radius": "var(--radius-3, 6px)" },
+      },
+    },
+
     /* Radix Themes Link underline="always": accent-coloured inline text,
        small radius and the accent focus ring. */
     link: {

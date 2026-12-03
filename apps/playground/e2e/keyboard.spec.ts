@@ -155,14 +155,7 @@ for (const adapter of ADAPTERS) {
             `on ${info.elementBg}`,
         );
     }
-    expect(bad, "docs/qa/a11y-2026-11.md").toEqual(
-      adapter === "daisyui"
-        ? [
-            'button.ui-button.ui-secondary.ui-loading ".ui-loading": label 3.04:1 on oklch(0.65 0.241 354.308)',
-            'button.ui-button.ui-secondary "aria-busy": label 3.04:1 on oklch(0.65 0.241 354.308)',
-          ]
-        : [],
-    );
+    expect(bad, "docs/qa/a11y-2026-11.md").toEqual([]);
   });
 
   test(`${adapter}: tabs and modal use the documented ARIA`, async ({ page }) => {

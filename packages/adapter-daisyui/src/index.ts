@@ -400,6 +400,19 @@ export default defineAdapter({
           "outline-offset": "2px",
         },
       },
+      intents: {
+        primary: {
+          "--ui-on-c": "white",
+          "--ui-c-text": "color-mix(in oklab, var(--ui-primary) 65%, var(--ui-surface-fg))",
+        },
+        secondary: {
+          "--ui-on-c": "oklch(0.2 0.02 354)",
+          "--ui-c-text": "color-mix(in oklab, var(--ui-secondary) 65%, var(--ui-surface-fg))",
+        },
+        danger: {
+          "--ui-c-text": "color-mix(in oklab, var(--ui-danger) 55%, var(--ui-surface-fg))",
+        },
+      },
       styles: {
         /* daisyUI btn-outline: colored border + text, hover fills and
            inverts to the intent's content color */
@@ -446,6 +459,13 @@ export default defineAdapter({
           padding: "0 1.5rem",
           "font-size": "1.125rem",
         },
+      },
+    },
+
+    "button-group": {
+      base: {
+        "--ui-button-group-radius": "var(--radius-field, 0.25rem)",
+        "--ui-button-group-separator": "color-mix(in oklab, currentColor 50%, transparent)",
       },
     },
   },

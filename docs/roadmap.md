@@ -258,7 +258,7 @@ one component per PR, in this order, with vocabulary v1.20 through v1.28:
 |------:|-----------------|------------|
 | 1 | `ui-link` (implemented) | v1.20 |
 | 2 | `ui-file` (implemented) | v1.21 |
-| 3 | `ui-button-group` | v1.22 |
+| 3 | `ui-button-group` (implemented) | v1.22 |
 | 4 | `ui-input-group` + `ui-input-addon` | v1.23 |
 | 5 | `ui-list` + `ui-list-item` | v1.24 |
 | 6 | `ui-stat` + label/value/hint parts | v1.25 |

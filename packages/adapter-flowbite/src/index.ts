@@ -231,6 +231,13 @@ export default defineAdapter({
       states: opacityStates,
     },
 
+    "button-group": {
+      base: {
+        "--ui-button-group-radius": "0.5rem",
+        "--ui-button-group-separator": "color-mix(in oklab, currentColor 42%, transparent)",
+      },
+    },
+
     /* Flowbite text links: coloured inline text, always underlined here,
        with the same 4px solid focus footprint as the buttons. */
     link: {

@@ -1,6 +1,6 @@
 # Vocabulary reference
 
-Every class in Uniskin vocabulary v1.21, grouped by component. The prefix is
+Every class in Uniskin vocabulary v1.22, grouped by component. The prefix is
 `ui-` by default — if you set `prefix: "uk"` in the `@plugin` options,
 read every `ui-*` class below as `uk-*`.
 
@@ -62,6 +62,47 @@ Action element — `<button>`, `<a>`, or `<input type="submit">`.
   disables pointer events; pair it with `aria-busy="true"` for
   assistive tech.
 - Every variant has `:focus-visible` ring styling.
+
+### `ui-button-group`
+
+A set of related `ui-button`s joined into one visual control cluster. The
+wrapper only joins geometry: intents, styles, sizes and states stay on the
+child buttons, links or submit inputs.
+
+```html
+<div class="ui-button-group" role="group" aria-label="Text alignment">
+  <button class="ui-button ui-outline">Start</button>
+  <button class="ui-button ui-outline ui-active" aria-pressed="true">Center</button>
+  <button class="ui-button ui-outline">End</button>
+</div>
+
+<div class="ui-button-group" data-orientation="vertical" role="group" aria-label="Export">
+  <button class="ui-button ui-outline">CSV</button>
+  <button class="ui-button ui-outline">PDF</button>
+</div>
+```
+
+- **Modifiers:** none on the group. Use the existing `ui-button` intents,
+  styles, sizes and states on the children instead.
+- **Orientation:** horizontal by default; `data-orientation="vertical"`
+  stacks the children. There is no responsive orientation.
+- **Children:** direct `.ui-button` elements (`button`, `a` or
+  `<input type="submit">`) are joined. Internal radii are removed, outer
+  radii use logical directions for RTL, adjacent borders collapse by 1px,
+  and hover/focus/active/disabled children rise above their neighbours.
+- **Hooks:** `--ui-button-group-radius` (outer radius, default the button
+  radius), `--ui-button-group-separator` (internal seam colour) and
+  `--ui-button-group-shadow` (default none).
+- **Consumer provides:** `role="group"` plus `aria-label` or
+  `aria-labelledby` when the visible labels do not already make the
+  relationship clear. Use `role="toolbar"` only for a real toolbar and supply
+  the toolbar keyboard pattern yourself. Every child remains a real button or
+  link, so Tab navigation is native. Toggle behaviour is not created by the
+  visual group: a single-select or multi-select group needs truthful
+  `aria-pressed`/`aria-selected` state and behaviour from the consumer.
+  Disabled children use `:disabled` or `aria-disabled` truthfully. Keep
+  labels short or handle wrapping outside the component; a joined group does
+  not wrap internally because wrapped rows make the joined radius ambiguous.
 
 ### `ui-link`
 
@@ -972,6 +1013,7 @@ fewer — anything omitted falls back to the default):
 | Component        | Intents | Styles | Sizes | States |
 |------------------|:-------:|:------:|:-----:|:------:|
 | `ui-button`      | ✓ | outline ghost soft | ✓ | disabled loading active |
+| `ui-button-group` | — | — | — | — |
 | `ui-link`        | ✓ | — | ✓ | disabled active |
 | `ui-file`        | ✓ | outline ghost soft | ✓ | disabled loading active |
 | `ui-input`       | ✓ | outline ghost soft | ✓ | disabled loading active |

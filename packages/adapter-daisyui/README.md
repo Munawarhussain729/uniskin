@@ -43,11 +43,12 @@ Requires **tailwindcss 4.3.3 or newer** and the `uniskin` core package.
   pagination and sliders.
 - Your daisyUI themes apply automatically: tokens re-resolve on every
   `[data-theme]` element, so switching themes just works.
-- Form-control boundaries and error text tuned to meet WCAG contrast
-  (3:1 for borders, 4.5:1 for text).
+- Form-control boundaries, button foregrounds and error text tuned to meet
+  WCAG contrast (3:1 for borders, 4.5:1 for text).
 - Anything this adapter doesn't override falls back to the uniskin default
   skin, so the whole vocabulary always works.
 - `ui-file` follows `file-input` geometry, including ghost and size variants.
+- `ui-button-group` follows `join` geometry horizontally and vertically while keeping state on the child buttons.
 
 ## Customise
 
