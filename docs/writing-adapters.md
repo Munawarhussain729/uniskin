@@ -267,6 +267,8 @@ is harmless:
 | `ui-toast` | `--ui-toast-w` (toast width, default `22rem`), `--ui-toast-gap` (stack gap), `--ui-toast-shadow`, `--ui-toast-offset` (distance from the viewport edge), `--ui-toast-edge` (border colour; intents set it), `--ui-toast-fs`, `--ui-toast-pad-x`, `--ui-toast-pad-y` (sizes set the last three) |
 | `ui-menu` | `--ui-menu-w` (minimum width, default `10rem`), `--ui-menu-max-h`, `--ui-menu-pad`, `--ui-menu-gap` (distance from the trigger, set on the dropdown or above), `--ui-menu-shadow`, `--ui-menu-z` (default `50`), `--ui-menu-fs`, `--ui-menu-item-py`, `--ui-menu-item-px` (sizes set these on the menu and on items) |
 | `ui-menu-item` | `--ui-menu-item-hover-bg`, `--ui-menu-item-hover-fg` (hover, focus and `[data-highlighted]` tint and label) |
+| `ui-list` | `--ui-list-bg`, `--ui-list-border`, `--ui-list-separator`, `--ui-list-radius`, `--ui-list-item-py`, `--ui-list-item-px`, `--ui-list-item-fs` (list sizes set the last three) |
+| `ui-list-item` | `--ui-list-item-hover-bg`, `--ui-list-item-hover-fg`, `--ui-list-item-active-bg`, `--ui-list-item-active-fg`. The row also uses logical `border-inline-start` plus weight for active/current rows; keep that non-colour cue when remapping colours |
 | `ui-avatar` | `--ui-avatar-size` (diameter; sizes set it), `--ui-avatar-bg`, `--ui-avatar-fg` |
 | `ui-skeleton` | `--ui-skeleton-w`, `--ui-skeleton-h` (sizes set height on block/text and width on circle), `--ui-skeleton-bg`, `--ui-skeleton-radius` |
 | `ui-spinner` | `--ui-spinner-size` (diameter; sizes set it), `--ui-spinner-width` (ring thickness), `--ui-spinner-color` (the arc), `--ui-spinner-track` (the rest of the ring) |

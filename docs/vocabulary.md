@@ -1,6 +1,6 @@
 # Vocabulary reference
 
-Every class in Uniskin vocabulary v1.23, grouped by component. The prefix is
+Every class in Uniskin vocabulary v1.24, grouped by component. The prefix is
 `ui-` by default — if you set `prefix: "uk"` in the `@plugin` options,
 read every `ui-*` class below as `uk-*`.
 
@@ -842,6 +842,53 @@ headless library's), and is spelled out below.
   and returns focus to the trigger**; Tab closes it; a click outside closes
   it. Radix `DropdownMenu` and Ark `Menu` do all of this and set
   `data-highlighted`. The playground's demo has a short working handler.
+### `ui-list`, `ui-list-item`
+
+A simple list of static rows or native link/button rows. It is not a menu and
+not a listbox: there is no roving tabindex, arrow-key movement, selection
+management or popup behaviour.
+
+```html
+<ul class="ui-list ui-soft">
+  <li class="ui-list-item">Static row</li>
+  <li><a class="ui-list-item" href="/settings">Settings</a></li>
+  <li><button class="ui-list-item" type="button">Rebuild index</button></li>
+  <li><a class="ui-list-item" href="/current" aria-current="page">Current page</a></li>
+</ul>
+```
+
+- **List styles:** the default is a bordered list with separators;
+  `ui-ghost` is borderless and `ui-soft` uses a muted fill. There is no
+  `ui-outline`; the default already owns the boundary.
+- **List sizes:** `ui-sm`, `ui-lg` control row density. Medium is the default.
+- **Item intents:** all five, primarily for destructive or accented action
+  rows.
+- **Item states:** `ui-disabled` and `ui-active`; there is no `ui-loading`.
+  Use a spinner or control-level loading inside the row instead. A link row
+  with `[aria-current]` receives the active treatment, which uses font weight
+  and an inline-start marker in addition to colour.
+- **Markup:** `ui-list` belongs on `<ul>` or `<ol>` so list length and
+  position are exposed. Put `ui-list-item` either on a static `<li>` or on
+  the single native `<a href>`/`<button type="button">` inside an `<li>`.
+  Rows are full-width flex rows; interactive rows are reset to inherit row
+  typography. Do not put the class on both the `<li>` and its interactive
+  child. Row separators are logical block borders, outer radii follow first
+  and last rows, and focus rings are not clipped by the container.
+- **Hooks:** `--ui-list-bg`, `--ui-list-border`, `--ui-list-separator`,
+  `--ui-list-radius`, `--ui-list-item-py`, `--ui-list-item-px`,
+  `--ui-list-item-fs` (sizes set the last three), `--ui-list-item-hover-bg`,
+  `--ui-list-item-hover-fg`, `--ui-list-item-active-bg` and
+  `--ui-list-item-active-fg`.
+- **Consumer provides:** truthful native semantics. Use `<a href>` for
+  navigation and `<button type="button">` for actions; never make a plain
+  `<li>` or `<div>` clickable. A row is either one interactive element or
+  static content with separate interactive children — do not nest a button in
+  a link or make a row with secondary controls wholly clickable. Use
+  `aria-current` for current navigation, `aria-disabled="true"` for disabled
+  links and native `disabled` for buttons. Do not add `role="listbox"` or
+  `role="menu"` unless a separate behaviour layer implements the complete
+  keyboard and selection contract.
+
 ### `ui-avatar`
 
 A circle holding initials, an icon or an `<img>`.
@@ -1110,6 +1157,8 @@ fewer — anything omitted falls back to the default):
 | `ui-menu-item`   | ✓ | — | ✓ | disabled active |
 | `ui-menu-label`  | — | — | — | — |
 | `ui-menu-separator` | — | — | — | — |
+| `ui-list`        | — | ghost soft | ✓ | — |
+| `ui-list-item`   | ✓ | — | — | disabled active |
 | `ui-avatar`      | ✓ | outline soft | ✓ | — |
 | `ui-skeleton`    | — | — | ✓ | — |
 | `ui-skeleton-text` | — | — | ✓ | — |
