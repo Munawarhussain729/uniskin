@@ -56,6 +56,12 @@
       .radio-group legend { padding: 0; margin-bottom: 0.25rem; font-size: 0.8rem; opacity: 0.75; }
       .check { display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.9rem; }
       .hint { color: #666; font-size: 0.85rem; }
+      .navbar-demo-inline-nav { display: flex; }
+      .navbar-demo-disclosure { display: none; }
+      @media (max-width: 640px) {
+        .navbar-demo-inline-nav { display: none; }
+        .navbar-demo-disclosure { display: inline-block; }
+      }
     </style>
   </head>
   <body>
@@ -1218,6 +1224,103 @@
         </ol>
       </div>
     </div>
+    <h2 class="group">Navbar</h2>
+    <section id="navbar-demo" aria-label="Navbar examples" style="display:grid;gap:1rem">
+      <nav class="ui-navbar ui-primary" id="navbar-basic" aria-label="Main example">
+        <div class="ui-navbar-inner" id="navbar-basic-inner">
+          <a class="ui-navbar-brand" id="navbar-brand" href="#navbar-demo">Uniskin</a>
+          <ul class="ui-navbar-nav navbar-demo-inline-nav" id="navbar-basic-nav">
+            <li><a class="ui-navbar-link" id="navbar-current" href="#navbar-demo" aria-current="page">Docs</a></li>
+            <li><a class="ui-navbar-link" id="navbar-link" href="#navbar-demo">Builder</a></li>
+            <li><a class="ui-navbar-link ui-disabled" id="navbar-disabled" aria-disabled="true">Enterprise</a></li>
+          </ul>
+          <div class="ui-navbar-actions" id="navbar-actions">
+            <details class="ui-dropdown navbar-demo-disclosure" id="navbar-disclosure" data-placement="bottom-end">
+              <summary class="ui-button ui-sm">Menu</summary>
+              <nav class="ui-menu" aria-label="Collapsed navigation">
+                <a class="ui-menu-item" href="#navbar-demo" aria-current="page">Docs</a>
+                <a class="ui-menu-item" href="#navbar-demo">Builder</a>
+                <a class="ui-menu-item" href="#navbar-demo">Enterprise</a>
+              </nav>
+            </details>
+            <button class="ui-button ui-sm ui-ghost" id="navbar-drawer-open" type="button">Drawer</button>
+            <a class="ui-button ui-sm" href="#navbar-demo">Sign in</a>
+          </div>
+        </div>
+      </nav>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,24rem),1fr));gap:1rem;align-items:start">
+        <nav class="ui-navbar ui-secondary ui-soft ui-sm" id="navbar-secondary-soft" aria-label="Secondary soft example">
+          <div class="ui-navbar-inner">
+            <a class="ui-navbar-brand" href="#navbar-demo">Soft</a>
+            <ul class="ui-navbar-nav">
+              <li><a class="ui-navbar-link" href="#navbar-demo" aria-current="page">Overview</a></li>
+              <li><a class="ui-navbar-link" href="#navbar-demo">Pricing</a></li>
+            </ul>
+          </div>
+        </nav>
+        <nav class="ui-navbar ui-success ui-ghost ui-lg" id="navbar-success-ghost" aria-label="Success ghost example">
+          <div class="ui-navbar-inner">
+            <a class="ui-navbar-brand" href="#navbar-demo">Ghost</a>
+            <ul class="ui-navbar-nav">
+              <li><a class="ui-navbar-link" href="#navbar-demo" aria-current="page">Status</a></li>
+              <li><a class="ui-navbar-link" href="#navbar-demo">Metrics</a></li>
+            </ul>
+          </div>
+        </nav>
+        <nav class="ui-navbar ui-warning ui-sm" id="navbar-rtl-warning" aria-label="Warning RTL example" dir="rtl" lang="ar">
+          <div class="ui-navbar-inner">
+            <a class="ui-navbar-brand" href="#navbar-demo">يونيسكن</a>
+            <ul class="ui-navbar-nav">
+              <li><a class="ui-navbar-link" id="navbar-rtl-current" href="#navbar-demo" aria-current="page">المستندات</a></li>
+              <li><a class="ui-navbar-link" href="#navbar-demo">الأسعار</a></li>
+            </ul>
+            <div class="ui-navbar-actions" id="navbar-rtl-actions"><a class="ui-button ui-sm" href="#navbar-demo">دخول</a></div>
+          </div>
+        </nav>
+        <nav class="ui-navbar ui-danger ui-soft" id="navbar-danger-soft" aria-label="Danger soft example">
+          <div class="ui-navbar-inner">
+            <a class="ui-navbar-brand" href="#navbar-demo">Danger</a>
+            <ul class="ui-navbar-nav">
+              <li><a class="ui-navbar-link" href="#navbar-demo" aria-current="page">Incidents</a></li>
+              <li><a class="ui-navbar-link" href="#navbar-demo">Audit</a></li>
+            </ul>
+          </div>
+        </nav>
+        <nav class="ui-navbar" id="navbar-states" aria-label="State example">
+          <div class="ui-navbar-inner">
+            <a class="ui-navbar-brand" href="#navbar-demo">States</a>
+            <ul class="ui-navbar-nav">
+              <li><a class="ui-navbar-link" id="navbar-aria-current" href="#navbar-demo" aria-current="page">Current</a></li>
+              <li><a class="ui-navbar-link ui-active" id="navbar-ui-active" href="#navbar-demo">Active class</a></li>
+              <li><a class="ui-navbar-link ui-disabled" id="navbar-state-disabled" aria-disabled="true">Disabled</a></li>
+            </ul>
+          </div>
+        </nav>
+      </div>
+
+      <dialog class="ui-modal" id="navbar-drawer" data-placement="start" aria-label="Main menu">
+        <div class="ui-modal-box">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:1rem">
+            <strong>Menu</strong>
+            <form method="dialog"><button class="ui-button ui-ghost ui-sm" aria-label="Close menu">×</button></form>
+          </div>
+          <nav class="ui-menu ui-ghost" aria-label="Drawer navigation">
+            <a class="ui-menu-item" href="#navbar-demo" aria-current="page">Docs</a>
+            <a class="ui-menu-item" href="#navbar-demo">Builder</a>
+            <a class="ui-menu-item" href="#navbar-demo">Enterprise</a>
+          </nav>
+        </div>
+      </dialog>
+    </section>
+    <script>
+      (() => {
+        const dlg = document.getElementById("navbar-drawer");
+        document.getElementById("navbar-drawer-open").addEventListener("click", () => dlg.showModal());
+        dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+      })();
+    </script>
+
     <h2 class="group">Popover</h2>
     <div id="popover-demo" style="display:flex;gap:.75rem;flex-wrap:wrap;padding-block:1rem">
       <button class="ui-button" popovertarget="pop-a">Share</button>

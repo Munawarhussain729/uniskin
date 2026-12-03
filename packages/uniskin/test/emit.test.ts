@@ -439,6 +439,99 @@ describe("ui-steps", () => {
   });
 });
 
+
+describe("ui-navbar", () => {
+  it("emits the bar, layout parts, links, current mark and modifier slots", () => {
+    const { utilities } = buildRules(defaultAdapter, "ui", defaultKeyframes);
+    const navbar = utilities[".ui-navbar"];
+    expect(navbar).toMatchObject({
+      width: "100%",
+      "background-color": "var(--ui-navbar-bg)",
+      "border-bottom": "1px solid var(--ui-navbar-border)",
+      "font-family": "var(--ui-font-sans)",
+    });
+    expect(JSON.stringify(navbar)).toContain("--ui-navbar-h");
+    expect(JSON.stringify(navbar)).toContain("--ui-navbar-link-active-line");
+
+    expect(utilities[".ui-navbar-inner"]).toMatchObject({
+      display: "flex",
+      "flex-wrap": "wrap",
+      "max-width": "var(--ui-navbar-max-w)",
+      "min-height": "var(--ui-navbar-h)",
+      "margin-inline": "auto",
+      "padding-inline": "var(--ui-navbar-pad-x)",
+    });
+    expect(utilities[".ui-navbar-brand"]).toMatchObject({
+      color: "var(--ui-navbar-brand-color)",
+      "font-size": "var(--ui-navbar-brand-fs)",
+      "font-weight": "650",
+      "text-decoration": "none",
+    });
+    expect(utilities[".ui-navbar-nav"]).toMatchObject({
+      display: "flex",
+      "flex-wrap": "wrap",
+      "list-style": "none",
+    });
+    expect(utilities[".ui-navbar-actions"]).toMatchObject({
+      display: "flex",
+      "margin-inline-start": "auto",
+    });
+
+    const link = utilities[".ui-navbar-link"];
+    expect(link).toMatchObject({
+      position: "relative",
+      display: "inline-flex",
+      padding: "var(--ui-navbar-link-py) var(--ui-navbar-link-px)",
+      "border-radius": "var(--ui-navbar-link-radius)",
+      "text-decoration": "none",
+    });
+    expect(link?.["&:focus-visible"]).toMatchObject({ outline: "2px solid var(--ui-ring)" });
+    expect(link?.["&[aria-current]"]).toMatchObject({ "font-weight": "600" });
+    expect(JSON.stringify(link?.["&[aria-current]"])).toContain("--ui-navbar-link-active-line");
+    const disabledKey = Object.keys(utilities).find((key) => key.includes(".ui-navbar-link.ui-disabled"));
+    const activeKey = Object.keys(utilities).find((key) => key.includes(".ui-navbar-link.ui-active"));
+    expect(disabledKey).toBeDefined();
+    expect(activeKey).toBeDefined();
+    expect(utilities[disabledKey!]).toMatchObject({ opacity: "0.55", "pointer-events": "none" });
+    expect(utilities[activeKey!]).toMatchObject({ "font-weight": "600" });
+
+    for (const intent of ["primary", "secondary", "success", "warning", "danger"])
+      expect(utilities[`.ui-navbar.ui-${intent}`]).toBeDefined();
+    expect(utilities[".ui-navbar.ui-ghost"]).toMatchObject({ "--ui-navbar-bg": "transparent" });
+    expect(utilities[".ui-navbar.ui-soft"]).toMatchObject({ "--ui-navbar-bg": "var(--ui-surface-muted)" });
+    expect(utilities[".ui-navbar.ui-sm"]).toMatchObject({ "--ui-navbar-h": "2.75rem" });
+    expect(utilities[".ui-navbar.ui-lg"]).toMatchObject({ "--ui-navbar-h": "4rem" });
+
+    for (const forbidden of [
+      ".ui-navbar.ui-outline",
+      ".ui-navbar.ui-disabled",
+      ".ui-navbar.ui-loading",
+      ".ui-navbar.ui-active",
+      ".ui-navbar-link.ui-primary",
+      ".ui-navbar-link.ui-sm",
+      ".ui-navbar-link.ui-outline",
+      ".ui-navbar-link.ui-loading",
+      ".ui-navbar-inner.ui-sm",
+      ".ui-navbar-brand.ui-primary",
+      ".ui-navbar-nav.ui-soft",
+      ".ui-navbar-actions.ui-lg",
+    ]) expect(utilities[forbidden], forbidden).toBeUndefined();
+    expect(JSON.stringify(link)).not.toContain("animation");
+    expect(JSON.stringify(link)).not.toContain("transition");
+  });
+
+  it("compiles every navbar part and state selector under a custom prefix", () => {
+    const { utilities } = buildRules(defaultAdapter, "uk", defaultKeyframes);
+    for (const name of ["navbar", "navbar-inner", "navbar-brand", "navbar-nav", "navbar-link", "navbar-actions"]) {
+      expect(utilities[`.uk-${name}`]).toBeDefined();
+      expect(utilities[`.ui-${name}`]).toBeUndefined();
+    }
+    expect(utilities[".uk-navbar.uk-primary"]).toBeDefined();
+    expect(Object.keys(utilities).some((key) => key.includes(".uk-navbar-link.uk-active"))).toBe(true);
+    expect(JSON.stringify(utilities[".uk-navbar-link"])).toContain('&[aria-current]');
+  });
+});
+
 describe("ui-empty", () => {
   it("emits the centred neutral layout, text parts, actions and size slots only", () => {
     const { utilities } = buildRules(defaultAdapter, "ui", defaultKeyframes);

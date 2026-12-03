@@ -89,6 +89,12 @@ const COMPONENTS: Record<string, Slots> = {
   "stat-label": {},
   "stat-value": {},
   "stat-hint": {},
+  navbar: { intents: true, styles: ["ghost", "soft"], sizes: true },
+  "navbar-inner": {},
+  "navbar-brand": {},
+  "navbar-nav": {},
+  "navbar-link": { states: ["disabled", "active"] },
+  "navbar-actions": {},
   avatar: { intents: true, styles: ["outline", "soft"], sizes: true },
   skeleton: { sizes: true },
   "skeleton-text": { sizes: true },
@@ -1555,6 +1561,55 @@ describe("ui-steps progress", () => {
     expect(ruleBlock(skin("daisyui"), ".ui-steps")).toContain("--ui-steps-gap: 0.5rem");
     expect(ruleBlock(skin("bootstrap"), ".ui-step")).toContain("gap: 0.5rem");
     expect(ruleBlock(skin("radix"), ".ui-step")).toContain("gap: var(--space-2, 8px)");
+  });
+});
+
+
+describe("ui-navbar navigation", () => {
+  for (const adapter of ADAPTERS) {
+    it(`${adapter}: emits the bar, parts, semantic states and limited modifier slots`, () => {
+      const css = skin(adapter);
+      const navbar = ruleBlock(css, ".ui-navbar");
+      expect(navbar).toContain("background-color: var(--ui-navbar-bg)");
+      expect(navbar).toContain("border-bottom: 1px solid var(--ui-navbar-border)");
+      expect(navbar).toContain("--ui-navbar-h");
+      expect(navbar).toContain("--ui-navbar-link-active-line");
+
+      expect(ruleBlock(css, ".ui-navbar-inner")).toContain("margin-inline: auto");
+      expect(ruleBlock(css, ".ui-navbar-inner")).toContain("padding-inline: var(--ui-navbar-pad-x)");
+      expect(ruleBlock(css, ".ui-navbar-brand")).toContain("font-weight");
+      expect(ruleBlock(css, ".ui-navbar-nav")).toContain("list-style: none");
+      expect(ruleBlock(css, ".ui-navbar-actions")).toContain("margin-inline-start: auto");
+
+      const link = ruleBlock(css, ".ui-navbar-link");
+      expect(link).toContain("padding: var(--ui-navbar-link-py) var(--ui-navbar-link-px)");
+      expect(link).toContain("&[aria-current]");
+      expect(link).toContain("background-color: var(--ui-navbar-link-active-line");
+      expect(link).not.toContain("animation");
+      expect(link).not.toContain("transition");
+
+      for (const intent of ["primary", "secondary", "success", "warning", "danger"])
+        expect(css).toContain(`.ui-navbar.ui-${intent}`);
+      for (const style of ["ghost", "soft"] as const)
+        expect(ruleBlock(css, `.ui-navbar.ui-${style}`)).toContain("--ui-navbar-bg");
+      for (const size of ["sm", "lg"] as const)
+        expect(ruleBlock(css, `.ui-navbar.ui-${size}`)).toContain("--ui-navbar-h");
+      for (const state of ["disabled", "active"] as const)
+        expect(css).toContain(`.ui-navbar-link.ui-${state}`);
+
+      for (const forbidden of ["outline", "disabled", "loading", "active"])
+        expect(css).not.toContain(`.ui-navbar.ui-${forbidden}`);
+      for (const forbidden of ["primary", "outline", "ghost", "soft", "sm", "lg", "loading"])
+        expect(css).not.toContain(`.ui-navbar-link.ui-${forbidden}`);
+    });
+  }
+
+  it("adapter identities use their own navigation voices", () => {
+    expect(ruleBlock(skin("shadcn"), ".ui-navbar")).toContain("--ui-navbar-link-hover-bg: hsl(var(--accent))");
+    expect(ruleBlock(skin("daisyui"), ".ui-navbar")).toContain("--ui-navbar-link-radius: var(--radius-field");
+    expect(ruleBlock(skin("bootstrap"), ".ui-navbar")).toContain("--ui-navbar-max-w: 71.25rem");
+    expect(ruleBlock(skin("flowbite"), ".ui-navbar-link")).toContain("font-weight: 500");
+    expect(ruleBlock(skin("radix"), ".ui-navbar-link")).toContain("font-size: var(--font-size-2, 14px)");
   });
 });
 
