@@ -1916,6 +1916,105 @@ export const defaultAdapter = defineAdapter({
         "align-self": "stretch",
       },
     },
+    /* ui-list / ui-list-item: static rows or native link/button rows. It is
+       not a menu or listbox: no roving tabindex or selection behaviour. */
+    list: {
+      base: {
+        "--ui-list-bg": "var(--ui-surface)",
+        "--ui-list-border": "var(--ui-border)",
+        "--ui-list-separator": "var(--ui-border)",
+        "--ui-list-radius": "var(--ui-radius)",
+        "--ui-list-item-py": "0.625rem",
+        "--ui-list-item-px": "0.75rem",
+        "--ui-list-item-fs": "0.9375rem",
+        display: "flex",
+        "flex-direction": "column",
+        "box-sizing": "border-box",
+        width: "100%",
+        margin: "0",
+        padding: "0",
+        "list-style": "none",
+        "font-family": "var(--ui-font-sans)",
+        "font-size": "var(--ui-list-item-fs)",
+        color: "var(--ui-surface-fg)",
+        "background-color": "var(--ui-list-bg)",
+        border: "1px solid var(--ui-list-border)",
+        "border-radius": "var(--ui-list-radius)",
+        /* rows keep their own overflow so focus rings are never clipped */
+        "& > li": { margin: "0", "min-width": "0" },
+        "& > li + li": { "border-block-start": "1px solid var(--ui-list-separator)" },
+        "& > li:first-child > .ui-list-item, & > li.ui-list-item:first-child": {
+          "border-start-start-radius": "calc(var(--ui-list-radius) - 1px)",
+          "border-start-end-radius": "calc(var(--ui-list-radius) - 1px)",
+        },
+        "& > li:last-child > .ui-list-item, & > li.ui-list-item:last-child": {
+          "border-end-start-radius": "calc(var(--ui-list-radius) - 1px)",
+          "border-end-end-radius": "calc(var(--ui-list-radius) - 1px)",
+        },
+      },
+      styles: {
+        ghost: { "background-color": "transparent", "border-color": "transparent" },
+        soft: { "--ui-list-bg": "var(--ui-surface-muted)" },
+      },
+      sizes: {
+        sm: { "--ui-list-item-fs": "0.8125rem", "--ui-list-item-py": "0.375rem", "--ui-list-item-px": "0.625rem" },
+        lg: { "--ui-list-item-fs": "1.0625rem", "--ui-list-item-py": "0.75rem", "--ui-list-item-px": "1rem" },
+      },
+    },
+    "list-item": {
+      base: {
+        ...neutralVars,
+        appearance: "none",
+        display: "flex",
+        "align-items": "center",
+        gap: "0.5rem",
+        "box-sizing": "border-box",
+        width: "100%",
+        "min-width": "0",
+        margin: "0",
+        padding: "var(--ui-list-item-py) var(--ui-list-item-px)",
+        "font-family": "inherit",
+        "font-size": "var(--ui-list-item-fs)",
+        "line-height": "1.35",
+        "text-align": "start",
+        "text-decoration": "none",
+        color: "var(--ui-c-text)",
+        "background-color": "transparent",
+        border: "0",
+        transition: transition(["background-color", "color", "box-shadow"]),
+        "&:is(a, button)": { cursor: "pointer" },
+        "&:is(a, button):hover, &:is(a, button):focus-visible": {
+          "background-color": "var(--ui-list-item-hover-bg, color-mix(in oklab, var(--ui-c-text) 8%, var(--ui-list-bg, var(--ui-surface))))",
+          color: "var(--ui-list-item-hover-fg, color-mix(in oklab, var(--ui-c-text) 75%, var(--ui-surface-fg)))",
+        },
+        "&:is(a, button):focus-visible": { outline: "2px solid var(--ui-ring)", "outline-offset": "2px" },
+        /* aria-current always receives the active treatment; weight plus the
+           inset logical marker mean current does not depend on colour alone */
+        "&[aria-current]": {
+          "border-inline-start": "3px solid var(--ui-list-item-active-fg, var(--ui-c-text))",
+          "padding-inline-start": "calc(var(--ui-list-item-px) - 3px)",
+          "background-color": "var(--ui-list-item-active-bg, color-mix(in oklab, var(--ui-c-text) 13%, var(--ui-list-bg, var(--ui-surface))))",
+          color: "var(--ui-list-item-active-fg, color-mix(in oklab, var(--ui-c-text) 70%, var(--ui-surface-fg)))",
+          "font-weight": "600",
+        },
+        "@media (prefers-reduced-motion: reduce)": { transition: "none" },
+      },
+      intents: intentMap((intent) =>
+        intent === "secondary"
+          ? { "--ui-c-text": "var(--ui-secondary-text, color-mix(in oklab, var(--ui-secondary) 80%, var(--ui-surface-fg)))" }
+          : {},
+      ),
+      states: {
+        disabled: { opacity: "0.5", cursor: "not-allowed", "pointer-events": "none" },
+        active: {
+          "border-inline-start": "3px solid var(--ui-list-item-active-fg, var(--ui-c-text))",
+          "padding-inline-start": "calc(var(--ui-list-item-px) - 3px)",
+          "background-color": "var(--ui-list-item-active-bg, color-mix(in oklab, var(--ui-c-text) 13%, var(--ui-list-bg, var(--ui-surface))))",
+          color: "var(--ui-list-item-active-fg, color-mix(in oklab, var(--ui-c-text) 70%, var(--ui-surface-fg)))",
+          "font-weight": "600",
+        },
+      },
+    },
     /* ui-avatar: a circle holding initials, an icon or an <img>. The label
        or alt text is the consumer's. */
     avatar: {

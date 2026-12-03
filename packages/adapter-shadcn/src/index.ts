@@ -325,6 +325,44 @@ export default defineAdapter({
         "border-radius": "calc(var(--ui-radius) - 4px)",
       },
     },
+    /* shadcn Item/ItemGroup rows: rounded row treatment, accent hover and
+       compact density inside a bordered card-like group. */
+    list: {
+      base: {
+        "--ui-list-bg": "hsl(var(--card))",
+        "--ui-list-border": "hsl(var(--border))",
+        "--ui-list-separator": "hsl(var(--border))",
+        "--ui-list-radius": "calc(var(--radius) + 2px)",
+        "--ui-list-item-py": "0.5rem",
+        "--ui-list-item-px": "0.75rem",
+        "--ui-list-item-fs": "0.875rem",
+      },
+      styles: {
+        ghost: { "border-color": "transparent" },
+        soft: { "--ui-list-bg": "hsl(var(--muted))" },
+      },
+      sizes: {
+        sm: { "--ui-list-item-fs": "0.8125rem", "--ui-list-item-py": "0.375rem", "--ui-list-item-px": "0.625rem" },
+        lg: { "--ui-list-item-fs": "1rem", "--ui-list-item-py": "0.75rem", "--ui-list-item-px": "1rem" },
+      },
+    },
+    "list-item": {
+      base: {
+        "--ui-list-item-hover-bg": "color-mix(in oklab, hsl(var(--accent)) 90%, hsl(var(--accent-foreground)))",
+        "--ui-list-item-hover-fg": "hsl(var(--accent-foreground))",
+        "--ui-list-item-active-bg": "hsl(var(--accent))",
+        "--ui-list-item-active-fg": "hsl(var(--accent-foreground))",
+        "border-radius": "calc(var(--radius) - 4px)",
+      },
+      intents: {
+        secondary: { "--ui-c-text": "hsl(var(--secondary-foreground))" },
+      },
+      states: {
+        disabled: { opacity: "0.5" },
+        active: { "font-weight": "500" },
+      },
+    },
+
     /* shadcn Avatar fallback: muted fill; Skeleton: animate-pulse on accent */
     avatar: {
       base: {

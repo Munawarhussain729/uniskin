@@ -73,6 +73,8 @@ export const COVERAGE: Record<ComponentName, Coverage> = {
   "menu-item": { ...NONE, intents: INTENTS, sizes: SIZES, states: ["disabled", "active"] },
   "menu-label": NONE,
   "menu-separator": NONE,
+  list: { ...NONE, styles: ["ghost", "soft"], sizes: SIZES },
+  "list-item": { ...NONE, intents: INTENTS, states: ["disabled", "active"] },
   avatar: { ...NONE, intents: INTENTS, styles: ["outline", "soft"], sizes: SIZES },
   skeleton: { ...NONE, sizes: SIZES },
   "skeleton-text": { ...NONE, sizes: SIZES },
