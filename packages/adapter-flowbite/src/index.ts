@@ -238,6 +238,45 @@ export default defineAdapter({
       },
     },
 
+    /* Flowbite input-group examples: a slightly stronger muted addon beside
+       the gray-50/gray-700 control, with control-sized joined buttons. */
+    "input-group": {
+      base: {
+        "--ui-input-group-radius": "0.5rem",
+      },
+      sizes: {
+        sm: {
+          "--ui-input-group-fs": "0.75rem",
+          "--ui-input-addon-px": "0.5rem",
+          "& > :is(.ui-input, .ui-select)": {
+            padding: "0.5rem",
+            "font-size": "0.75rem",
+          },
+          "& > .ui-select": { "padding-right": "2rem", "padding-inline-end": "2rem" },
+          "& > .ui-button": { padding: "0.375rem 0.75rem", "font-size": "0.75rem" },
+        },
+        lg: {
+          "--ui-input-group-fs": "1rem",
+          "--ui-input-addon-px": "1rem",
+          "& > :is(.ui-input, .ui-select)": {
+            padding: "1rem",
+            "font-size": "1rem",
+          },
+          "& > .ui-select": { "padding-right": "2.5rem", "padding-inline-end": "2.5rem" },
+          "& > .ui-button": { padding: "0.75rem 1.5rem", "font-size": "1rem" },
+        },
+      },
+    },
+
+    "input-addon": {
+      base: {
+        "--ui-input-addon-bg":
+          "color-mix(in oklab, var(--ui-surface-muted) 85%, var(--ui-border))",
+        "--ui-input-addon-fg": "var(--ui-surface-fg)",
+        "--ui-input-addon-border": controlBorder,
+      },
+    },
+
     /* Flowbite text links: coloured inline text, always underlined here,
        with the same 4px solid focus footprint as the buttons. */
     link: {

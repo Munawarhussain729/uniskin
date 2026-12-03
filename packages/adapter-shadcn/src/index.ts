@@ -553,5 +553,53 @@ export default defineAdapter({
         },
       },
     },
+
+    /* shadcn InputGroup: muted static addons, control-sized action buttons,
+       and no per-button shadow inside the joined control. */
+    "input-group": {
+      base: {
+        "--ui-input-group-radius": "calc(var(--radius) - 2px)",
+        "& > .ui-button": { "box-shadow": "none" },
+        "& > .ui-button:focus-visible": {
+          "box-shadow": "0 0 0 1px hsl(var(--background)), 0 0 0 4px hsl(var(--ring) / 0.5)",
+        },
+        "& > .ui-button.ui-active:focus-visible, & > .ui-button[aria-pressed='true']:focus-visible, & > .ui-button[aria-selected='true']:focus-visible": {
+          "box-shadow":
+            "inset 0 2px 4px rgb(0 0 0 / 0.2), 0 0 0 1px hsl(var(--background)), 0 0 0 4px hsl(var(--ring) / 0.5)",
+        },
+      },
+      sizes: {
+        sm: {
+          "--ui-input-group-fs": "0.8125rem",
+          "--ui-input-addon-px": "0.625rem",
+          "& > :is(.ui-input, .ui-select)": {
+            height: "2rem",
+            padding: "0.25rem 0.75rem",
+            "font-size": "0.8125rem",
+          },
+          "& > .ui-select": { "padding-right": "2rem", "padding-inline-end": "2rem" },
+          "& > .ui-button": { height: "2rem", padding: "0 0.75rem", "font-size": "0.75rem" },
+        },
+        lg: {
+          "--ui-input-group-fs": "0.9375rem",
+          "--ui-input-addon-px": "0.875rem",
+          "& > :is(.ui-input, .ui-select)": {
+            height: "2.5rem",
+            padding: "0.25rem 0.75rem",
+            "font-size": "0.9375rem",
+          },
+          "& > .ui-select": { "padding-right": "2.5rem", "padding-inline-end": "2.5rem" },
+          "& > .ui-button": { height: "2.5rem", padding: "0 2rem" },
+        },
+      },
+    },
+
+    "input-addon": {
+      base: {
+        "--ui-input-addon-bg": "hsl(var(--muted))",
+        "--ui-input-addon-fg": "hsl(var(--foreground))",
+        "--ui-input-addon-border": "hsl(var(--input))",
+      },
+    },
   },
 });

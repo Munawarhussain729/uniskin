@@ -468,5 +468,57 @@ export default defineAdapter({
         "--ui-button-group-separator": "color-mix(in oklab, currentColor 50%, transparent)",
       },
     },
+
+
+    /* daisyUI join: inputs, selects and buttons share the field height and
+       radius. A static addon uses the input surface because daisyUI has no
+       separate input-group-text part. */
+    "input-group": {
+      base: {
+        "--ui-input-group-radius": "var(--radius-field, 0.25rem)",
+      },
+      sizes: {
+        sm: {
+          "--ui-input-group-fs": "0.75rem",
+          "--ui-input-addon-px": "0.625rem",
+          "& > :is(.ui-input, .ui-select)": {
+            height: "calc(var(--size-field, 0.25rem) * 8)",
+            padding: "0 0.625rem",
+            "font-size": "0.75rem",
+          },
+          "& > .ui-select": { "padding-right": "2rem", "padding-inline-end": "2rem" },
+          "& > .ui-button": {
+            height: "calc(var(--size-field, 0.25rem) * 8)",
+            padding: "0 0.75rem",
+            "font-size": "0.75rem",
+          },
+        },
+        lg: {
+          "--ui-input-group-fs": "1.125rem",
+          "--ui-input-addon-px": "1rem",
+          "& > :is(.ui-input, .ui-select)": {
+            height: "calc(var(--size-field, 0.25rem) * 12)",
+            padding: "0 1rem",
+            "font-size": "1.125rem",
+          },
+          "& > .ui-select": { "padding-right": "2.5rem", "padding-inline-end": "2.5rem" },
+          "& > .ui-button": {
+            height: "calc(var(--size-field, 0.25rem) * 12)",
+            padding: "0 1.5rem",
+            "font-size": "1.125rem",
+          },
+        },
+      },
+    },
+
+    "input-addon": {
+      base: {
+        "--ui-input-addon-bg": "var(--ui-surface)",
+        "--ui-input-addon-fg": "var(--ui-surface-fg)",
+        "--ui-input-addon-border":
+          "color-mix(in oklab, var(--ui-border) 55%, var(--ui-surface-fg))",
+        "border-width": "var(--border, 1px)",
+      },
+    },
   },
 });

@@ -72,6 +72,8 @@ export const VOCABULARY = [
   "input",
   "textarea",
   "select",
+  "input-group",
+  "input-addon",
   "checkbox",
   "radio",
   "switch",
