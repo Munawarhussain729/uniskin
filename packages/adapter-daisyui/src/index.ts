@@ -352,6 +352,38 @@ export default defineAdapter({
     },
     step: { base: { gap: "0.375rem" } },
 
+    /* daisyUI navbar/menu treatment: base-100 bar, compact horizontal menu,
+       rounded hover pills and theme-token accents. */
+    navbar: {
+      base: {
+        "--ui-navbar-bg": "var(--color-base-100, oklch(100% 0 0))",
+        "--ui-navbar-border": "var(--color-base-300, oklch(95% 0 0))",
+        "--ui-navbar-h": "4rem",
+        "--ui-navbar-max-w": "80rem",
+        "--ui-navbar-link-hover-bg": "var(--color-base-200, oklch(97% 0 0))",
+        "--ui-navbar-link-radius": "var(--radius-field, 0.25rem)",
+      },
+      styles: {
+        ghost: { "--ui-navbar-bg": "transparent", "--ui-navbar-border": "transparent" },
+        soft: { "--ui-navbar-bg": "var(--color-base-200, oklch(97% 0 0))" },
+      },
+      sizes: {
+        sm: { "--ui-navbar-h": "3rem", "--ui-navbar-link-py": "0.25rem", "--ui-navbar-link-px": "0.625rem", "font-size": "0.8125rem" },
+        lg: { "--ui-navbar-h": "4.5rem", "--ui-navbar-link-py": "0.625rem", "--ui-navbar-link-px": "1rem", "font-size": "1rem" },
+      },
+    },
+    "navbar-inner": { base: { "column-gap": "0.5rem" } },
+    "navbar-brand": { base: { "font-weight": "700" } },
+    "navbar-nav": { base: { gap: "0.25rem" } },
+    "navbar-link": {
+      base: {
+        color: "color-mix(in oklab, var(--color-base-content, var(--ui-surface-fg)) 76%, var(--color-base-100, var(--ui-surface)))",
+        "font-size": "0.875rem",
+      },
+      states: { disabled: { opacity: "0.5" }, active: { "font-weight": "600" } },
+    },
+    "navbar-actions": { base: { gap: "0.5rem" } },
+
     /* daisyUI avatar placeholder: neutral fill, rounded-full; skeleton on base-300 */
     avatar: {
       base: {

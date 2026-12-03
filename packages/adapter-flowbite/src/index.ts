@@ -615,6 +615,36 @@ export default defineAdapter({
     },
     step: { base: { gap: "0.5rem" } },
 
+    /* ---- Flowbite navbar: white/gray bordered bar, max-width flex wrapper,
+       muted link hover and strong current-page treatment ------------------ */
+    navbar: {
+      base: {
+        "--ui-navbar-h": "3.75rem",
+        "--ui-navbar-max-w": "80rem",
+        "--ui-navbar-link-hover-bg": "var(--ui-surface-muted)",
+        "--ui-navbar-link-radius": "0.375rem",
+      },
+      styles: {
+        ghost: { "--ui-navbar-bg": "transparent", "--ui-navbar-border": "transparent" },
+        soft: { "--ui-navbar-bg": "var(--ui-surface-muted)" },
+      },
+      sizes: {
+        sm: { "--ui-navbar-h": "3rem", "--ui-navbar-link-py": "0.25rem", "--ui-navbar-link-px": "0.625rem", "font-size": "0.75rem" },
+        lg: { "--ui-navbar-h": "4.25rem", "--ui-navbar-link-py": "0.625rem", "--ui-navbar-link-px": "1rem", "font-size": "1rem" },
+      },
+    },
+    "navbar-inner": { base: { "column-gap": "1rem" } },
+    "navbar-brand": { base: { "font-weight": "600", "white-space": "nowrap" } },
+    "navbar-nav": { base: { gap: "0.25rem" } },
+    "navbar-link": {
+      base: { "font-weight": "500" },
+      states: {
+        disabled: { opacity: "0.5", "pointer-events": "none" },
+        active: { "font-weight": "600" },
+      },
+    },
+    "navbar-actions": { base: { gap: "0.5rem" } },
+
     /* ---- avatar: rounded-full, gray placeholder --------------------- */
     avatar: {
       base: { "--ui-avatar-size": "2.5rem", "font-weight": "500" },
