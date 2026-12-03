@@ -1466,6 +1466,55 @@ describe("custom prefix", () => {
   });
 });
 
+describe("ui-empty layout", () => {
+  for (const adapter of ADAPTERS) {
+    it(`${adapter}: emits the centred neutral layout, parts, hooks and size-only modifiers`, () => {
+      const css = skin(adapter);
+      const empty = ruleBlock(css, ".ui-empty");
+      expect(empty).toContain("display: flex");
+      expect(empty).toContain("flex-direction: column");
+      expect(empty).toContain("align-items: center");
+      expect(empty).toContain("justify-content: center");
+      expect(empty).toContain("gap: var(--ui-empty-gap)");
+      expect(empty).toContain("max-width: var(--ui-empty-max-w)");
+      expect(empty).toContain("padding: var(--ui-empty-pad)");
+      expect(empty).toContain("text-align: center");
+      expect(empty).toContain("--ui-empty-title-size");
+      expect(empty).toContain("--ui-empty-description-color");
+      expect(empty).not.toContain("background-color");
+      expect(empty).not.toContain("border:");
+      expect(empty).not.toContain("transition");
+
+      expect(ruleBlock(css, ".ui-empty-title")).toContain("font-size: var(--ui-empty-title-size)");
+      expect(ruleBlock(css, ".ui-empty-description")).toContain("color: var(--ui-empty-description-color)");
+      const actions = ruleBlock(css, ".ui-empty-actions");
+      expect(actions).toContain("display: flex");
+      expect(actions).toContain("flex-wrap: wrap");
+      expect(actions).toContain("justify-content: center");
+
+      for (const size of ["sm", "lg"] as const) {
+        expect(ruleBlock(css, `.ui-empty.ui-${size}`)).toContain("--ui-empty-pad");
+        for (const part of ["title", "description", "actions"])
+          expect(css).not.toContain(`.ui-empty-${part}.ui-${size}`);
+      }
+      for (const forbidden of ["primary", "outline", "ghost", "soft", "disabled", "loading", "active"]) {
+        expect(css).not.toContain(`.ui-empty.ui-${forbidden}`);
+        expect(css).not.toContain(`.ui-empty-title.ui-${forbidden}`);
+        expect(css).not.toContain(`.ui-empty-description.ui-${forbidden}`);
+        expect(css).not.toContain(`.ui-empty-actions.ui-${forbidden}`);
+      }
+    });
+  }
+
+  it("adapter identities use their own empty-state typography voices", () => {
+    expect(ruleBlock(skin("shadcn"), ".ui-empty")).toContain("--ui-empty-description-color: hsl(var(--muted-foreground))");
+    expect(ruleBlock(skin("daisyui"), ".ui-empty")).toContain("--ui-empty-title-size: 1.875rem");
+    expect(ruleBlock(skin("daisyui"), ".ui-empty-title")).toContain("font-weight: 700");
+    expect(ruleBlock(skin("bootstrap"), ".ui-empty-title")).toContain("font-weight: 500");
+    expect(ruleBlock(skin("radix"), ".ui-empty")).toContain("--ui-empty-pad: var(--space-7, 48px) var(--space-4, 16px)");
+  });
+});
+
 describe("dark mode", () => {
   const darkBlock = (css: string) => css.match(/\.dark, \[data-theme="dark"\] \{[\s\S]*?\n {2}\}/)?.[0] ?? "";
 
