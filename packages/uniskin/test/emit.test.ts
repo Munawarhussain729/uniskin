@@ -180,6 +180,72 @@ describe("ui-button-group", () => {
   });
 });
 
+describe("ui-input-group", () => {
+  it("emits joined control geometry, progressive invalid addons and size slots", () => {
+    const { utilities } = buildRules(defaultAdapter, "ui", defaultKeyframes);
+    const base = utilities[".ui-input-group"];
+    expect(base).toMatchObject({
+      display: "flex",
+      width: "100%",
+      "min-width": "0",
+      "flex-wrap": "nowrap",
+      "align-items": "stretch",
+      "border-radius": "var(--ui-input-group-radius, var(--ui-radius))",
+    });
+    const child = base?.["& > :is(.ui-input, .ui-select, .ui-input-addon, .ui-button)"] as CssRuleObject;
+    expect(child).toMatchObject({ position: "relative", "border-radius": "0" });
+    expect(
+      base?.["& > :is(.ui-input, .ui-select, .ui-input-addon, .ui-button):not(:first-child)"],
+    ).toMatchObject({ "margin-inline-start": "-1px" });
+    expect(JSON.stringify(base)).toContain("border-start-start-radius");
+    expect(JSON.stringify(base)).toContain("border-end-end-radius");
+    expect(JSON.stringify(base)).toContain("min-width");
+    expect(JSON.stringify(base)).toContain(":has(> .ui-input");
+    expect(JSON.stringify(base)).toContain("--ui-input-addon-border");
+
+    for (const size of ["sm", "lg"]) {
+      const rule = utilities[`.ui-input-group.ui-${size}`];
+      expect(rule, size).toBeDefined();
+      expect(rule?.["--ui-input-group-fs"]).toBeDefined();
+      expect(rule?.["--ui-input-addon-px"]).toBeDefined();
+      expect(JSON.stringify(rule)).toContain("padding-inline-end");
+    }
+    for (const modifier of ["primary", "outline", "disabled", "loading", "active"]) {
+      expect(utilities[`.ui-input-group.ui-${modifier}`]).toBeUndefined();
+    }
+  });
+
+  it("emits the static bordered addon without modifier slots", () => {
+    const { utilities } = buildRules(defaultAdapter, "ui", defaultKeyframes);
+    expect(utilities[".ui-input-addon"]).toMatchObject({
+      display: "inline-flex",
+      "align-items": "center",
+      "font-size": "var(--ui-input-group-fs, var(--ui-text-md))",
+      padding: "0 var(--ui-input-addon-px, 0.75rem)",
+      "white-space": "nowrap",
+    });
+    expect(JSON.stringify(utilities[".ui-input-addon"])).toContain("--ui-input-addon-bg");
+    expect(JSON.stringify(utilities[".ui-input-addon"])).toContain("--ui-input-addon-fg");
+    expect(JSON.stringify(utilities[".ui-input-addon"])).toContain("--ui-input-addon-border");
+    for (const modifier of ["primary", "outline", "sm", "disabled", "loading", "active"]) {
+      expect(utilities[`.ui-input-addon.ui-${modifier}`]).toBeUndefined();
+    }
+  });
+
+  it("re-prefixes nested input, select, addon and button selectors", () => {
+    const { utilities } = buildRules(defaultAdapter, "uk", defaultKeyframes);
+    const base = utilities[".uk-input-group"];
+    expect(base).toBeDefined();
+    expect(base?.["& > :is(.uk-input, .uk-select, .uk-input-addon, .uk-button)"]).toBeDefined();
+    expect(utilities[".uk-input-group.uk-sm"]?.["& > :is(.uk-input, .uk-select)"]).toBeDefined();
+    expect(utilities[".uk-input-addon"]).toBeDefined();
+    expect(JSON.stringify(base)).not.toContain(".ui-input");
+    expect(JSON.stringify(base)).not.toContain(".ui-select");
+    expect(JSON.stringify(base)).not.toContain(".ui-button");
+    expect(utilities[".ui-input-group"]).toBeUndefined();
+  });
+});
+
 describe("ui-link", () => {
   it("emits the underlined inline link, current hook, sizes and states", () => {
     const { utilities } = buildRules(defaultAdapter, "ui", defaultKeyframes);
