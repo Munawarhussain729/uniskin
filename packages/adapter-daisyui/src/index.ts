@@ -108,6 +108,32 @@ export default defineAdapter({
     "--ui-radius": "var(--radius-field, 0.25rem)",
   },
   components: {
+    /* daisyUI link/link-hover geometry, with the underline kept visible at
+       rest as Uniskin's contract requires. */
+    link: {
+      base: {
+        "--ui-link-underline-offset": "0.15em",
+        "&:focus-visible": {
+          outline: "2px solid var(--ui-c-text)",
+          "outline-offset": "2px",
+        },
+      },
+      intents: {
+        /* daisyUI's dark primary is a fill; mixing toward the foreground
+           keeps it readable as inline text in either mode */
+        primary: {
+          "--ui-c-text": "color-mix(in oklab, var(--ui-primary) 80%, var(--ui-surface-fg))",
+        },
+      },
+      sizes: {
+        sm: { "font-size": "0.875em" },
+        lg: { "font-size": "1.125em" },
+      },
+      states: {
+        disabled: { opacity: "0.55", cursor: "not-allowed", "pointer-events": "none" },
+        active: { "font-weight": "650" },
+      },
+    },
     input: { base: singleLine, sizes: fieldSizes },
     textarea: { base: field },
     select: { base: singleLine, sizes: fieldSizes },

@@ -1,6 +1,6 @@
 # 005 — Final components: completing the CSS-only vocabulary in 1.3.0
 
-Status: proposed for owner approval
+Status: accepted on 2026-12-03
 Date: 2026-12-02
 
 This document is the design contract for the last component-expansion

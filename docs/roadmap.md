@@ -1,7 +1,7 @@
 # Roadmap and release plan
 
 Status: the 1.x line is stable; the 1.3.0 final-component program is in
-design. The scope of each release was a plan, not a promise; the numbers
+progress. The scope of each release was a plan, not a promise; the numbers
 changed along the way, as recorded below.
 
 Latest published release: **1.2.0** (vocabulary v1.19), published for
@@ -256,7 +256,7 @@ one component per PR, in this order, with vocabulary v1.20 through v1.28:
 
 | Phase | Component group | Vocabulary |
 |------:|-----------------|------------|
-| 1 | `ui-link` | v1.20 |
+| 1 | `ui-link` (implemented) | v1.20 |
 | 2 | `ui-file` | v1.21 |
 | 3 | `ui-button-group` | v1.22 |
 | 4 | `ui-input-group` + `ui-input-addon` | v1.23 |

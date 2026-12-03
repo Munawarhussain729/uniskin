@@ -386,6 +386,55 @@ export const defaultAdapter = defineAdapter({
       },
     },
 
+    /* ui-link: inline navigation, not a button substitute. The medium size
+       deliberately inherits the surrounding text; ui-sm/ui-lg opt out. The
+       resting underline is the affordance, so hover strengthens rather than
+       removes it, and current/active state pairs colour with weight and a
+       thicker underline. */
+    link: {
+      base: {
+        ...neutralVars,
+        display: "inline",
+        "border-radius": "calc(var(--ui-radius) * 0.35)",
+        color: "var(--ui-link-color, var(--ui-c-text))",
+        "text-decoration-line": "underline",
+        "text-decoration-color": "var(--ui-link-underline-color, currentColor)",
+        "text-decoration-thickness": "var(--ui-link-underline-thickness, 0.0625em)",
+        "text-underline-offset": "var(--ui-link-underline-offset, 0.15em)",
+        transition: transition(["color", "text-decoration-color", "text-decoration-thickness"]),
+        "&:hover": {
+          color:
+            "var(--ui-link-hover-color, color-mix(in oklab, var(--ui-link-color, var(--ui-c-text)) 82%, var(--ui-c)))",
+          "text-decoration-thickness":
+            "calc(var(--ui-link-underline-thickness, 0.0625em) + 0.03125em)",
+        },
+        "&:focus-visible": focusRing,
+        "&[aria-current]": {
+          "font-weight": "650",
+          "text-decoration-thickness":
+            "calc(var(--ui-link-underline-thickness, 0.0625em) + 0.03125em)",
+        },
+        "@media (prefers-reduced-motion: reduce)": { transition: "none" },
+      },
+      intents,
+      sizes: {
+        sm: { "font-size": "0.875em" },
+        lg: { "font-size": "1.125em" },
+      },
+      states: {
+        disabled: {
+          opacity: "0.55",
+          cursor: "not-allowed",
+          "pointer-events": "none",
+        },
+        active: {
+          "font-weight": "650",
+          "text-decoration-thickness":
+            "calc(var(--ui-link-underline-thickness, 0.0625em) + 0.03125em)",
+        },
+      },
+    },
+
     input: {
       base: { ...fieldBase },
       intents: fieldIntents,

@@ -38,6 +38,7 @@ const FULL: Slots = {
  */
 const COMPONENTS: Record<string, Slots> = {
   button: FULL,
+  link: { intents: true, sizes: true, states: ["disabled", "active"] },
   input: FULL,
   textarea: FULL,
   select: FULL,
@@ -254,6 +255,7 @@ describe("adapter coverage warnings", () => {
 
 describe("content scanning", () => {
   const markup = [
+    "ui-link ui-primary ui-active",
     "ui-input ui-danger ui-soft ui-sm",
     "ui-textarea ui-lg",
     "ui-select ui-outline",
@@ -1170,6 +1172,60 @@ describe("@uniskin/radix", () => {
 
   it("secondary text follows the mode instead of a fixed grey", () => {
     expect(JSON.stringify(radixAdapter.components)).not.toContain("--gray-11");
+  });
+});
+
+describe("ui-link (vocabulary v1.20)", () => {
+  for (const adapter of ADAPTERS) {
+    describe(adapter, () => {
+      const css = () => skin(adapter);
+
+      it("is always underlined and styles current links with more than colour", () => {
+        const block = ruleBlock(css(), ".ui-link");
+        expect(block).toContain("text-decoration-line: underline");
+        expect(block).toContain("text-decoration-thickness: var(--ui-link-underline-thickness");
+        expect(block).toContain("&[aria-current]");
+        expect(block).toContain("font-weight: 650");
+      });
+
+      it("emits intents and sizes but no style or loading modifiers", () => {
+        for (const intent of INTENTS) expect(css()).toContain(`.ui-link.ui-${intent}`);
+        for (const size of SIZES) expect(css()).toContain(`.ui-link.ui-${size}`);
+        for (const style of STYLES) expect(css()).not.toContain(`.ui-link.ui-${style}`);
+        expect(css()).not.toContain(".ui-link.ui-loading");
+      });
+
+      it("keeps the reduced-motion override on its inline transition", () => {
+        const block = ruleBlock(css(), ".ui-link");
+        expect(block).toContain("prefers-reduced-motion: reduce");
+        expect(block).toContain("transition: none");
+      });
+    });
+  }
+
+  it("reads every documented hook with a fallback", () => {
+    const block = ruleBlock(skin("default"), ".ui-link");
+    for (const hook of [
+      "--ui-link-color",
+      "--ui-link-hover-color",
+      "--ui-link-underline-color",
+      "--ui-link-underline-offset",
+      "--ui-link-underline-thickness",
+    ]) {
+      expect(block).toContain(`var(${hook},`);
+    }
+  });
+
+  it('prefix: "uk" renames link classes', () => {
+    const css = compileWithFiles(
+      { "index.html": '<a class="uk-link uk-primary uk-sm uk-active" href="#">x</a>' },
+      'prefix: "uk";',
+    );
+    expect(css).toContain(".uk-link");
+    expect(css).toContain(".uk-link.uk-primary");
+    expect(css).toContain(".uk-link.uk-sm");
+    expect(css).toContain(".uk-link.uk-active");
+    expect(css).not.toMatch(/\.ui-link/);
   });
 });
 

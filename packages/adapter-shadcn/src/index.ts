@@ -141,6 +141,30 @@ export default defineAdapter({
     ...uiMap,
   },
   components: {
+    /* shadcn prose/link-button convention: underline offset 4px, small radius,
+       the same ring treatment as a button. */
+    link: {
+      base: {
+        "--ui-link-underline-offset": "4px",
+        "border-radius": "calc(var(--radius) - 4px)",
+        "&:focus-visible": {
+          outline: "none",
+          "box-shadow": "0 0 0 1px hsl(var(--background)), 0 0 0 4px hsl(var(--ring) / 0.5)",
+        },
+      },
+      intents: {
+        /* shadcn secondary is a pale fill, not a readable text colour */
+        secondary: { "--ui-c-text": "hsl(var(--secondary-foreground))" },
+      },
+      sizes: {
+        sm: { "font-size": "0.875em" },
+        lg: { "font-size": "1.125em" },
+      },
+      states: {
+        disabled: { opacity: "0.55", cursor: "not-allowed", "pointer-events": "none" },
+        active: { "font-weight": "650" },
+      },
+    },
     input: {
       base: { ...field, ...fieldHeights.base },
       sizes: fieldHeights.sizes,

@@ -32,6 +32,7 @@ const ALL: Coverage = { intents: INTENTS, styles: STYLES, sizes: SIZES, states: 
  */
 export const COVERAGE: Record<ComponentName, Coverage> = {
   button: ALL,
+  link: { ...NONE, intents: INTENTS, sizes: SIZES, states: ["disabled", "active"] },
   input: ALL,
   textarea: ALL,
   select: ALL,

@@ -252,6 +252,23 @@ export default defineAdapter({
       states: opacityStates,
     },
 
+    /* Radix Themes Link underline="always": accent-coloured inline text,
+       small radius and the accent focus ring. */
+    link: {
+      base: {
+        "--ui-link-underline-offset": "0.15em",
+        "border-radius": "var(--radius-1, 3px)",
+        "&:focus-visible": { outline: "0", "box-shadow": ring },
+      },
+      sizes: {
+        sm: { "font-size": "0.875em" },
+        lg: { "font-size": "1.125em" },
+      },
+      states: {
+        disabled: { opacity: "0.5", cursor: "not-allowed", "pointer-events": "none" },
+        active: { "font-weight": "600" },
+      },
+    },
     input: { base: control, styles: controlStyles, sizes: controlSizes, states: controlStates },
     textarea: { base: { ...control, padding: "var(--space-1, 4px) var(--space-2, 8px)", "min-height": "4rem" }, styles: controlStyles, sizes: controlSizes, states: controlStates },
     select: { base: control, styles: controlStyles, sizes: controlSizes, states: controlStates },

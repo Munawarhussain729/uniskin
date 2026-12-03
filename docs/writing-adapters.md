@@ -254,6 +254,7 @@ is harmless:
 
 | Component | Hooks |
 |-----------|-------|
+| `ui-link` | `--ui-link-color`, `--ui-link-hover-color`, `--ui-link-underline-color`, `--ui-link-underline-offset`, `--ui-link-underline-thickness` |
 | `ui-checkbox` | `--ui-check-size`, `--ui-check-mark` |
 | `ui-radio` | `--ui-radio-size` (default `1.125rem`), `--ui-radio-dot` (dot color, default `--ui-on-c`), `--ui-radio-dot-size` (default `0.5em`) |
 | `ui-table` | `--ui-table-pad-x`, `--ui-table-pad-y` (density), `--ui-table-head-bg`, `--ui-table-head-fg`, `--ui-table-stripe` (zebra under `ui-soft`), `--ui-table-row-hover`, `--ui-table-border` |
