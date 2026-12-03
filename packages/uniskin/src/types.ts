@@ -66,6 +66,7 @@ export interface ComponentDef {
 /** Component names shipped in vocabulary v1. */
 export const VOCABULARY = [
   "button",
+  "link",
   "input",
   "textarea",
   "select",

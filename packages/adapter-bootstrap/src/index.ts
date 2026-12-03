@@ -269,6 +269,22 @@ export default defineAdapter({
     },
 
     /* ---- form controls ---------------------------------------------- */
+    /* Bootstrap native link/link-* utilities: text emphasis colours drive
+       intents; the focus keeps Bootstrap's 0.25rem footprint. */
+    link: {
+      base: {
+        "--ui-link-underline-offset": "0.15em",
+        "&:focus-visible": { outline: "0", "box-shadow": ring },
+      },
+      sizes: {
+        sm: { "font-size": "0.875em" },
+        lg: { "font-size": "1.25em" },
+      },
+      states: {
+        disabled: { opacity: "0.65", cursor: "not-allowed", "pointer-events": "none" },
+        active: { "font-weight": "700" },
+      },
+    },
     input: { base: control, styles: controlStyles, sizes: controlSizes, states: controlStates },
     textarea: { base: { ...control, "min-height": "calc(1.5em + 0.75rem + 2px)" }, styles: controlStyles, sizes: controlSizes, states: controlStates },
     select: { base: control, styles: controlStyles, sizes: controlSizes, states: controlStates },

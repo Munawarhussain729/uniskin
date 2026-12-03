@@ -231,6 +231,22 @@ export default defineAdapter({
       states: opacityStates,
     },
 
+    /* Flowbite text links: coloured inline text, always underlined here,
+       with the same 4px solid focus footprint as the buttons. */
+    link: {
+      base: {
+        "--ui-link-underline-offset": "0.15em",
+        "&:focus-visible": { outline: "0", "box-shadow": ring },
+      },
+      sizes: {
+        sm: { "font-size": "0.875em" },
+        lg: { "font-size": "1.125em" },
+      },
+      states: {
+        disabled: { opacity: "0.5", cursor: "not-allowed", "pointer-events": "none" },
+        active: { "font-weight": "600" },
+      },
+    },
     input: { base: control, styles: controlStyles, sizes: controlSizes, states: controlStates },
     textarea: { base: { ...control, "min-height": "5rem" }, styles: controlStyles, sizes: controlSizes, states: controlStates },
     select: { base: control, styles: controlStyles, sizes: controlSizes, states: controlStates },

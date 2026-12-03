@@ -91,6 +91,13 @@ test("loading spin/pulse under prefers-reduced-motion: reduce", async ({ page })
         stillAnimating.push(`${adapter} | ${info.cls} | skeleton shimmer`);
     }
 
+    // ui-link: the inline colour/underline transition must stop under reduce
+    const links = page.locator(".ui-link");
+    for (let i = 0; i < (await links.count()); i++) {
+      const tp = await links.nth(i).evaluate((el) => getComputedStyle(el).transitionProperty);
+      if (tp !== "none") stillAnimating.push(`${adapter} | ui-link[${i}] | transition`);
+    }
+
     // ui-tooltip: the opacity fade must stop under reduce
     const bubbles = page.locator(".ui-tooltip");
     for (let i = 0; i < (await bubbles.count()); i++) {

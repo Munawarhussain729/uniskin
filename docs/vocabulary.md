@@ -1,6 +1,6 @@
 # Vocabulary reference
 
-Every class in Uniskin vocabulary v1.19, grouped by component. The prefix is
+Every class in Uniskin vocabulary v1.20, grouped by component. The prefix is
 `ui-` by default — if you set `prefix: "uk"` in the `@plugin` options,
 read every `ui-*` class below as `uk-*`.
 
@@ -62,6 +62,41 @@ Action element — `<button>`, `<a>`, or `<input type="submit">`.
   disables pointer events; pair it with `aria-busy="true"` for
   assistive tech.
 - Every variant has `:focus-visible` ring styling.
+
+### `ui-link`
+
+A text link for inline navigation. It is intentionally separate from
+`ui-button`: a link navigates, a button performs an action. Medium inherits
+the surrounding text size, so the link can sit inside prose or headings.
+
+```html
+<p>
+  Read the <a class="ui-link ui-primary" href="/docs">documentation</a>
+  or <a class="ui-link ui-danger ui-sm" href="/refund">request a refund</a>.
+</p>
+```
+
+- **Intents:** all five. Unset is neutral body text with an underline, not an
+  unlabelled colour-only link.
+- **Styles:** none. `ui-outline`, `ui-ghost` and `ui-soft` do not apply.
+- **Sizes:** `ui-sm`, `ui-lg`; medium inherits the surrounding text size.
+- **States:** `ui-disabled` and `ui-active`. There is no loading state.
+- **Native/current equivalents:** `[aria-disabled="true"]` for disabled and
+  `[aria-selected="true"]`/`[aria-pressed="true"]` for `ui-active` through the
+  shared state emitters. `[aria-current]` is styled as a current navigation
+  link. Current and active links use weight and a thicker underline in
+  addition to colour.
+- **Focus:** the shared visible `:focus-visible` ring, with a small radius.
+- **Hooks:** `--ui-link-color`, `--ui-link-hover-color`,
+  `--ui-link-underline-color`, `--ui-link-underline-offset` and
+  `--ui-link-underline-thickness`.
+- **Consumer provides:** a real `<a href>` whenever navigation is possible.
+  Do not put `ui-link` on a button merely to make it look like a link. For a
+  disabled link, remove `href` or otherwise prevent activation, set
+  `aria-disabled="true"`, and remove it from keyboard order; the class alone
+  is not accessible. Use `aria-current="page"` (or the correct token) for the
+  current location, and write meaningful link text. If the link opens a new
+  context or downloads a file, the content must say so where required.
 
 ### `ui-input`
 
@@ -899,6 +934,7 @@ fewer — anything omitted falls back to the default):
 | Component        | Intents | Styles | Sizes | States |
 |------------------|:-------:|:------:|:-----:|:------:|
 | `ui-button`      | ✓ | outline ghost soft | ✓ | disabled loading active |
+| `ui-link`        | ✓ | — | ✓ | disabled active |
 | `ui-input`       | ✓ | outline ghost soft | ✓ | disabled loading active |
 | `ui-textarea`    | ✓ | outline ghost soft | ✓ | disabled loading active |
 | `ui-select`      | ✓ | outline ghost soft | ✓ | disabled loading active |

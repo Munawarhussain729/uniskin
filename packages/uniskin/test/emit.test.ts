@@ -137,6 +137,28 @@ describe("prefers-reduced-motion", () => {
   });
 });
 
+describe("ui-link", () => {
+  it("emits the underlined inline link, current hook, sizes and states", () => {
+    const { utilities } = buildRules(defaultAdapter, "ui", defaultKeyframes);
+    expect(utilities[".ui-link"]).toMatchObject({
+      color: "var(--ui-link-color, var(--ui-c-text))",
+      "text-decoration-line": "underline",
+      "text-decoration-color": "var(--ui-link-underline-color, currentColor)",
+    });
+    expect(JSON.stringify(utilities[".ui-link"])).toContain('&[aria-current]');
+    expect(utilities[".ui-link.ui-sm"]).toMatchObject({ "font-size": "0.875em" });
+    expect(utilities[".ui-link.ui-lg"]).toMatchObject({ "font-size": "1.125em" });
+    expect(utilities['.ui-link.ui-disabled, .ui-link:disabled, .ui-link[aria-disabled="true"]']).toBeDefined();
+    expect(utilities['.ui-link.ui-active, .ui-link[aria-selected="true"], .ui-link[aria-pressed="true"]']).toBeDefined();
+    expect(utilities[".ui-link.ui-loading"]).toBeUndefined();
+  });
+
+  it("has an explicit reduced-motion override for its transition", () => {
+    const { utilities } = buildRules(defaultAdapter, "ui", defaultKeyframes);
+    expect(utilities[".ui-link"]?.[REDUCED_MOTION]).toEqual({ transition: "none" });
+  });
+});
+
 describe("ui-kbd", () => {
   it("emits the static inline key and its size slots", () => {
     const { utilities } = buildRules(defaultAdapter, "ui", defaultKeyframes);
