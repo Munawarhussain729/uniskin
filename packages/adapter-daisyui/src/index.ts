@@ -134,6 +134,26 @@ export default defineAdapter({
         active: { "font-weight": "650" },
       },
     },
+    file: {
+      base: {
+        ...singleLine,
+        "--ui-file-button-radius": "calc(var(--radius-field, 0.25rem) - 1px)",
+        "--ui-file-button-pad-x": "0.75rem",
+        "--ui-file-button-pad-y": "0.25rem",
+        "--ui-file-gap": "0.75rem",
+        "&::file-selector-button": { "font-weight": "600" },
+      },
+      intents: {
+        /* daisyUI's dark primary content is only about 4.1:1; the file button
+           uses white, and secondary uses a dark tone like success/warning do. */
+        primary: { "--ui-file-button-fg": "white" },
+        secondary: { "--ui-file-button-fg": "oklch(0.2 0.02 354)" },
+      },
+      sizes: {
+        sm: { ...fieldSizes.sm, "--ui-file-button-pad-x": "0.625rem", "--ui-file-button-pad-y": "0.1875rem" },
+        lg: { ...fieldSizes.lg, "--ui-file-button-pad-x": "1rem", "--ui-file-button-pad-y": "0.375rem" },
+      },
+    },
     input: { base: singleLine, sizes: fieldSizes },
     textarea: { base: field },
     select: { base: singleLine, sizes: fieldSizes },

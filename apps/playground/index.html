@@ -179,6 +179,65 @@
         <input class="ui-input ui-lg" placeholder="Large" aria-label="Large" />
         <input class="ui-input" placeholder="Disabled" disabled aria-label="Disabled" />
       </div>
+      <div class="fields" id="file-demo">
+        <h2>file</h2>
+        <div class="ui-field">
+          <label class="ui-field-label" for="file-neutral">Neutral upload</label>
+          <input class="ui-file" id="file-neutral" type="file" aria-describedby="file-neutral-hint" />
+          <p class="ui-field-hint" id="file-neutral-hint">Any single file.</p>
+        </div>
+        <div class="ui-field">
+          <label class="ui-field-label" for="file-primary">Primary avatar</label>
+          <input class="ui-file ui-primary" id="file-primary" type="file" accept="image/*" aria-describedby="file-primary-hint" />
+          <p class="ui-field-hint" id="file-primary-hint">PNG or JPEG, at most 2 MB.</p>
+        </div>
+        <div class="ui-field">
+          <label class="ui-field-label" for="file-secondary">Secondary documents</label>
+          <input class="ui-file ui-secondary" id="file-secondary" type="file" multiple />
+        </div>
+        <div class="ui-field">
+          <label class="ui-field-label" for="file-success">Success receipt</label>
+          <input class="ui-file ui-success ui-soft" id="file-success" type="file" accept=".pdf" />
+        </div>
+        <div class="ui-field">
+          <label class="ui-field-label" for="file-warning">Warning evidence</label>
+          <input class="ui-file ui-warning ui-outline" id="file-warning" type="file" />
+        </div>
+        <div class="ui-field">
+          <label class="ui-field-label" for="file-danger">Danger archive</label>
+          <input class="ui-file ui-danger ui-ghost" id="file-danger" type="file" />
+        </div>
+        <div class="ui-field">
+          <label class="ui-field-label" for="file-small">Small attachment</label>
+          <input class="ui-file ui-primary ui-sm" id="file-small" type="file" />
+        </div>
+        <div class="ui-field">
+          <label class="ui-field-label" for="file-large">Large attachment</label>
+          <input class="ui-file ui-primary ui-lg" id="file-large" type="file" />
+        </div>
+        <div class="ui-field">
+          <label class="ui-field-label" for="file-invalid">Required contract</label>
+          <input class="ui-file" id="file-invalid" type="file" aria-invalid="true" aria-describedby="file-invalid-error" />
+          <p class="ui-field-error" id="file-invalid-error">Choose the signed contract.</p>
+        </div>
+        <div class="ui-field">
+          <label class="ui-field-label" for="file-active">Active upload</label>
+          <input class="ui-file ui-primary ui-active" id="file-active" type="file" />
+        </div>
+        <div class="ui-field">
+          <label class="ui-field-label" for="file-loading">Scanning upload</label>
+          <input class="ui-file ui-primary ui-loading" id="file-loading" type="file" aria-busy="true" />
+        </div>
+        <div class="ui-field">
+          <label class="ui-field-label" for="file-disabled">Disabled upload</label>
+          <input class="ui-file ui-primary" id="file-disabled" type="file" disabled />
+        </div>
+        <div class="ui-field" dir="rtl" lang="ar">
+          <label class="ui-field-label" for="file-rtl">مرفق عربي</label>
+          <input class="ui-file ui-primary" id="file-rtl" type="file" aria-describedby="file-rtl-hint" />
+          <p class="ui-field-hint" id="file-rtl-hint">يبقى زر الاختيار قبل اسم الملف في اتجاه الكتابة.</p>
+        </div>
+      </div>
       <div class="fields">
         <h2>textarea &amp; select</h2>
         <textarea class="ui-textarea" placeholder="Tell us more…" aria-label="Message"></textarea>

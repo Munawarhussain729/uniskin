@@ -67,6 +67,7 @@ export interface ComponentDef {
 export const VOCABULARY = [
   "button",
   "link",
+  "file",
   "input",
   "textarea",
   "select",
@@ -154,7 +155,7 @@ export interface Adapter {
   darkRootSelector?: string;
   /**
    * Extra `@keyframes`, keyed by name and merged over the built-in
-   * `spin`/`pulse`. Emitted as `@keyframes <prefix>-<name>`; reference them
+   * keyframes. Emitted as `@keyframes <prefix>-<name>`; reference them
    * from a slot as `animation: "ui-<name> …"` (re-prefixed to match the
    * consumer's `prefix`). Any `animation` is switched off under
    * `prefers-reduced-motion` automatically.

@@ -190,6 +190,81 @@ const fieldStates: Record<"disabled" | "loading" | "active", CssRuleObject> = {
   },
 };
 
+/* ---- file input ---- */
+
+/* The native input owns activation, keyboard operation and filename text;
+   only the standard selector-button pseudo-element is skinned. */
+const fileBase: CssRuleObject = {
+  ...fieldBase,
+  /* fieldBase points --ui-c at the focus ring for text inputs; the selector
+     button is a filled control, so the no-intent file input starts neutral. */
+  ...neutralVars,
+  "min-height": "var(--ui-file-min-h, 2.625rem)",
+  cursor: "pointer",
+  "&::file-selector-button": {
+    "font-family": "inherit",
+    /* slightly smaller than the filename: keeps the native filename readable
+       when a large control is only one mobile column wide */
+    "font-size": "0.875em",
+    "font-weight": "500",
+    "line-height": "1.25",
+    color: "var(--ui-file-button-fg, var(--ui-on-c))",
+    "background-color": "var(--ui-file-button-bg, var(--ui-c))",
+    border:
+      "1px solid var(--ui-file-button-border, color-mix(in oklab, var(--ui-c-text) 50%, var(--ui-surface-fg)))",
+    "border-radius": "var(--ui-file-button-radius, calc(var(--ui-radius) * 0.75))",
+    padding:
+      "var(--ui-file-button-pad-y, 0.375rem) var(--ui-file-button-pad-x, 0.75rem)",
+    "margin-inline-end": "var(--ui-file-gap, 0.75rem)",
+    cursor: "pointer",
+    transition: transition(["background-color", "border-color", "color", "box-shadow"]),
+    /* nested here as well as on the control: the pseudo-rule's own override
+       must come after its transition in the emitted cascade */
+    "@media (prefers-reduced-motion: reduce)": { transition: "none" },
+  },
+  "&::file-selector-button:hover": {
+    "background-color":
+      "var(--ui-file-button-hover-bg, var(--ui-c-hover, color-mix(in oklab, var(--ui-c) 88%, var(--ui-surface-fg))))",
+  },
+  "@media (prefers-reduced-motion: reduce)": {
+    transition: "none",
+    "&::file-selector-button": { transition: "none" },
+  },
+};
+
+const fileStates: Record<"disabled" | "loading" | "active", CssRuleObject> = {
+  disabled: {
+    ...fieldStates.disabled,
+    "&::file-selector-button": { cursor: "not-allowed" },
+  },
+  /* A file input always contains filename text, so the loading cue cannot be
+     the field pulse: even black text at 55% opacity only has a narrow margin
+     over a light surface. The fill breathes between two opaque tints instead,
+     leaving the native filename at full opacity and its background solid. */
+  loading: {
+    cursor: "progress",
+    animation: "ui-file-loading 1.2s ease-in-out infinite",
+  },
+  active: fieldStates.active,
+};
+
+const fileSizes = {
+  sm: {
+    "font-size": "var(--ui-text-sm)",
+    padding: "0.375rem 0.625rem",
+    "--ui-file-min-h": "2.25rem",
+    "--ui-file-button-pad-x": "0.625rem",
+    "--ui-file-button-pad-y": "0.25rem",
+  },
+  lg: {
+    "font-size": "var(--ui-text-lg)",
+    padding: "0.75rem 1rem",
+    "--ui-file-min-h": "3.25rem",
+    "--ui-file-button-pad-x": "1rem",
+    "--ui-file-button-pad-y": "0.5rem",
+  },
+};
+
 const chevron =
   "linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%)";
 
@@ -433,6 +508,14 @@ export const defaultAdapter = defineAdapter({
             "calc(var(--ui-link-underline-thickness, 0.0625em) + 0.03125em)",
         },
       },
+    },
+
+    file: {
+      base: fileBase,
+      intents: fieldIntents,
+      styles: fieldStyles,
+      sizes: fileSizes,
+      states: fileStates,
     },
 
     input: {
@@ -2211,6 +2294,14 @@ export const defaultAdapter = defineAdapter({
 export const defaultKeyframes: Record<string, CssRuleObject> = {
   spin: { to: { transform: "rotate(360deg)" } },
   pulse: { "50%": { opacity: "0.55" } },
+  "file-loading": {
+    "0%, 100%": {
+      "background-color": "color-mix(in oklab, var(--ui-c) 4%, var(--ui-surface))",
+    },
+    "50%": {
+      "background-color": "color-mix(in oklab, var(--ui-c) 16%, var(--ui-surface))",
+    },
+  },
   "skeleton-shimmer": {
     from: { "background-position": "200% 0" },
     to: { "background-position": "-200% 0" },

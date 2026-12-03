@@ -44,6 +44,7 @@ Requires **tailwindcss 4.3.3 or newer** and the `uniskin` core package.
   (3:1 for borders, 4.5:1 for text).
 - Anything this adapter doesn't override falls back to the uniskin default
   skin, so the whole vocabulary always works.
+- `ui-file` follows the shadcn file-input geometry and strengthens the native selector button fill for a clear click target.
 
 ## Customise
 

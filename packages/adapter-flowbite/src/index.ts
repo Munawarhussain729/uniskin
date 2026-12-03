@@ -247,6 +247,21 @@ export default defineAdapter({
         active: { "font-weight": "600" },
       },
     },
+    file: {
+      base: {
+        ...control,
+        "--ui-file-button-radius": "0.375rem",
+        "--ui-file-button-pad-x": "0.875rem",
+        "--ui-file-button-pad-y": "0.375rem",
+        "&::file-selector-button": { "font-weight": "500" },
+      },
+      styles: controlStyles,
+      sizes: {
+        sm: { ...controlSizes.sm, "--ui-file-button-pad-x": "0.625rem", "--ui-file-button-pad-y": "0.25rem" },
+        lg: { ...controlSizes.lg, "--ui-file-button-pad-x": "1.125rem", "--ui-file-button-pad-y": "0.5rem" },
+      },
+      states: controlStates,
+    },
     input: { base: control, styles: controlStyles, sizes: controlSizes, states: controlStates },
     textarea: { base: { ...control, "min-height": "5rem" }, styles: controlStyles, sizes: controlSizes, states: controlStates },
     select: { base: control, styles: controlStyles, sizes: controlSizes, states: controlStates },

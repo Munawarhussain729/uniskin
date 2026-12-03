@@ -269,6 +269,23 @@ export default defineAdapter({
         active: { "font-weight": "600" },
       },
     },
+    /* Radix has no dedicated file input. This approximates a TextField whose
+       native selector button follows Radix Button geometry. */
+    file: {
+      base: {
+        ...control,
+        "--ui-file-button-radius": "var(--radius-2, 4px)",
+        "--ui-file-button-pad-x": "var(--space-3, 12px)",
+        "--ui-file-button-pad-y": "0.25rem",
+        "&::file-selector-button": { "font-weight": "500" },
+      },
+      styles: controlStyles,
+      sizes: {
+        sm: { ...controlSizes.sm, "--ui-file-button-pad-x": "var(--space-2, 8px)", "--ui-file-button-pad-y": "0.125rem" },
+        lg: { ...controlSizes.lg, "--ui-file-button-pad-x": "var(--space-4, 16px)", "--ui-file-button-pad-y": "0.375rem" },
+      },
+      states: controlStates,
+    },
     input: { base: control, styles: controlStyles, sizes: controlSizes, states: controlStates },
     textarea: { base: { ...control, padding: "var(--space-1, 4px) var(--space-2, 8px)", "min-height": "4rem" }, styles: controlStyles, sizes: controlSizes, states: controlStates },
     select: { base: control, styles: controlStyles, sizes: controlSizes, states: controlStates },

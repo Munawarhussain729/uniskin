@@ -98,6 +98,17 @@ test("loading spin/pulse under prefers-reduced-motion: reduce", async ({ page })
       if (tp !== "none") stillAnimating.push(`${adapter} | ui-link[${i}] | transition`);
     }
 
+    // ui-file: the control and selector-button transitions must stop under reduce
+    const files = page.locator(".ui-file");
+    for (let i = 0; i < (await files.count()); i++) {
+      const t = await files.nth(i).evaluate((el) => ({
+        own: getComputedStyle(el).transitionProperty,
+        button: getComputedStyle(el, "::file-selector-button").transitionProperty,
+      }));
+      if (t.own !== "none") stillAnimating.push(`${adapter} | ui-file[${i}] | transition`);
+      if (t.button !== "none") stillAnimating.push(`${adapter} | ui-file[${i}] | ::file-selector-button transition`);
+    }
+
     // ui-tooltip: the opacity fade must stop under reduce
     const bubbles = page.locator(".ui-tooltip");
     for (let i = 0; i < (await bubbles.count()); i++) {

@@ -65,7 +65,7 @@ function rePrefixClassSelectors(
  * (`.ui-button.ui-primary`) so the same modifier can mean different
  * things on different components.
  *
- * Keyframes (the built-in spin/pulse plus any the adapter declares) are emitted as
+ * Keyframes (the built-in set plus any the adapter declares) are emitted as
  * `@keyframes <prefix>-<name>`. `animation:` values in the theme
  * reference them as `ui-<name>` and are re-prefixed to match.
  */
