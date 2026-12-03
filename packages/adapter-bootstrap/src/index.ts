@@ -268,6 +268,15 @@ export default defineAdapter({
       states: opacityStates,
     },
 
+    "button-group": {
+      base: {
+        "--ui-button-group-radius": "var(--bs-border-radius, 0.375rem)",
+        "--ui-button-group-separator": "color-mix(in oklab, currentColor 42%, transparent)",
+        "& > .ui-button.ui-sm": { "--ui-button-group-radius": "var(--bs-border-radius-sm, 0.25rem)" },
+        "& > .ui-button.ui-lg": { "--ui-button-group-radius": "var(--bs-border-radius-lg, 0.5rem)" },
+      },
+    },
+
     /* ---- form controls ---------------------------------------------- */
     /* Bootstrap native link/link-* utilities: text emphasis colours drive
        intents; the focus keeps Bootstrap's 0.25rem footprint. */
