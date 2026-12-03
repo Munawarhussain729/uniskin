@@ -130,9 +130,9 @@ which stays neutral because shadcn/ui has no colored-outline variant).
   adapter's `rootSelector` at `:root` (or use `dark: "class"`) when you
   also set `darkRootSelector`.
 - **`keyframes`** declares extra `@keyframes`, merged over the built-in
-  `spin` and `pulse`. They are emitted as `@keyframes <prefix>-<name>`;
-  write the reference as `ui-<name>` in a slot
-  (`animation: "ui-shimmer 1s linear infinite"`) and it is re-prefixed to
+  `spin`, `pulse` and the component-specific built-ins. They are emitted
+  as `@keyframes <prefix>-<name>`; write the reference as `ui-<name>` in a
+  slot (`animation: "ui-shimmer 1s linear infinite"`) and it is re-prefixed to
   match the consumer's `prefix`. Every `animation` is turned off under
   `prefers-reduced-motion` for you.
 
@@ -255,6 +255,7 @@ is harmless:
 | Component | Hooks |
 |-----------|-------|
 | `ui-link` | `--ui-link-color`, `--ui-link-hover-color`, `--ui-link-underline-color`, `--ui-link-underline-offset`, `--ui-link-underline-thickness` |
+| `ui-file` | `--ui-file-min-h` (sizes may set it), `--ui-file-gap` (logical gap before the filename), `--ui-file-button-bg`, `--ui-file-button-fg`, `--ui-file-button-hover-bg`, `--ui-file-button-border`, `--ui-file-button-radius`, `--ui-file-button-pad-x`, `--ui-file-button-pad-y` (sizes set these). Style only the standard `::file-selector-button` pseudo-element; the input keeps the native filename and activation behaviour. Radix has no dedicated file input, so its TextField-plus-button treatment is an approximation |
 | `ui-checkbox` | `--ui-check-size`, `--ui-check-mark` |
 | `ui-radio` | `--ui-radio-size` (default `1.125rem`), `--ui-radio-dot` (dot color, default `--ui-on-c`), `--ui-radio-dot-size` (default `0.5em`) |
 | `ui-table` | `--ui-table-pad-x`, `--ui-table-pad-y` (density), `--ui-table-head-bg`, `--ui-table-head-fg`, `--ui-table-stripe` (zebra under `ui-soft`), `--ui-table-row-hover`, `--ui-table-border` |
@@ -290,7 +291,7 @@ nest checked overrides under `'&:checked, &[aria-checked="true"]'`. The thumb
 travels with `margin-inline-start`, so keep any new positioning logical
 (RTL-safe).
 
-`ui-input`, `ui-textarea` and `ui-select` style `[aria-invalid="true"]` inside
+`ui-file`, `ui-input`, `ui-textarea` and `ui-select` style `[aria-invalid="true"]` inside
 their `base` (it sets `--ui-field-c` and `border-color` to `--ui-danger`); if
 your adapter replaces `border-color` there, keep reading `--ui-field-c`. Pin
 `--ui-danger-text` when your danger colour is too light or too dark to read as

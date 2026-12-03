@@ -165,6 +165,28 @@ export default defineAdapter({
         active: { "font-weight": "650" },
       },
     },
+    file: {
+      base: {
+        ...field,
+        ...fieldHeights.base,
+        "--ui-file-button-radius": "calc(var(--radius) - 4px)",
+        "--ui-file-button-pad-x": "0.625rem",
+        "--ui-file-button-pad-y": "0.25rem",
+        "&::file-selector-button": {
+          "font-weight": "500",
+          "box-shadow": "0 1px 2px 0 rgb(0 0 0 / 0.05)",
+        },
+      },
+      intents: {
+        /* shadcn's light destructive fill is about 3.6:1 with white; the file
+           selector uses the adapter's deeper danger-text red in both modes. */
+        danger: { "--ui-file-button-bg": "hsl(0 72% 42%)" },
+      },
+      sizes: {
+        sm: { ...fieldHeights.sizes.sm, padding: "0.25rem 0.625rem", "--ui-file-button-pad-x": "0.5rem" },
+        lg: { ...fieldHeights.sizes.lg, padding: "0.25rem 0.875rem", "--ui-file-button-pad-x": "0.75rem" },
+      },
+    },
     input: {
       base: { ...field, ...fieldHeights.base },
       sizes: fieldHeights.sizes,

@@ -1,6 +1,6 @@
 # Vocabulary reference
 
-Every class in Uniskin vocabulary v1.20, grouped by component. The prefix is
+Every class in Uniskin vocabulary v1.21, grouped by component. The prefix is
 `ui-` by default — if you set `prefix: "uk"` in the `@plugin` options,
 read every `ui-*` class below as `uk-*`.
 
@@ -97,6 +97,44 @@ the surrounding text size, so the link can sit inside prose or headings.
   is not accessible. Use `aria-current="page"` (or the correct token) for the
   current location, and write meaningful link text. If the link opens a new
   context or downloads a file, the content must say so where required.
+
+### `ui-file`
+
+Native file picker — `<input type="file">`. The browser keeps the filename
+text, activation behaviour and keyboard operation; Uniskin styles the control
+and the standard `::file-selector-button` pseudo-element. There is no wrapper
+or replacement button.
+
+```html
+<div class="ui-field">
+  <label class="ui-field-label" for="avatar">Avatar</label>
+  <input class="ui-file ui-primary" id="avatar" type="file" accept="image/*" aria-describedby="avatar-hint" />
+  <p class="ui-field-hint" id="avatar-hint">PNG or JPEG, at most 2 MB.</p>
+</div>
+```
+
+- **Intents:** all five; tint the boundary, focus and selector-button accent.
+- **Styles:** `ui-outline` (accent border), `ui-ghost` (borderless until
+  focus), `ui-soft` (filled background), matching the text-field controls.
+- **Sizes:** `ui-sm`, `ui-lg`; they scale the control and selector-button
+  padding.
+- **States:** `ui-disabled`, `ui-loading`, `ui-active`.
+- **Native equivalents:** `:disabled`, `[aria-disabled="true"]`,
+  `[aria-busy="true"]`, `[aria-selected="true"]` and `[aria-pressed="true"]`
+  through the shared state emitters. `[aria-invalid="true"]` gets the danger
+  boundary in `base`, as it does on `ui-input`.
+- **Hooks:** `--ui-file-min-h`, `--ui-file-gap` (logical space before the
+  filename), `--ui-file-button-bg`, `--ui-file-button-fg`,
+  `--ui-file-button-hover-bg`, `--ui-file-button-border`,
+  `--ui-file-button-radius`, `--ui-file-button-pad-x` and
+  `--ui-file-button-pad-y`.
+- **Consumer provides:** a persistent visible label, appropriate `accept` and
+  `multiple` attributes, constraints in hint text connected with
+  `aria-describedby`, and validation through `aria-invalid` plus error text.
+  Upload progress, removal, previews and drag-and-drop are outside this
+  component. Safari and Chromium lay the native filename out differently;
+  do not fixed-width the control so narrowly that either the button or the
+  filename clips.
 
 ### `ui-input`
 
@@ -935,6 +973,7 @@ fewer — anything omitted falls back to the default):
 |------------------|:-------:|:------:|:-----:|:------:|
 | `ui-button`      | ✓ | outline ghost soft | ✓ | disabled loading active |
 | `ui-link`        | ✓ | — | ✓ | disabled active |
+| `ui-file`        | ✓ | outline ghost soft | ✓ | disabled loading active |
 | `ui-input`       | ✓ | outline ghost soft | ✓ | disabled loading active |
 | `ui-textarea`    | ✓ | outline ghost soft | ✓ | disabled loading active |
 | `ui-select`      | ✓ | outline ghost soft | ✓ | disabled loading active |

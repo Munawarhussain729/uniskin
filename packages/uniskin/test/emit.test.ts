@@ -33,6 +33,7 @@ describe("keyframes prefix", () => {
     expect(base["@keyframes ui-spin"]).toEqual(defaultKeyframes.spin);
     expect(base["@keyframes ui-pulse"]).toEqual(defaultKeyframes.pulse);
     expect(base["@keyframes ui-skeleton-shimmer"]).toEqual(defaultKeyframes["skeleton-shimmer"]);
+    expect(base["@keyframes ui-file-loading"]).toEqual(defaultKeyframes["file-loading"]);
   });
 
   it("emits @keyframes under a custom prefix", () => {
@@ -40,6 +41,7 @@ describe("keyframes prefix", () => {
     expect(base["@keyframes uk-spin"]).toEqual(defaultKeyframes.spin);
     expect(base["@keyframes uk-pulse"]).toEqual(defaultKeyframes.pulse);
     expect(base["@keyframes uk-skeleton-shimmer"]).toEqual(defaultKeyframes["skeleton-shimmer"]);
+    expect(base["@keyframes uk-file-loading"]).toEqual(defaultKeyframes["file-loading"]);
     for (const key of Object.keys(base)) {
       expect(key).not.toMatch(/^@keyframes ui-/);
     }
@@ -53,9 +55,10 @@ describe("keyframes prefix", () => {
     expect(values.some((v) => v.includes("uk-spin"))).toBe(true);
     expect(values.some((v) => v.includes("uk-pulse"))).toBe(true);
     expect(values.some((v) => v.includes("uk-skeleton-shimmer"))).toBe(true);
+    expect(values.some((v) => v.includes("uk-file-loading"))).toBe(true);
     // no reference keeps the default ui- name
     for (const value of values) {
-      expect(value).not.toMatch(/(?<![-\w])ui-(spin|pulse|skeleton-shimmer)\b/);
+      expect(value).not.toMatch(/(?<![-\w])ui-(spin|pulse|file-loading|skeleton-shimmer)\b/);
     }
   });
 
@@ -65,6 +68,7 @@ describe("keyframes prefix", () => {
     expect(values.some((v) => v.includes("ui-spin"))).toBe(true);
     expect(values.some((v) => v.includes("ui-pulse"))).toBe(true);
     expect(values.some((v) => v.includes("ui-skeleton-shimmer"))).toBe(true);
+    expect(values.some((v) => v.includes("ui-file-loading"))).toBe(true);
     for (const value of values) {
       expect(value).not.toContain("uk-");
     }
@@ -156,6 +160,49 @@ describe("ui-link", () => {
   it("has an explicit reduced-motion override for its transition", () => {
     const { utilities } = buildRules(defaultAdapter, "ui", defaultKeyframes);
     expect(utilities[".ui-link"]?.[REDUCED_MOTION]).toEqual({ transition: "none" });
+  });
+});
+
+describe("ui-file", () => {
+  it("emits the native file control, selector-button hooks and full state coverage", () => {
+    const { utilities } = buildRules(defaultAdapter, "ui", defaultKeyframes);
+    const base = utilities[".ui-file"];
+    expect(base).toMatchObject({
+      "min-height": "var(--ui-file-min-h, 2.625rem)",
+      cursor: "pointer",
+    });
+    expect(base?.["&::file-selector-button"]).toMatchObject({
+      color: "var(--ui-file-button-fg, var(--ui-on-c))",
+      "background-color": "var(--ui-file-button-bg, var(--ui-c))",
+      "margin-inline-end": "var(--ui-file-gap, 0.75rem)",
+    });
+    expect(base?.["&::file-selector-button:hover"]).toBeDefined();
+    expect(JSON.stringify(base)).toContain("aria-invalid");
+    expect(utilities[".ui-file.ui-sm"]).toMatchObject({ "--ui-file-min-h": "2.25rem" });
+    expect(utilities[".ui-file.ui-lg"]).toMatchObject({ "--ui-file-min-h": "3.25rem" });
+    expect(utilities['.ui-file.ui-loading, .ui-file[aria-busy="true"]']).toMatchObject({
+      animation: "ui-file-loading 1.2s ease-in-out infinite",
+    });
+    for (const selector of [
+      '.ui-file.ui-disabled, .ui-file:disabled, .ui-file[aria-disabled="true"]',
+      '.ui-file.ui-loading, .ui-file[aria-busy="true"]',
+      '.ui-file.ui-active, .ui-file[aria-selected="true"], .ui-file[aria-pressed="true"]',
+    ]) expect(utilities[selector], selector).toBeDefined();
+  });
+
+  it("turns off control and selector-button transitions under reduced motion", () => {
+    const { utilities } = buildRules(defaultAdapter, "ui", defaultKeyframes);
+    const reduced = utilities[".ui-file"]?.[REDUCED_MOTION] as CssRuleObject;
+    expect(reduced.transition).toBe("none");
+    const button = utilities[".ui-file"]?.["&::file-selector-button"] as CssRuleObject;
+    expect((button[REDUCED_MOTION] as CssRuleObject).transition).toBe("none");
+  });
+
+  it("compiles under a custom prefix", () => {
+    const { utilities } = buildRules(defaultAdapter, "uk", defaultKeyframes);
+    expect(utilities[".uk-file"]).toBeDefined();
+    expect(utilities['.uk-file.uk-loading, .uk-file[aria-busy="true"]']).toBeDefined();
+    expect(utilities[".ui-file"]).toBeUndefined();
   });
 });
 
