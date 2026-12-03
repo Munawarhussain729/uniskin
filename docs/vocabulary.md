@@ -1,6 +1,6 @@
 # Vocabulary reference
 
-Every class in Uniskin vocabulary v1.24, grouped by component. The prefix is
+Every class in Uniskin vocabulary v1.25, grouped by component. The prefix is
 `ui-` by default — if you set `prefix: "uk"` in the `@plugin` options,
 read every `ui-*` class below as `uk-*`.
 
@@ -889,6 +889,36 @@ management or popup behaviour.
   `role="menu"` unless a separate behaviour layer implements the complete
   keyboard and selection contract.
 
+### `ui-stat`, `ui-stat-label`, `ui-stat-value`, `ui-stat-hint`
+
+A compact numeric fact with a label and optional explanatory hint. It is a
+typography primitive, not a card and not a chart.
+
+```html
+<div class="ui-stat">
+  <span class="ui-stat-label">Monthly revenue</span>
+  <strong class="ui-stat-value">$48.2k</strong>
+  <span class="ui-stat-hint">Up 12% from last month</span>
+</div>
+```
+
+- **Sizes:** `ui-sm` and `ui-lg` on `ui-stat` control the value scale and
+  vertical spacing. Medium is the default. Parts have no size classes.
+- **No intents, styles or states:** a statistic is neutral content. Write
+  trend meaning in words (“Up 12%”, “Down 4 points”, “Unchanged”); colour or
+  an arrow alone must not carry positive/negative meaning. Container chrome
+  belongs to `ui-card` or the surrounding layout.
+- **Typography:** the label is small and muted, the value is large semibold
+  text with lining/tabular figures where available, and the hint is small
+  secondary text. Long values wrap rather than truncating.
+- **Hooks:** `--ui-stat-gap`, `--ui-stat-label-color`,
+  `--ui-stat-value-color`, `--ui-stat-value-size` (sizes set it) and
+  `--ui-stat-hint-color`.
+- **Consumer provides:** meaningful text and, where appropriate, real
+  emphasis elements or a heading level. Decorative arrows/icons use
+  `aria-hidden="true"`. If a changing value is important, place it in an
+  appropriate live region yourself; the component is not live by default.
+
 ### `ui-avatar`
 
 A circle holding initials, an icon or an `<img>`.
@@ -1159,6 +1189,10 @@ fewer — anything omitted falls back to the default):
 | `ui-menu-separator` | — | — | — | — |
 | `ui-list`        | — | ghost soft | ✓ | — |
 | `ui-list-item`   | ✓ | — | — | disabled active |
+| `ui-stat`        | — | — | ✓ | — |
+| `ui-stat-label`  | — | — | — | — |
+| `ui-stat-value`  | — | — | — | — |
+| `ui-stat-hint`   | — | — | — | — |
 | `ui-avatar`      | ✓ | outline soft | ✓ | — |
 | `ui-skeleton`    | — | — | ✓ | — |
 | `ui-skeleton-text` | — | — | ✓ | — |
