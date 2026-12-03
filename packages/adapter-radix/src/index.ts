@@ -648,6 +648,36 @@ export default defineAdapter({
     },
     step: { base: { gap: "var(--space-2, 8px)" } },
 
+    /* ---- Themes header + TabNav-like links: quiet shell, high-contrast
+       current underline, radius scale and Themes spacing ------------------- */
+    navbar: {
+      base: {
+        "--ui-navbar-h": "3.5rem",
+        "--ui-navbar-max-w": "80rem",
+        "--ui-navbar-link-hover-bg": "transparent",
+        "--ui-navbar-link-radius": "var(--radius-2, 4px)",
+      },
+      styles: {
+        ghost: { "--ui-navbar-bg": "transparent", "--ui-navbar-border": "transparent" },
+        soft: { "--ui-navbar-bg": "var(--ui-surface-muted)" },
+      },
+      sizes: {
+        sm: { "--ui-navbar-h": "3rem", "--ui-navbar-link-py": "4px", "--ui-navbar-link-px": "var(--space-2, 8px)", "font-size": "var(--font-size-1, 12px)" },
+        lg: { "--ui-navbar-h": "4rem", "--ui-navbar-link-py": "8px", "--ui-navbar-link-px": "var(--space-3, 12px)", "font-size": "var(--font-size-3, 16px)" },
+      },
+    },
+    "navbar-inner": { base: { "column-gap": "var(--space-4, 16px)" } },
+    "navbar-brand": { base: { "font-weight": "600", "letter-spacing": "-0.01em" } },
+    "navbar-nav": { base: { gap: "var(--space-1, 4px)" } },
+    "navbar-link": {
+      base: { "font-size": "var(--font-size-2, 14px)" },
+      states: {
+        disabled: { opacity: "0.5", "pointer-events": "none" },
+        active: { "font-weight": "600" },
+      },
+    },
+    "navbar-actions": { base: { gap: "var(--space-2, 8px)" } },
+
     /* ---- Avatar (soft): size 3 = 40px ------------------------------- */
     avatar: {
       base: { "--ui-avatar-size": "40px", "font-weight": "500" },

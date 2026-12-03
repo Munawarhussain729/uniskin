@@ -419,6 +419,40 @@ export default defineAdapter({
     },
     step: { base: { gap: "0.375rem" } },
 
+    /* shadcn site header / NavigationMenu treatment: bordered bar, centred
+       container, muted links, accent hover and a non-colour current mark. */
+    navbar: {
+      base: {
+        "--ui-navbar-bg": "hsl(var(--background))",
+        "--ui-navbar-border": "hsl(var(--border))",
+        "--ui-navbar-max-w": "80rem",
+        "--ui-navbar-link-hover-bg": "hsl(var(--accent))",
+        "--ui-navbar-link-radius": "calc(var(--ui-radius) - 2px)",
+      },
+      styles: {
+        ghost: { "--ui-navbar-bg": "transparent", "--ui-navbar-border": "transparent" },
+        soft: { "--ui-navbar-bg": "hsl(var(--muted))" },
+      },
+      sizes: {
+        sm: { "--ui-navbar-h": "2.75rem", "--ui-navbar-link-py": "0.25rem", "--ui-navbar-link-px": "0.625rem", "font-size": "0.8125rem" },
+        lg: { "--ui-navbar-h": "4rem", "--ui-navbar-link-py": "0.625rem", "--ui-navbar-link-px": "0.875rem", "font-size": "0.9375rem" },
+      },
+    },
+    "navbar-inner": { base: { "column-gap": "1rem" } },
+    "navbar-brand": { base: { "font-weight": "600", "letter-spacing": "-0.025em" } },
+    "navbar-nav": { base: { gap: "0.25rem" } },
+    "navbar-link": {
+      base: {
+        /* muted-foreground is 4.34:1 on shadcn's muted soft fill; mixing it
+           slightly toward foreground preserves the muted hierarchy at AA */
+        color: "color-mix(in oklab, hsl(var(--muted-foreground)) 88%, hsl(var(--foreground)))",
+        "font-size": "0.875rem",
+        "&:hover": { color: "hsl(var(--foreground))" },
+      },
+      states: { disabled: { opacity: "0.5" }, active: { "font-weight": "600" } },
+    },
+    "navbar-actions": { base: { gap: "0.5rem" } },
+
     /* shadcn Avatar fallback: muted fill; Skeleton: animate-pulse on accent */
     avatar: {
       base: {

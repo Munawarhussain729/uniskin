@@ -673,6 +673,41 @@ export default defineAdapter({
     },
     step: { base: { gap: "0.5rem" } },
 
+    /* ---- .navbar / .navbar-brand / .nav-link: bordered body-surface bar,
+       container width, text-only hover and active emphasis ---------------- */
+    navbar: {
+      base: {
+        "--ui-navbar-bg": "var(--bs-body-bg, var(--ui-surface))",
+        "--ui-navbar-border": "var(--bs-border-color, var(--ui-border))",
+        "--ui-navbar-max-w": "71.25rem",
+        "--ui-navbar-brand-fs": "1.25rem",
+        "--ui-navbar-link-hover-bg": "transparent",
+        "--ui-navbar-link-radius": "0.125rem",
+      },
+      styles: {
+        ghost: { "--ui-navbar-bg": "transparent", "--ui-navbar-border": "transparent" },
+        soft: { "--ui-navbar-bg": "var(--bs-tertiary-bg, var(--ui-surface-muted))" },
+      },
+      sizes: {
+        sm: { "--ui-navbar-h": "3rem", "--ui-navbar-link-py": "0.25rem", "--ui-navbar-link-px": "0.5rem", "font-size": "0.875rem" },
+        lg: { "--ui-navbar-h": "4.25rem", "--ui-navbar-link-py": "0.75rem", "--ui-navbar-link-px": "1rem", "font-size": "1.125rem" },
+      },
+    },
+    "navbar-inner": { base: { "column-gap": "1rem" } },
+    "navbar-brand": { base: { "font-weight": "500" } },
+    "navbar-nav": { base: { gap: "0.125rem" } },
+    "navbar-link": {
+      base: {
+        color: "color-mix(in oklab, var(--bs-body-color, var(--ui-surface-fg)) 78%, var(--bs-body-bg, var(--ui-surface)))",
+        "font-weight": "400",
+      },
+      states: {
+        disabled: { opacity: "0.65", "pointer-events": "none" },
+        active: { "font-weight": "600" },
+      },
+    },
+    "navbar-actions": { base: { gap: "0.5rem" } },
+
     /* ---- avatar (Bootstrap has none: .rounded-circle on a .bg-* box) */
     avatar: {
       base: { "--ui-avatar-size": "2.5rem", "font-weight": "400" },

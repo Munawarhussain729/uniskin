@@ -323,6 +323,22 @@ const statusStates: Record<"disabled" | "loading" | "active", CssRuleObject> = {
 };
 
 
+/* Shared current/active navbar-link treatment: accent text, stronger weight
+   and a short inset line, so the state never depends on colour alone. */
+const navbarLinkCurrent: CssRuleObject = {
+  color: "var(--ui-navbar-link-active-color, var(--ui-c-soft-fg, var(--ui-surface-fg)))",
+  "font-weight": "600",
+  "&::after": {
+    content: '""',
+    position: "absolute",
+    "inset-inline": "var(--ui-navbar-link-px)",
+    "inset-block-end": "0.1875rem",
+    height: "2px",
+    "border-radius": "9999px",
+    "background-color": "var(--ui-navbar-link-active-line, var(--ui-c-soft-fg, var(--ui-surface-fg)))",
+  },
+};
+
 /**
  * Built-in default skin. Every Uniskin class has a complete style here;
  * adapters deep-merge over this object, so anything they omit falls back
@@ -2253,6 +2269,149 @@ export const defaultAdapter = defineAdapter({
         },
       },
     },
+    /* ui-navbar: a page navigation header. It owns layout and visual treatment
+       only; responsive disclosure and drawer behaviour stay consumer-owned. */
+    navbar: {
+      base: {
+        ...neutralVars,
+        "--ui-navbar-bg": "var(--ui-surface)",
+        "--ui-navbar-border": "var(--ui-border)",
+        "--ui-navbar-h": "3.5rem",
+        "--ui-navbar-max-w": "72rem",
+        "--ui-navbar-pad-x": "1rem",
+        "--ui-navbar-gap": "0.75rem",
+        "--ui-navbar-brand-fs": "1.0625rem",
+        "--ui-navbar-brand-color": "var(--ui-surface-fg)",
+        "--ui-navbar-link-py": "0.5rem",
+        "--ui-navbar-link-px": "0.75rem",
+        "--ui-navbar-link-radius": "var(--ui-radius)",
+        "--ui-navbar-link-hover-bg": "color-mix(in oklab, var(--ui-c-text) 8%, transparent)",
+        "--ui-navbar-link-active-color": "var(--ui-c-soft-fg)",
+        "--ui-navbar-link-active-line": "var(--ui-c-soft-fg)",
+        width: "100%",
+        "box-sizing": "border-box",
+        color: "var(--ui-surface-fg)",
+        "background-color": "var(--ui-navbar-bg)",
+        "border-bottom": "1px solid var(--ui-navbar-border)",
+        "font-family": "var(--ui-font-sans)",
+        "font-size": "0.9375rem",
+        "line-height": "1.35",
+      },
+      intents,
+      styles: {
+        ghost: { "--ui-navbar-bg": "transparent", "--ui-navbar-border": "transparent" },
+        soft: { "--ui-navbar-bg": "var(--ui-surface-muted)" },
+      },
+      sizes: {
+        sm: {
+          "--ui-navbar-h": "2.75rem",
+          "--ui-navbar-pad-x": "0.75rem",
+          "--ui-navbar-gap": "0.5rem",
+          "--ui-navbar-brand-fs": "1rem",
+          "--ui-navbar-link-py": "0.3125rem",
+          "--ui-navbar-link-px": "0.625rem",
+          "font-size": "0.875rem",
+        },
+        lg: {
+          "--ui-navbar-h": "4rem",
+          "--ui-navbar-pad-x": "1.25rem",
+          "--ui-navbar-gap": "1rem",
+          "--ui-navbar-brand-fs": "1.1875rem",
+          "--ui-navbar-link-py": "0.625rem",
+          "--ui-navbar-link-px": "0.875rem",
+          "font-size": "1rem",
+        },
+      },
+    },
+    "navbar-inner": {
+      base: {
+        display: "flex",
+        "align-items": "center",
+        "flex-wrap": "wrap",
+        "row-gap": "0.375rem",
+        "column-gap": "var(--ui-navbar-gap)",
+        "box-sizing": "border-box",
+        width: "100%",
+        "max-width": "var(--ui-navbar-max-w)",
+        "min-height": "var(--ui-navbar-h)",
+        "margin-block": "0",
+        "margin-inline": "auto",
+        "padding-block": "0.375rem",
+        "padding-inline": "var(--ui-navbar-pad-x)",
+      },
+    },
+    "navbar-brand": {
+      base: {
+        display: "inline-flex",
+        "align-items": "center",
+        "box-sizing": "border-box",
+        "min-height": "2rem",
+        "border-radius": "calc(var(--ui-radius) * 0.5)",
+        color: "var(--ui-navbar-brand-color)",
+        "font-size": "var(--ui-navbar-brand-fs)",
+        "font-weight": "650",
+        "line-height": "1.2",
+        "text-decoration": "none",
+        "white-space": "nowrap",
+        "&:hover": { color: "var(--ui-navbar-link-active-color)" },
+        "&:focus-visible": focusRing,
+      },
+    },
+    "navbar-nav": {
+      base: {
+        display: "flex",
+        "align-items": "center",
+        "flex-wrap": "wrap",
+        gap: "0.125rem",
+        "min-width": "0",
+        margin: "0",
+        padding: "0",
+        "list-style": "none",
+      },
+    },
+    "navbar-link": {
+      base: {
+        position: "relative",
+        display: "inline-flex",
+        "align-items": "center",
+        "justify-content": "center",
+        "box-sizing": "border-box",
+        "min-height": "2rem",
+        padding: "var(--ui-navbar-link-py) var(--ui-navbar-link-px)",
+        "border-radius": "var(--ui-navbar-link-radius)",
+        color: "color-mix(in oklab, var(--ui-surface-fg) 88%, var(--ui-surface))",
+        "font-family": "inherit",
+        "font-size": "inherit",
+        "font-weight": "500",
+        "line-height": "1.25",
+        "text-decoration": "none",
+        "&:hover": {
+          color: "var(--ui-surface-fg)",
+          "background-color": "var(--ui-navbar-link-hover-bg)",
+        },
+        "&:focus-visible": focusRing,
+        "&[aria-current]": { ...navbarLinkCurrent },
+      },
+      states: {
+        disabled: {
+          opacity: "0.55",
+          cursor: "not-allowed",
+          "pointer-events": "none",
+        },
+        active: { ...navbarLinkCurrent },
+      },
+    },
+    "navbar-actions": {
+      base: {
+        display: "flex",
+        "align-items": "center",
+        "flex-wrap": "wrap",
+        gap: "0.5rem",
+        "min-width": "0",
+        "margin-inline-start": "auto",
+      },
+    },
+
     /* ui-avatar: a circle holding initials, an icon or an <img>. The label
        or alt text is the consumer's. */
     avatar: {
