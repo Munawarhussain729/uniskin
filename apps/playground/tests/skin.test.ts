@@ -1515,6 +1515,49 @@ describe("ui-empty layout", () => {
   });
 });
 
+describe("ui-steps progress", () => {
+  for (const adapter of ADAPTERS) {
+    it(`${adapter}: emits ordered markers, connectors, semantic states and size/intent slots`, () => {
+      const css = skin(adapter);
+      const steps = ruleBlock(css, ".ui-steps");
+      expect(steps).toContain("display: flex");
+      expect(steps).toContain("gap: var(--ui-steps-gap)");
+      expect(steps).toContain("list-style: none");
+      expect(steps).toContain("counter-reset: ui-step");
+      expect(steps).toContain("--ui-step-marker-size");
+      expect(steps).toContain("--ui-step-line");
+      expect(css).toContain('&[data-orientation="vertical"]');
+
+      const step = ruleBlock(css, ".ui-step");
+      expect(step).toContain("counter-increment: ui-step");
+      expect(step).toContain("content: counter(ui-step)");
+      expect(step).toContain("width: var(--ui-step-marker-size)");
+      expect(step).toContain('content: "✓" / ""');
+      expect(step).toContain('background-color: var(--ui-step-completed-bg)');
+      expect(step).toContain('background-color: var(--ui-step-current-bg)');
+      expect(step).toContain('background-color: var(--ui-step-line)');
+      expect(step).not.toContain("animation");
+      expect(step).not.toContain("transition");
+
+      for (const intent of ["primary", "secondary", "success", "warning", "danger"])
+        expect(css).toContain(`.ui-steps.ui-${intent}`);
+      for (const size of ["sm", "lg"] as const)
+        expect(ruleBlock(css, `.ui-steps.ui-${size}`)).toContain("--ui-step-marker-size");
+      for (const forbidden of ["outline", "ghost", "soft", "disabled", "loading", "active"])
+        expect(css).not.toContain(`.ui-steps.ui-${forbidden}`);
+      for (const forbidden of ["primary", "outline", "ghost", "soft", "disabled", "loading", "active", "sm", "lg"])
+        expect(css).not.toContain(`.ui-step.ui-${forbidden}`);
+    });
+  }
+
+  it("adapter identities use their own stepper voices", () => {
+    expect(ruleBlock(skin("shadcn"), ".ui-steps")).toContain("--ui-step-label-color: hsl(var(--muted-foreground))");
+    expect(ruleBlock(skin("daisyui"), ".ui-steps")).toContain("--ui-steps-gap: 0.5rem");
+    expect(ruleBlock(skin("bootstrap"), ".ui-step")).toContain("gap: 0.5rem");
+    expect(ruleBlock(skin("radix"), ".ui-step")).toContain("gap: var(--space-2, 8px)");
+  });
+});
+
 describe("dark mode", () => {
   const darkBlock = (css: string) => css.match(/\.dark, \[data-theme="dark"\] \{[\s\S]*?\n {2}\}/)?.[0] ?? "";
 
