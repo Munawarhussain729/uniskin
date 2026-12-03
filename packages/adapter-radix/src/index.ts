@@ -261,6 +261,57 @@ export default defineAdapter({
       },
     },
 
+    /* Radix TextField slots use quiet grey text and spacing inside the same
+       radius scale. The containment differs, so this is the visual mapping. */
+    "input-group": {
+      base: {
+        "--ui-input-group-radius": "var(--radius-2, 4px)",
+      },
+      sizes: {
+        sm: {
+          "--ui-input-group-fs": "var(--font-size-1, 12px)",
+          "--ui-input-addon-px": "var(--space-1, 4px)",
+          "--ui-input-group-radius": "var(--radius-1, 3px)",
+          "& > :is(.ui-input, .ui-select)": {
+            "min-height": "var(--space-5, 24px)",
+            padding: "0 var(--space-1, 4px)",
+            "font-size": "var(--font-size-1, 12px)",
+          },
+          "& > .ui-select": { "padding-right": "2rem", "padding-inline-end": "2rem" },
+          "& > .ui-button": {
+            "min-height": "var(--space-5, 24px)",
+            padding: "0 var(--space-2, 8px)",
+            "font-size": "var(--font-size-1, 12px)",
+          },
+        },
+        lg: {
+          "--ui-input-group-fs": "var(--font-size-3, 16px)",
+          "--ui-input-addon-px": "var(--space-3, 12px)",
+          "--ui-input-group-radius": "var(--radius-3, 6px)",
+          "& > :is(.ui-input, .ui-select)": {
+            "min-height": "var(--space-7, 40px)",
+            padding: "0 var(--space-3, 12px)",
+            "font-size": "var(--font-size-3, 16px)",
+          },
+          "& > .ui-select": { "padding-right": "2.5rem", "padding-inline-end": "2.5rem" },
+          "& > .ui-button": {
+            "min-height": "var(--space-7, 40px)",
+            padding: "0 var(--space-4, 16px)",
+            "font-size": "var(--font-size-3, 16px)",
+          },
+        },
+      },
+    },
+
+    "input-addon": {
+      base: {
+        "--ui-input-addon-bg": "var(--ui-surface-muted)",
+        "--ui-input-addon-fg": muted,
+        "--ui-input-addon-border": controlBorder,
+        "--ui-input-addon-px": "var(--space-2, 8px)",
+      },
+    },
+
     /* Radix Themes Link underline="always": accent-coloured inline text,
        small radius and the accent focus ring. */
     link: {

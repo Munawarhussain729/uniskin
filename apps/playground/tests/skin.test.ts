@@ -44,6 +44,8 @@ const COMPONENTS: Record<string, Slots> = {
   input: FULL,
   textarea: FULL,
   select: FULL,
+  "input-group": { sizes: true },
+  "input-addon": {},
   checkbox: FULL,
   radio: FULL,
   switch: FULL,
@@ -213,6 +215,72 @@ describe("ui-button-group geometry", () => {
   });
 });
 
+describe("ui-input-group geometry", () => {
+  for (const adapter of ADAPTERS) {
+    it(`${adapter}: joins one control with addons or buttons logically`, () => {
+      const block = ruleBlock(skin(adapter), ".ui-input-group");
+      expect(block).toContain("display: flex");
+      expect(block).toContain("flex-wrap: nowrap");
+      expect(block).toContain("min-width: 0");
+      expect(block).toContain("align-items: stretch");
+      expect(block).toContain("& > :is(.ui-input, .ui-select, .ui-input-addon, .ui-button)");
+      expect(block).toContain("border-radius: 0");
+      expect(block).toContain("margin-inline-start: -1px");
+      expect(block).toContain("border-start-start-radius");
+      expect(block).toContain("border-end-end-radius");
+      expect(block).toContain("min-width: 0");
+      expect(block).toContain("z-index: 2");
+      expect(block).toContain("&:has(");
+      expect(block).toContain("> .ui-input[aria-invalid=");
+      expect(block).toContain("--ui-input-group-radius");
+      expect(block).toContain("--ui-input-group-fs");
+    });
+
+    it(`${adapter}: emits a bordered static addon and group sizes only`, () => {
+      const css = skin(adapter);
+      const addon = ruleBlock(css, ".ui-input-addon");
+      expect(addon).toContain("display: inline-flex");
+      expect(addon).toContain("white-space: nowrap");
+      expect(addon).toContain("--ui-input-addon-bg");
+      expect(addon).toContain("--ui-input-addon-fg");
+      expect(addon).toContain("--ui-input-addon-border");
+      expect(addon).toContain("--ui-input-addon-px");
+      for (const modifier of ["primary", "outline", "ghost", "soft", "disabled", "loading", "active"]) {
+        expect(css).not.toContain(`.ui-input-group.ui-${modifier}`);
+        expect(css).not.toContain(`.ui-input-addon.ui-${modifier}`);
+      }
+    });
+
+    it(`${adapter}: group sizes size controls, addon and joined buttons together`, () => {
+      for (const size of ["sm", "lg"] as const) {
+        const block = ruleBlock(skin(adapter), `.ui-input-group.ui-${size}`);
+        expect(block).toContain("--ui-input-group-fs");
+        expect(block).toContain("--ui-input-addon-px");
+        expect(block).toContain("& > :is(.ui-input, .ui-select)");
+        expect(block).toContain("& > .ui-select");
+        expect(block).toContain("padding-inline-end");
+        expect(block).toContain("& > .ui-button");
+      }
+    });
+  }
+
+  it("bootstrap and radix forward their small and large control radii", () => {
+    expect(ruleBlock(skin("bootstrap"), ".ui-input-group.ui-sm")).toContain(
+      "--ui-input-group-radius: var(--bs-border-radius-sm",
+    );
+    expect(ruleBlock(skin("radix"), ".ui-input-group.ui-lg")).toContain(
+      "--ui-input-group-radius: var(--radius-3",
+    );
+  });
+
+  it("shadcn removes button shadows inside the group but preserves focus rings", () => {
+    const block = ruleBlock(skin("shadcn"), ".ui-input-group");
+    expect(block).toContain("& > .ui-button");
+    expect(block).toContain("box-shadow: none");
+    expect(block).toContain("& > .ui-button:focus-visible");
+  });
+});
+
 describe("key declarations", () => {
   it("default: neutral button driven by --ui-* tokens", () => {
     const block = ruleBlock(skin("default"), ".ui-button");
@@ -296,6 +364,7 @@ describe("adapter coverage warnings", () => {
 describe("content scanning", () => {
   const markup = [
     "ui-button-group",
+    "ui-input-group ui-sm ui-input-addon",
     "ui-link ui-primary ui-active",
     "ui-input ui-danger ui-soft ui-sm",
     "ui-textarea ui-lg",

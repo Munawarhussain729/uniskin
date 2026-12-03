@@ -50,7 +50,7 @@
       html.dark .switcher button:focus-visible { outline-color: #93c5fd; }
       html.dark h2.group { border-top-color: #3f3f46; }
       h2.group { font-size: 1.15rem; text-transform: none; margin: 3rem 0 0; padding-top: 1.5rem; border-top: 1px solid #ddd; }
-      .fields { display: grid; gap: 0.75rem; max-width: 26rem; }
+      .fields { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; max-width: 26rem; }
       .cols { display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); align-items: start; }
       .radio-group { border: 0; padding: 0; margin: 0 0 0.75rem; display: grid; gap: 0.5rem; }
       .radio-group legend { padding: 0; margin-bottom: 0.25rem; font-size: 0.8rem; opacity: 0.75; }
@@ -248,6 +248,88 @@
         <input class="ui-input ui-sm" placeholder="Small" aria-label="Small" />
         <input class="ui-input ui-lg" placeholder="Large" aria-label="Large" />
         <input class="ui-input" placeholder="Disabled" disabled aria-label="Disabled" />
+      </div>
+      <div class="fields" id="input-group-demo">
+        <h2>input group</h2>
+        <div class="ui-field">
+          <label class="ui-field-label" for="ig-url">Website</label>
+          <div class="ui-input-group" id="ig-prefix">
+            <span class="ui-input-addon" id="ig-url-prefix">https://</span>
+            <input class="ui-input" id="ig-url" type="url" placeholder="example.com" aria-describedby="ig-url-prefix" />
+          </div>
+        </div>
+        <div class="ui-field">
+          <label class="ui-field-label" for="ig-weight">Weight</label>
+          <div class="ui-input-group" id="ig-suffix">
+            <input class="ui-input" id="ig-weight" type="number" value="42" aria-describedby="ig-weight-unit" />
+            <span class="ui-input-addon" id="ig-weight-unit">kg</span>
+          </div>
+        </div>
+        <div class="ui-field">
+          <label class="ui-field-label" for="ig-price">Price</label>
+          <div class="ui-input-group" id="ig-both">
+            <span class="ui-input-addon" id="ig-price-currency">$</span>
+            <input class="ui-input ui-primary" id="ig-price" type="number" value="19.99" aria-describedby="ig-price-currency ig-price-precision" />
+            <span class="ui-input-addon" id="ig-price-precision">USD</span>
+          </div>
+        </div>
+        <div class="ui-input-group" id="ig-button">
+          <input class="ui-input" type="search" aria-label="Search documentation" placeholder="Search" />
+          <button class="ui-button ui-primary" id="ig-search-button" type="button">Search</button>
+        </div>
+        <div class="ui-input-group" id="ig-button-prefix">
+          <button class="ui-button ui-outline" id="ig-apply-button" type="button">Apply</button>
+          <input class="ui-input" aria-label="Coupon code" placeholder="Coupon" />
+        </div>
+        <div class="ui-input-group" id="ig-select">
+          <span class="ui-input-addon" id="ig-plan-addon">Plan</span>
+          <select class="ui-select" aria-label="Plan" aria-describedby="ig-plan-addon">
+            <option>Free</option><option selected>Pro</option><option>Team</option>
+          </select>
+          <button class="ui-button ui-primary" id="ig-plan-button" type="button">Upgrade</button>
+        </div>
+        <div class="ui-input-group ui-sm" id="ig-small">
+          <span class="ui-input-addon" id="ig-small-addon">@</span>
+          <input class="ui-input" aria-label="Small username" placeholder="username" aria-describedby="ig-small-addon" />
+          <button class="ui-button ui-primary" id="ig-small-button" type="button">Check</button>
+        </div>
+        <div class="ui-input-group ui-lg" id="ig-large">
+          <span class="ui-input-addon" id="ig-large-addon">%</span>
+          <input class="ui-input" aria-label="Large discount" placeholder="Discount" aria-describedby="ig-large-addon" />
+          <button class="ui-button ui-secondary" id="ig-large-button" type="button">Apply</button>
+        </div>
+        <div class="ui-input-group" id="ig-soft">
+          <span class="ui-input-addon" id="ig-soft-addon">soft</span>
+          <input class="ui-input ui-success ui-soft" aria-label="Soft grouped input" value="Soft control" aria-describedby="ig-soft-addon" />
+        </div>
+        <div class="ui-input-group" id="ig-ghost">
+          <span class="ui-input-addon" id="ig-ghost-addon">ghost</span>
+          <input class="ui-input ui-primary ui-ghost" aria-label="Ghost grouped input" value="Ghost control" aria-describedby="ig-ghost-addon" />
+        </div>
+        <div class="ui-field">
+          <label class="ui-field-label" for="ig-invalid-input">Slug</label>
+          <div class="ui-input-group" id="ig-invalid">
+            <span class="ui-input-addon" id="ig-invalid-addon">/</span>
+            <input class="ui-input" id="ig-invalid-input" aria-invalid="true" value="bad slug" aria-describedby="ig-invalid-addon ig-invalid-error" />
+          </div>
+          <p class="ui-field-error" id="ig-invalid-error">Use lowercase letters, numbers and hyphens.</p>
+        </div>
+        <div class="ui-input-group" id="ig-disabled">
+          <span class="ui-input-addon" id="ig-disabled-addon">https://</span>
+          <input class="ui-input" aria-label="Disabled grouped input" value="disabled.example" disabled aria-describedby="ig-disabled-addon" />
+          <button class="ui-button ui-primary" type="button" disabled>Open</button>
+        </div>
+        <div class="ui-input-group" id="ig-long">
+          <span class="ui-input-addon" id="ig-long-addon">https://attachments.example/</span>
+          <input class="ui-input" aria-label="Attachment path" placeholder="file-name" aria-describedby="ig-long-addon" />
+        </div>
+        <div dir="rtl" lang="ar">
+          <div class="ui-input-group" id="ig-rtl">
+            <span class="ui-input-addon" id="ig-rtl-addon"><bdi dir="ltr">https://</bdi></span>
+            <input class="ui-input" aria-label="موقع عربي" placeholder="example.com" aria-describedby="ig-rtl-addon" />
+            <button class="ui-button ui-primary" id="ig-rtl-button" type="button">فتح</button>
+          </div>
+        </div>
       </div>
       <div class="fields" id="file-demo">
         <h2>file</h2>

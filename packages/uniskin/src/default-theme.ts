@@ -268,6 +268,52 @@ const fileSizes = {
 const chevron =
   "linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%)";
 
+/* ---- joined input groups ---- */
+
+const inputGroupPart = ":is(.ui-input, .ui-select, .ui-input-addon, .ui-button)";
+const inputGroupControl = ":is(.ui-input, .ui-select)";
+const inputGroupBorder = "color-mix(in oklab, var(--ui-border) 55%, var(--ui-surface-fg))";
+const inputGroupRadius = "var(--ui-input-group-radius, var(--ui-radius))";
+
+/* The group's size class is the single source for the control, the static
+   addon and any joined action button. Selects keep extra physical-right
+   padding for the chevron; the group also preserves logical inline-end room
+   so a suffix cannot crowd the indicator in either writing direction. */
+const inputGroupSizes = {
+  sm: {
+    "--ui-input-group-fs": "var(--ui-text-sm)",
+    "--ui-input-addon-px": "0.625rem",
+    [`& > ${inputGroupControl}`]: {
+      "font-size": "var(--ui-input-group-fs)",
+      padding: "0.375rem 0.625rem",
+    },
+    "& > .ui-select": {
+      "padding-right": "2rem",
+      "padding-inline-end": "2rem",
+    },
+    "& > .ui-button": {
+      "font-size": "var(--ui-input-group-fs)",
+      padding: "0.375rem 0.75rem",
+    },
+  },
+  lg: {
+    "--ui-input-group-fs": "var(--ui-text-lg)",
+    "--ui-input-addon-px": "1rem",
+    [`& > ${inputGroupControl}`]: {
+      "font-size": "var(--ui-input-group-fs)",
+      padding: "0.75rem 1rem",
+    },
+    "& > .ui-select": {
+      "padding-right": "2.5rem",
+      "padding-inline-end": "2.5rem",
+    },
+    "& > .ui-button": {
+      "font-size": "var(--ui-input-group-fs)",
+      padding: "0.75rem 1.5rem",
+    },
+  },
+};
+
 /* ---- shared status states (badge / alert) ---- */
 
 const statusStates: Record<"disabled" | "loading" | "active", CssRuleObject> = {
@@ -615,6 +661,89 @@ export const defaultAdapter = defineAdapter({
         lg: { ...fieldSizes.lg, "padding-right": "2.5rem" },
       },
       states: fieldStates,
+    },
+
+    /* ui-input-group joins exactly one text control with static addons or an
+       action button. DOM order is the visual order (flipped by RTL), so the
+       first and last participant keep the logical outer radii and every later
+       participant overlaps its neighbour's border by 1px. */
+    "input-group": {
+      base: {
+        display: "flex",
+        width: "100%",
+        "min-width": "0",
+        "box-sizing": "border-box",
+        "flex-wrap": "nowrap",
+        "align-items": "stretch",
+        "border-radius": inputGroupRadius,
+        isolation: "isolate",
+
+        [`& > ${inputGroupPart}`]: {
+          position: "relative",
+          "z-index": "0",
+          flex: "0 0 auto",
+          "border-radius": "0",
+        },
+        [`& > ${inputGroupControl}`]: {
+          flex: "1 1 auto",
+          width: "auto",
+          "min-width": "0",
+        },
+        [`& > ${inputGroupPart}:not(:first-child)`]: {
+          "margin-inline-start": "-1px",
+        },
+        [`& > ${inputGroupPart}:first-child`]: {
+          "border-start-start-radius": inputGroupRadius,
+          "border-end-start-radius": inputGroupRadius,
+        },
+        [`& > ${inputGroupPart}:last-child`]: {
+          "border-start-end-radius": inputGroupRadius,
+          "border-end-end-radius": inputGroupRadius,
+        },
+        /* Ghost and soft controls intentionally have transparent outer borders,
+           but a borderless internal join would lose the addon boundary when the
+           control follows it. The outer edges stay transparent; only the seam is
+           restored. */
+        [`& > ${inputGroupControl}:is(.ui-soft, .ui-ghost):not(:first-child)`]: {
+          "border-inline-start-color": `var(--ui-input-addon-border, ${inputGroupBorder})`,
+        },
+        [`& > ${inputGroupControl}:hover, & > ${inputGroupControl}[aria-invalid="true"]:not([aria-invalid="false"]), & > ${inputGroupControl}.ui-active, & > ${inputGroupControl}[aria-selected="true"], & > ${inputGroupControl}[aria-pressed="true"], & > .ui-button:hover, & > .ui-button.ui-active, & > .ui-button[aria-pressed="true"], & > .ui-button[aria-selected="true"]`]: {
+          "z-index": "1",
+        },
+        [`& > ${inputGroupControl}[aria-invalid="true"]:not([aria-invalid="false"])`]: {
+          "border-inline-start-color": "var(--ui-danger-text, var(--ui-danger))",
+        },
+        [`& > ${inputGroupControl}:focus-visible, & > .ui-button:focus-visible`]: {
+          "z-index": "2",
+          "border-inline-start-color": "var(--ui-field-c, var(--ui-c))",
+        },
+        /* Progressive enhancement: where :has() is available the static addon
+           echoes the control's invalid boundary. Without it the control itself
+           still carries the truthful danger styling. */
+        '&:has(> .ui-input[aria-invalid="true"]:not([aria-invalid="false"])) > .ui-input-addon, &:has(> .ui-select[aria-invalid="true"]:not([aria-invalid="false"])) > .ui-input-addon': {
+          "border-color": "var(--ui-danger-text, var(--ui-danger))",
+        },
+      },
+      sizes: inputGroupSizes,
+    },
+
+    "input-addon": {
+      base: {
+        display: "inline-flex",
+        "align-items": "center",
+        "justify-content": "center",
+        "box-sizing": "border-box",
+        "font-family": "var(--ui-font-sans)",
+        "font-size": "var(--ui-input-group-fs, var(--ui-text-md))",
+        "line-height": "1.25",
+        padding: "0 var(--ui-input-addon-px, 0.75rem)",
+        color:
+          "var(--ui-input-addon-fg, color-mix(in oklab, var(--ui-surface-fg) 75%, var(--ui-surface)))",
+        "background-color": "var(--ui-input-addon-bg, var(--ui-surface-muted))",
+        border: `1px solid var(--ui-input-addon-border, ${inputGroupBorder})`,
+        "border-radius": inputGroupRadius,
+        "white-space": "nowrap",
+      },
     },
 
     checkbox: {

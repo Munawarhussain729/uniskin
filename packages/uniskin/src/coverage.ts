@@ -38,6 +38,8 @@ export const COVERAGE: Record<ComponentName, Coverage> = {
   input: ALL,
   textarea: ALL,
   select: ALL,
+  "input-group": { ...NONE, sizes: SIZES },
+  "input-addon": NONE,
   checkbox: ALL,
   radio: ALL,
   switch: ALL,

@@ -277,6 +277,47 @@ export default defineAdapter({
       },
     },
 
+    /* Bootstrap .input-group + .input-group-text. Group sizes use the same
+       padding, type scale and radii as .form-control/-select and .btn. */
+    "input-group": {
+      base: {
+        "--ui-input-group-radius": "var(--bs-border-radius, 0.375rem)",
+      },
+      sizes: {
+        sm: {
+          "--ui-input-group-fs": "0.875rem",
+          "--ui-input-addon-px": "0.5rem",
+          "--ui-input-group-radius": "var(--bs-border-radius-sm, 0.25rem)",
+          "& > :is(.ui-input, .ui-select)": {
+            padding: "0.25rem 0.5rem",
+            "font-size": "0.875rem",
+          },
+          "& > .ui-select": { "padding-right": "2rem", "padding-inline-end": "2rem" },
+          "& > .ui-button": { padding: "0.25rem 0.5rem", "font-size": "0.875rem" },
+        },
+        lg: {
+          "--ui-input-group-fs": "1.25rem",
+          "--ui-input-addon-px": "1rem",
+          "--ui-input-group-radius": "var(--bs-border-radius-lg, 0.5rem)",
+          "& > :is(.ui-input, .ui-select)": {
+            padding: "0.5rem 1rem",
+            "font-size": "1.25rem",
+          },
+          "& > .ui-select": { "padding-right": "2.5rem", "padding-inline-end": "2.5rem" },
+          "& > .ui-button": { padding: "0.5rem 1rem", "font-size": "1.25rem" },
+        },
+      },
+    },
+
+    "input-addon": {
+      base: {
+        "--ui-input-addon-bg": "var(--bs-tertiary-bg, var(--ui-surface-muted))",
+        "--ui-input-addon-fg": "var(--bs-body-color, var(--ui-surface-fg))",
+        "--ui-input-addon-border": controlBorder,
+        "font-weight": "400",
+      },
+    },
+
     /* ---- form controls ---------------------------------------------- */
     /* Bootstrap native link/link-* utilities: text emphasis colours drive
        intents; the focus keeps Bootstrap's 0.25rem footprint. */

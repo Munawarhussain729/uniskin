@@ -1,6 +1,6 @@
 # Vocabulary reference
 
-Every class in Uniskin vocabulary v1.22, grouped by component. The prefix is
+Every class in Uniskin vocabulary v1.23, grouped by component. The prefix is
 `ui-` by default — if you set `prefix: "uk"` in the `@plugin` options,
 read every `ui-*` class below as `uk-*`.
 
@@ -225,6 +225,62 @@ keep the element's own `<option>` children.
   render as a list, so the chevron is dropped and the element grows to
   fit its rows. `<optgroup>` and `<option>` keep the browser's own
   styling; Uniskin does not restyle the popup.
+
+### `ui-input-group`, `ui-input-addon`
+
+A text input or select joined to static prefix/suffix content and, when
+needed, one action button. DOM order is the visual order: the first child is
+the inline-start side, the last child the inline-end side, and RTL follows
+that logical order. There is exactly one primary control in a group.
+
+```html
+<div class="ui-field">
+  <label class="ui-field-label" for="site">Website</label>
+  <div class="ui-input-group">
+    <span class="ui-input-addon" id="site-prefix">https://</span>
+    <input class="ui-input" id="site" type="url" aria-describedby="site-prefix" />
+  </div>
+</div>
+
+<div class="ui-input-group ui-sm">
+  <input class="ui-input" type="search" aria-label="Search" />
+  <button class="ui-button ui-primary" type="button">Search</button>
+</div>
+```
+
+- **Group sizes:** `ui-sm` and `ui-lg` on `ui-input-group`; they size the
+  control, static addons and any joined button together. Medium is the
+  default. There are no intent, style or state modifiers on the group or
+  addon: intents and styles stay on the `ui-input`/`ui-select`, and states
+  stay on the control or button itself.
+- **Children:** direct `ui-input`, `ui-select`, `ui-input-addon` and
+  `ui-button` children participate in the join. `ui-input-addon` is static
+  text or icon content. `ui-file` is not part of the contract because its
+  native selector button and layout are browser-specific.
+- **Geometry:** the group is flex, nowrap and full width. Addons keep their
+  content width while the control can shrink (`min-width: 0`). Internal radii
+  are removed, outer radii use logical directions, and adjacent borders
+  collapse by 1px. Hover, invalid, active and focused controls/buttons rise
+  above neighbours so their boundary and ring are not clipped.
+- **Selects:** size modifiers preserve inline-end padding for the native
+  chevron even when a suffix follows. Keep suffix addons concise.
+- **Hooks:** `--ui-input-group-radius`, `--ui-input-group-fs`,
+  `--ui-input-addon-bg`, `--ui-input-addon-fg`, `--ui-input-addon-border` and
+  `--ui-input-addon-px`.
+- **Consumer provides:** the control still needs its own accessible name;
+  addon text is visual and is not automatically part of that name. When addon
+  text is needed to understand the value (`https://`, a unit or currency),
+  give the addon an `id` and reference it with `aria-describedby` on the
+  control. Decorative icons use `aria-hidden="true"`. Keep labels, hints and
+  errors in `ui-field` outside the group. `aria-invalid`, `aria-disabled` and
+  `:disabled` belong on the control, not the wrapper. Joined buttons remain
+  real buttons with their own labels. Do not put two primary controls in one
+  group. Keep addons short; long prefix text can crowd the control at small
+  widths, so move long explanations into the label or hint instead. Use normal
+  bidirectional isolation (for example `<bdi dir="ltr">`) when addon text such
+  as a URL does not share the surrounding direction; keep direction-changing
+  attributes off the addon element itself so its logical radii continue to
+  follow the group.
 
 ### `ui-checkbox`
 
@@ -1019,6 +1075,8 @@ fewer — anything omitted falls back to the default):
 | `ui-input`       | ✓ | outline ghost soft | ✓ | disabled loading active |
 | `ui-textarea`    | ✓ | outline ghost soft | ✓ | disabled loading active |
 | `ui-select`      | ✓ | outline ghost soft | ✓ | disabled loading active |
+| `ui-input-group` | — | — | ✓ | — |
+| `ui-input-addon` | — | — | — | — |
 | `ui-checkbox`    | ✓ | outline ghost soft | ✓ | disabled loading active |
 | `ui-radio`       | ✓ | outline ghost soft | ✓ | disabled loading active |
 | `ui-switch`      | ✓ | outline ghost soft | ✓ | disabled loading active |
