@@ -1,10 +1,11 @@
 # ui-button-group QA (December 2026)
 
 Screenshots: `docs/qa/button-group/`, six skins by light and dark by 360, 768
-and 1280 px (36 images), plus a focused middle-child image at 768 px for each
-skin and mode (12 images). Checked by `apps/playground/e2e/button-group.spec.ts`
-in all six skin and mode combinations, plus the shared keyboard, axe, contrast,
-reduced-motion, RTL, prefix and unit tests.
+and 1280 px (36 images), plus a close-up of the focus ring at a horizontal
+join in a 768 px viewport for each skin and mode (12 images). Checked by
+`apps/playground/e2e/button-group.spec.ts` in all six skin and mode
+combinations, plus the shared keyboard, axe, contrast, reduced-motion, RTL,
+prefix and unit tests.
 
 | Check | Result |
 |-------|--------|
