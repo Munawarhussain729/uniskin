@@ -582,6 +582,23 @@ export default defineAdapter({
     "stat-label": { base: { "font-size": "0.875rem", "font-weight": "500" } },
     "stat-value": { base: { "font-weight": "800", "letter-spacing": "-0.025em" } },
     "stat-hint": { base: { "font-size": "0.875rem" } },
+    /* ---- empty blocks: centred heading/body/actions, muted body ------- */
+    empty: {
+      base: {
+        "--ui-empty-pad": "3rem 1rem",
+        "--ui-empty-gap": "1rem",
+        "--ui-empty-max-w": "30rem",
+        "--ui-empty-title-size": "1.5rem",
+        "--ui-empty-description-color": "var(--ui-muted-text, color-mix(in oklab, var(--ui-surface-fg) 72%, var(--ui-surface)))",
+      },
+      sizes: {
+        sm: { "--ui-empty-pad": "1.5rem 1rem", "--ui-empty-gap": "0.75rem", "--ui-empty-title-size": "1.25rem" },
+        lg: { "--ui-empty-pad": "4rem 1.5rem", "--ui-empty-gap": "1.25rem", "--ui-empty-title-size": "1.875rem" },
+      },
+    },
+    "empty-title": { base: { "font-weight": "700" } },
+    "empty-description": { base: { "font-size": "1rem" } },
+    "empty-actions": { base: { gap: "0.75rem" } },
 
     /* ---- avatar: rounded-full, gray placeholder --------------------- */
     avatar: {

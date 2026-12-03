@@ -270,6 +270,7 @@ is harmless:
 | `ui-list` | `--ui-list-bg`, `--ui-list-border`, `--ui-list-separator`, `--ui-list-radius`, `--ui-list-item-py`, `--ui-list-item-px`, `--ui-list-item-fs` (list sizes set the last three) |
 | `ui-list-item` | `--ui-list-item-hover-bg`, `--ui-list-item-hover-fg`, `--ui-list-item-active-bg`, `--ui-list-item-active-fg`. The row also uses logical `border-inline-start` plus weight for active/current rows; keep that non-colour cue when remapping colours |
 | `ui-stat` | `--ui-stat-gap`, `--ui-stat-label-color`, `--ui-stat-value-color`, `--ui-stat-value-size` (sizes set it), `--ui-stat-hint-color`. The component is typography only: do not add card chrome, trend intents or live-region behaviour in an adapter |
+| `ui-empty` | `--ui-empty-pad` (sizes set it), `--ui-empty-gap`, `--ui-empty-max-w`, `--ui-empty-title-size`, `--ui-empty-description-color` |
 | `ui-avatar` | `--ui-avatar-size` (diameter; sizes set it), `--ui-avatar-bg`, `--ui-avatar-fg` |
 | `ui-skeleton` | `--ui-skeleton-w`, `--ui-skeleton-h` (sizes set height on block/text and width on circle), `--ui-skeleton-bg`, `--ui-skeleton-radius` |
 | `ui-spinner` | `--ui-spinner-size` (diameter; sizes set it), `--ui-spinner-width` (ring thickness), `--ui-spinner-color` (the arc), `--ui-spinner-track` (the rest of the ring) |

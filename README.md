@@ -53,14 +53,14 @@ file type it scans (HTML, JSX, Vue, PHP, …). If you keep templates in a
 file type Tailwind doesn't scan, add an explicit
 [`@source`](https://tailwindcss.com/docs/functions-and-directives#source-directive).
 
-## Vocabulary (v1.25)
+## Vocabulary (v1.26)
 
 Prefix is `ui-` by default; change it with `prefix: "uk"` → `uk-button`.
 
 | Kind       | Classes |
 |------------|---------|
-| Components | `ui-button`, `ui-button-group`, `ui-link`, `ui-file`, `ui-input`, `ui-textarea`, `ui-select`, `ui-input-group`, `ui-checkbox`, `ui-radio`, `ui-switch`, `ui-field`, `ui-card`, `ui-badge`, `ui-alert`, `ui-modal`, `ui-tabs`, `ui-table`, `ui-accordion`, `ui-progress`, `ui-tooltip`, `ui-toast`, `ui-dropdown`, `ui-menu`, `ui-list`, `ui-stat`, `ui-avatar`, `ui-skeleton`, `ui-skeleton-text`, `ui-skeleton-circle`, `ui-spinner`, `ui-popover`, `ui-kbd`, `ui-separator`, `ui-breadcrumb`, `ui-pagination`, `ui-slider` |
-| Parts      | `ui-input-addon`, `ui-field-label`, `ui-field-hint`, `ui-field-error`, `ui-card-header`, `ui-card-body`, `ui-card-footer`, `ui-modal-box`, `ui-tab`, `ui-table-wrap`, `ui-accordion-item`, `ui-accordion-trigger`, `ui-accordion-panel`, `ui-tooltip-anchor`, `ui-toast-region`, `ui-menu-item`, `ui-menu-label`, `ui-menu-separator`, `ui-list-item`, `ui-stat-label`, `ui-stat-value`, `ui-stat-hint`, `ui-pagination-item` |
+| Components | `ui-button`, `ui-button-group`, `ui-link`, `ui-file`, `ui-input`, `ui-textarea`, `ui-select`, `ui-input-group`, `ui-checkbox`, `ui-radio`, `ui-switch`, `ui-field`, `ui-card`, `ui-badge`, `ui-alert`, `ui-modal`, `ui-tabs`, `ui-table`, `ui-accordion`, `ui-progress`, `ui-tooltip`, `ui-toast`, `ui-dropdown`, `ui-menu`, `ui-list`, `ui-stat`, `ui-empty`, `ui-avatar`, `ui-skeleton`, `ui-skeleton-text`, `ui-skeleton-circle`, `ui-spinner`, `ui-popover`, `ui-kbd`, `ui-separator`, `ui-breadcrumb`, `ui-pagination`, `ui-slider` |
+| Parts      | `ui-input-addon`, `ui-field-label`, `ui-field-hint`, `ui-field-error`, `ui-card-header`, `ui-card-body`, `ui-card-footer`, `ui-modal-box`, `ui-tab`, `ui-table-wrap`, `ui-accordion-item`, `ui-accordion-trigger`, `ui-accordion-panel`, `ui-tooltip-anchor`, `ui-toast-region`, `ui-menu-item`, `ui-menu-label`, `ui-menu-separator`, `ui-list-item`, `ui-stat-label`, `ui-stat-value`, `ui-stat-hint`, `ui-empty-title`, `ui-empty-description`, `ui-empty-actions`, `ui-pagination-item` |
 | Intent     | `ui-primary`, `ui-secondary`, `ui-success`, `ui-warning`, `ui-danger` |
 | Style      | `ui-outline`, `ui-ghost`, `ui-soft` (`solid` is the default) |
 | Size       | `ui-sm`, `ui-lg` (`md` is the default) |
@@ -78,7 +78,7 @@ Prefix is `ui-` by default; change it with `prefix: "uk"` → `uk-button`.
 Status: stable (1.0). The full vocabulary ships in the default skin. The shadcn and
 daisyUI adapters restyle the common components and fall back to the default
 skin for the rest; the Bootstrap, Flowbite and Radix Themes adapters define every component
-and every modifier (`checkAdapter` reports 367 of 367). Per-component markup, modifiers, native-attribute
+and every modifier (`checkAdapter` reports 373 of 373). Per-component markup, modifiers, native-attribute
 equivalents and accessibility notes: [docs/vocabulary.md](docs/vocabulary.md).
 
 Notes:

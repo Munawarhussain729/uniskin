@@ -1116,6 +1116,47 @@
         <span class="ui-stat-hint">ارتفاع بنسبة ١٢٪ عن الشهر الماضي</span>
       </div>
     </section>
+    <h2 class="group">Empty state</h2>
+    <div id="empty-demo" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr));gap:1rem;align-items:start">
+      <section class="ui-empty" id="empty-basic" aria-labelledby="empty-projects">
+        <svg aria-hidden="true" width="48" height="48" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" style="opacity:.55">
+          <rect x="8" y="10" width="32" height="28" rx="4"></rect>
+          <path d="M16 20h16M16 27h10"></path>
+        </svg>
+        <h3 class="ui-empty-title" id="empty-projects">No projects yet</h3>
+        <p class="ui-empty-description" id="empty-description">Create a project to start tracking work, invites and releases in one place.</p>
+        <div class="ui-empty-actions" id="empty-actions">
+          <a class="ui-button ui-primary" id="empty-action-link" href="#empty-demo">New project</a>
+          <a class="ui-link" id="empty-secondary-link" href="#empty-demo">Learn more</a>
+        </div>
+      </section>
+      <section class="ui-empty ui-sm" id="empty-small" aria-labelledby="empty-small-title">
+        <h3 class="ui-empty-title" id="empty-small-title">No results</h3>
+        <p class="ui-empty-description">Try changing the search or clearing a filter.</p>
+        <div class="ui-empty-actions">
+          <button class="ui-button ui-sm ui-outline" id="empty-action-button" type="button">Clear filters</button>
+        </div>
+      </section>
+      <section class="ui-empty ui-lg" id="empty-large" aria-labelledby="empty-large-title">
+        <h3 class="ui-empty-title" id="empty-large-title">Nothing here yet</h3>
+        <p class="ui-empty-description" id="empty-long-description">This deliberately long explanatory description wraps across several lines in a narrow layout while keeping a readable centred measure, instead of truncating content or forcing horizontal overflow.</p>
+      </section>
+      <div class="ui-card" id="empty-card">
+        <div class="ui-card-body" style="padding:0">
+          <section class="ui-empty ui-sm" id="empty-composed" aria-labelledby="empty-composed-title">
+            <h3 class="ui-empty-title" id="empty-composed-title">Inbox zero</h3>
+            <p class="ui-empty-description">You are all caught up.</p>
+          </section>
+        </div>
+      </div>
+      <section class="ui-empty" id="empty-rtl" dir="rtl" lang="ar" aria-labelledby="empty-rtl-title">
+        <h3 class="ui-empty-title" id="empty-rtl-title">لا توجد مشاريع بعد</h3>
+        <p class="ui-empty-description">أنشئ مشروعاً لبدء تتبع العمل.</p>
+        <div class="ui-empty-actions">
+          <a class="ui-button ui-primary" href="#empty-demo">مشروع جديد</a>
+        </div>
+      </section>
+    </div>
     <h2 class="group">Popover</h2>
     <div id="popover-demo" style="display:flex;gap:.75rem;flex-wrap:wrap;padding-block:1rem">
       <button class="ui-button" popovertarget="pop-a">Share</button>

@@ -919,6 +919,41 @@ typography primitive, not a card and not a chart.
   `aria-hidden="true"`. If a changing value is important, place it in an
   appropriate live region yourself; the component is not live by default.
 
+### `ui-empty`, `ui-empty-title`, `ui-empty-description`, `ui-empty-actions`
+
+An empty state: centred explanation plus optional actions. It is content
+layout, not an alert.
+
+```html
+<section class="ui-empty" aria-labelledby="empty-projects">
+  <svg aria-hidden="true" width="48" height="48" viewBox="0 0 48 48"><!-- decorative illustration --></svg>
+  <h2 class="ui-empty-title" id="empty-projects">No projects yet</h2>
+  <p class="ui-empty-description">Create a project to start tracking work.</p>
+  <div class="ui-empty-actions">
+    <a class="ui-button ui-primary" href="/projects/new">New project</a>
+    <a class="ui-link" href="/docs/projects">Learn more</a>
+  </div>
+</section>
+```
+
+- **Sizes:** `ui-sm` and `ui-lg` on `ui-empty` control padding, type scale
+  and vertical spacing. Medium is the default. Parts have no size classes.
+- **No intents, styles or states:** an empty state is neutral content. If it
+  needs a panel, compose it inside `ui-card`; if it reports an error, use
+  `ui-alert` instead.
+- **Layout:** the container is a centred flex column with a readable measure.
+  Actions form a wrapping centred row. The component does not force action
+  width, hide content or truncate long explanations.
+- **Hooks:** `--ui-empty-pad` (sizes set it), `--ui-empty-gap`,
+  `--ui-empty-max-w`, `--ui-empty-title-size` and
+  `--ui-empty-description-color`.
+- **Consumer provides:** the correct heading level for `ui-empty-title` and
+  `aria-labelledby` on a sectioning element when useful. Do not use
+  `role="alert"` for routine empty content. If a dynamically appearing empty
+  state must be announced, own the live-region placement and timing. Images
+  and icons need the correct alt decision; actions stay native links or
+  buttons.
+
 ### `ui-avatar`
 
 A circle holding initials, an icon or an `<img>`.
@@ -1193,6 +1228,10 @@ fewer — anything omitted falls back to the default):
 | `ui-stat-label`  | — | — | — | — |
 | `ui-stat-value`  | — | — | — | — |
 | `ui-stat-hint`   | — | — | — | — |
+| `ui-empty`       | — | — | ✓ | — |
+| `ui-empty-title` | — | — | — | — |
+| `ui-empty-description` | — | — | — | — |
+| `ui-empty-actions` | — | — | — | — |
 | `ui-avatar`      | ✓ | outline soft | ✓ | — |
 | `ui-skeleton`    | — | — | ✓ | — |
 | `ui-skeleton-text` | — | — | ✓ | — |

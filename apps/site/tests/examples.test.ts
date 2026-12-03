@@ -59,5 +59,7 @@ describe("components section examples", () => {
     expect(examples.find((e) => e.id === "list")?.classes).toEqual(["ui-list", "ui-list-item"]);
     expect(examples.find((e) => e.id === "stat")?.layout).toBe("block");
     expect(examples.find((e) => e.id === "stat")?.classes).toEqual(["ui-stat", "ui-stat-label", "ui-stat-value", "ui-stat-hint"]);
+    expect(examples.find((e) => e.id === "empty")?.layout).toBe("block");
+    expect(examples.find((e) => e.id === "empty")?.classes).toEqual(["ui-empty", "ui-empty-title", "ui-empty-description", "ui-empty-actions"]);
   });
 });

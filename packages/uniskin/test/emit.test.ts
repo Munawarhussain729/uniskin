@@ -364,6 +364,68 @@ describe("ui-stat", () => {
   });
 });
 
+describe("ui-empty", () => {
+  it("emits the centred neutral layout, text parts, actions and size slots only", () => {
+    const { utilities } = buildRules(defaultAdapter, "ui", defaultKeyframes);
+    const empty = utilities[".ui-empty"];
+    expect(empty).toMatchObject({
+      display: "flex",
+      "flex-direction": "column",
+      "align-items": "center",
+      "justify-content": "center",
+      gap: "var(--ui-empty-gap)",
+      "max-width": "var(--ui-empty-max-w)",
+      padding: "var(--ui-empty-pad)",
+      "text-align": "center",
+    });
+    expect(JSON.stringify(empty)).toContain("--ui-empty-title-size");
+    expect(JSON.stringify(empty)).toContain("--ui-empty-description-color");
+    expect(JSON.stringify(empty)).not.toContain("background-color");
+    expect(JSON.stringify(empty)).not.toContain("animation");
+    expect(JSON.stringify(empty)).not.toContain("transition");
+
+    expect(utilities[".ui-empty-title"]).toMatchObject({
+      "font-size": "var(--ui-empty-title-size)",
+      "font-weight": "600",
+      color: "var(--ui-surface-fg)",
+    });
+    expect(utilities[".ui-empty-description"]).toMatchObject({
+      color: "var(--ui-empty-description-color)",
+      "font-size": "var(--ui-text-sm)",
+    });
+    expect(utilities[".ui-empty-actions"]).toMatchObject({
+      display: "flex",
+      "flex-wrap": "wrap",
+      "justify-content": "center",
+    });
+
+    expect(utilities[".ui-empty.ui-sm"]).toMatchObject({ "--ui-empty-title-size": "1.125rem" });
+    expect(utilities[".ui-empty.ui-lg"]).toMatchObject({ "--ui-empty-title-size": "1.5rem" });
+    for (const forbidden of [
+      ".ui-empty.ui-primary",
+      ".ui-empty.ui-outline",
+      ".ui-empty.ui-ghost",
+      ".ui-empty.ui-soft",
+      ".ui-empty.ui-disabled",
+      ".ui-empty.ui-loading",
+      ".ui-empty.ui-active",
+      ".ui-empty-title.ui-sm",
+      ".ui-empty-description.ui-sm",
+      ".ui-empty-actions.ui-sm",
+    ]) expect(utilities[forbidden], forbidden).toBeUndefined();
+  });
+
+  it("compiles the empty state and parts under a custom prefix", () => {
+    const { utilities } = buildRules(defaultAdapter, "uk", defaultKeyframes);
+    for (const name of ["empty", "empty-title", "empty-description", "empty-actions"]) {
+      expect(utilities[`.uk-${name}`]).toBeDefined();
+      expect(utilities[`.ui-${name}`]).toBeUndefined();
+    }
+    expect(utilities[".uk-empty.uk-sm"]).toBeDefined();
+    expect(utilities[".uk-empty.uk-lg"]).toBeDefined();
+  });
+});
+
 describe("ui-link", () => {
   it("emits the underlined inline link, current hook, sizes and states", () => {
     const { utilities } = buildRules(defaultAdapter, "ui", defaultKeyframes);
