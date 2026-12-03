@@ -1,6 +1,6 @@
 # Vocabulary reference
 
-Every class in Uniskin vocabulary v1.25, grouped by component. The prefix is
+Every class in Uniskin vocabulary v1.27, grouped by component. The prefix is
 `ui-` by default — if you set `prefix: "uk"` in the `@plugin` options,
 read every `ui-*` class below as `uk-*`.
 
@@ -954,6 +954,48 @@ layout, not an alert.
   and icons need the correct alt decision; actions stay native links or
   buttons.
 
+### `ui-steps`, `ui-step`
+
+An ordered progress indicator for a multi-step process. It is not wizard
+navigation.
+
+```html
+<ol class="ui-steps ui-primary">
+  <li class="ui-step" data-state="completed">
+    <span class="sr-only">Completed: </span>Account
+  </li>
+  <li class="ui-step" aria-current="step">Payment</li>
+  <li class="ui-step">Confirmation</li>
+</ol>
+```
+
+- **Intents:** all five on `ui-steps` set the accent used for current and
+  completed markers/connectors. Unset is neutral.
+- **Sizes:** `ui-sm` and `ui-lg` on `ui-steps` control marker size, label
+  size and spacing. `ui-step` has no modifier classes.
+- **Orientation:** horizontal by default, following inline direction. Use
+  `data-orientation="vertical"` for a stacked marker/label row. Prefer short
+  labels or vertical orientation in narrow spaces; labels wrap rather than
+  truncate.
+- **State hooks:** current is exactly one `aria-current="step"` on an
+  `li.ui-step`; completed is `data-state="completed"`; upcoming is the
+  absence of both. Do not use `ui-active` or the shared state classes.
+- **Rendering:** CSS counters generate circular numeric markers. Completed
+  steps replace the number with a check mark using empty generated
+  alternative text, so completion does not depend on colour and the check is
+  not added to the accessible name. Connectors are drawn between markers and
+  follow logical direction in RTL.
+- **Hooks:** `--ui-steps-gap`, `--ui-step-marker-size` (sizes set it),
+  `--ui-step-marker-bg`, `--ui-step-marker-border`, `--ui-step-current-bg`,
+  `--ui-step-current-fg`, `--ui-step-completed-bg`,
+  `--ui-step-completed-fg`, `--ui-step-line`, `--ui-step-completed-line` and
+  `--ui-step-label-color`.
+- **Consumer provides:** one `<ol>` in document order and exactly one
+  current step. Because `data-state` is not announced, include accessible
+  completion text when it matters, such as visually hidden “Completed:”.
+  Links/buttons for moving between steps are outside the design; if added,
+  the consumer owns their semantics and behaviour.
+
 ### `ui-avatar`
 
 A circle holding initials, an icon or an `<img>`.
@@ -1232,6 +1274,8 @@ fewer — anything omitted falls back to the default):
 | `ui-empty-title` | — | — | — | — |
 | `ui-empty-description` | — | — | — | — |
 | `ui-empty-actions` | — | — | — | — |
+| `ui-steps`       | ✓ | — | ✓ | — |
+| `ui-step`        | — | — | — | — |
 | `ui-avatar`      | ✓ | outline soft | ✓ | — |
 | `ui-skeleton`    | — | — | ✓ | — |
 | `ui-skeleton-text` | — | — | ✓ | — |

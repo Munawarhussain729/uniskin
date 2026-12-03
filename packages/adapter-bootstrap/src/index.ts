@@ -659,6 +659,20 @@ export default defineAdapter({
     "empty-description": { base: { "font-size": "1rem" } },
     "empty-actions": { base: { gap: "0.5rem" } },
 
+    /* ---- progress-wizard steps: bordered circles, secondary upcoming text */
+    steps: {
+      base: {
+        "--ui-step-label-color": "var(--bs-secondary-color, color-mix(in oklab, var(--ui-surface-fg) 75%, var(--ui-surface)))",
+        "--ui-step-line": "color-mix(in oklab, var(--bs-body-color, var(--ui-surface-fg)) 50%, var(--bs-body-bg, var(--ui-surface)))",
+        "--ui-step-marker-border": "var(--bs-border-color, var(--ui-border))",
+      },
+      sizes: {
+        sm: { "--ui-step-marker-size": "1.5rem", "font-size": "0.875rem" },
+        lg: { "--ui-step-marker-size": "2.5rem", "font-size": "1.125rem" },
+      },
+    },
+    step: { base: { gap: "0.5rem" } },
+
     /* ---- avatar (Bootstrap has none: .rounded-circle on a .bg-* box) */
     avatar: {
       base: { "--ui-avatar-size": "2.5rem", "font-weight": "400" },

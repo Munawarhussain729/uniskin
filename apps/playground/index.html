@@ -1157,6 +1157,67 @@
         </div>
       </section>
     </div>
+    <h2 class="group">Steps</h2>
+    <div id="steps-demo" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr));gap:1.25rem;align-items:start">
+      <div>
+        <h3>Primary horizontal</h3>
+        <ol class="ui-steps ui-primary" id="steps-basic">
+          <li class="ui-step" data-state="completed" id="step-completed"><span class="sr-only">Completed: </span>Account</li>
+          <li class="ui-step" aria-current="step" id="step-current">Payment</li>
+          <li class="ui-step" id="step-upcoming">Confirm</li>
+        </ol>
+      </div>
+      <div>
+        <h3>Neutral small</h3>
+        <ol class="ui-steps ui-sm" id="steps-small">
+          <li class="ui-step" data-state="completed"><span class="sr-only">Completed: </span>Cart</li>
+          <li class="ui-step" data-state="completed"><span class="sr-only">Completed: </span>Delivery</li>
+          <li class="ui-step" aria-current="step">Review</li>
+        </ol>
+      </div>
+      <div>
+        <h3>Success large</h3>
+        <ol class="ui-steps ui-success ui-lg" id="steps-large">
+          <li class="ui-step" data-state="completed"><span class="sr-only">Completed: </span>Build</li>
+          <li class="ui-step" aria-current="step">Test</li>
+          <li class="ui-step">Deploy</li>
+        </ol>
+      </div>
+      <div>
+        <h3>Warning and danger</h3>
+        <ol class="ui-steps ui-warning ui-sm" id="steps-warning">
+          <li class="ui-step" data-state="completed"><span class="sr-only">Completed: </span>Scan</li>
+          <li class="ui-step" aria-current="step">Review</li>
+          <li class="ui-step">Fix</li>
+        </ol>
+        <ol class="ui-steps ui-danger ui-sm" id="steps-danger" style="margin-top:1rem">
+          <li class="ui-step" data-state="completed"><span class="sr-only">Completed: </span>Backup</li>
+          <li class="ui-step" aria-current="step">Remove</li>
+          <li class="ui-step">Verify</li>
+        </ol>
+      </div>
+      <div>
+        <h3>Vertical secondary</h3>
+        <ol class="ui-steps ui-secondary" id="steps-vertical" data-orientation="vertical">
+          <li class="ui-step" data-state="completed"><span class="sr-only">Completed: </span>Workspace created</li>
+          <li class="ui-step" aria-current="step" id="step-vertical-current">Invite the team and choose notification preferences</li>
+          <li class="ui-step" id="step-vertical-long">Connect an integration with a deliberately longer label that wraps</li>
+        </ol>
+      </div>
+      <div dir="rtl" lang="ar">
+        <h3>RTL</h3>
+        <ol class="ui-steps ui-primary" id="steps-rtl">
+          <li class="ui-step" data-state="completed"><span class="sr-only">Completed: </span>الحساب</li>
+          <li class="ui-step" aria-current="step">الدفع</li>
+          <li class="ui-step">التأكيد</li>
+        </ol>
+        <ol class="ui-steps ui-primary ui-sm" id="steps-rtl-vertical" data-orientation="vertical" style="margin-top:1rem">
+          <li class="ui-step" data-state="completed"><span class="sr-only">Completed: </span>الحساب</li>
+          <li class="ui-step" aria-current="step">الدفع</li>
+          <li class="ui-step">التأكيد</li>
+        </ol>
+      </div>
+    </div>
     <h2 class="group">Popover</h2>
     <div id="popover-demo" style="display:flex;gap:.75rem;flex-wrap:wrap;padding-block:1rem">
       <button class="ui-button" popovertarget="pop-a">Share</button>

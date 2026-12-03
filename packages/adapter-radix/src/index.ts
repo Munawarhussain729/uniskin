@@ -633,6 +633,21 @@ export default defineAdapter({
     "empty-description": { base: { "font-size": "var(--font-size-2, 14px)" } },
     "empty-actions": { base: { gap: "var(--space-3, 12px)" } },
 
+    /* ---- progress steps with Themes spacing, type and accent scale ----- */
+    steps: {
+      base: {
+        "--ui-steps-gap": "var(--space-4, 16px)",
+        "--ui-step-marker-size": "32px",
+        "--ui-step-label-color": "var(--ui-muted-text, color-mix(in oklab, var(--ui-surface-fg) 72%, var(--ui-surface)))",
+        "--ui-step-line": "color-mix(in oklab, var(--ui-surface-fg) 50%, var(--ui-surface))",
+      },
+      sizes: {
+        sm: { "--ui-steps-gap": "var(--space-3, 12px)", "--ui-step-marker-size": "24px", "font-size": "var(--font-size-2, 14px)" },
+        lg: { "--ui-steps-gap": "var(--space-5, 24px)", "--ui-step-marker-size": "40px", "font-size": "var(--font-size-3, 16px)" },
+      },
+    },
+    step: { base: { gap: "var(--space-2, 8px)" } },
+
     /* ---- Avatar (soft): size 3 = 40px ------------------------------- */
     avatar: {
       base: { "--ui-avatar-size": "40px", "font-weight": "500" },

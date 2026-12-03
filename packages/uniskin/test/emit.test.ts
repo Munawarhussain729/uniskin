@@ -364,6 +364,81 @@ describe("ui-stat", () => {
   });
 });
 
+describe("ui-steps", () => {
+  it("emits the ordered progress markers, connectors, semantic states and orientation", () => {
+    const { utilities } = buildRules(defaultAdapter, "ui", defaultKeyframes);
+    const steps = utilities[".ui-steps"];
+    expect(steps).toMatchObject({
+      display: "flex",
+      gap: "var(--ui-steps-gap)",
+      "list-style": "none",
+      "counter-reset": "ui-step",
+    });
+    expect(JSON.stringify(steps)).toContain("--ui-step-marker-size");
+    expect(JSON.stringify(steps)).toContain("--ui-step-completed-line");
+    expect(steps?.['&[data-orientation="vertical"]']).toMatchObject({ "flex-direction": "column" });
+    expect(JSON.stringify(steps?.['&[data-orientation="vertical"]'])).toContain("& > .ui-step");
+
+    const step = utilities[".ui-step"];
+    expect(step).toMatchObject({
+      position: "relative",
+      "counter-increment": "ui-step",
+      color: "var(--ui-step-label-color)",
+    });
+    expect(step?.["&::before"]).toMatchObject({
+      content: "counter(ui-step)",
+      width: "var(--ui-step-marker-size)",
+      "border-radius": "9999px",
+    });
+    expect(step?.["&::after"]).toMatchObject({
+      height: "2px",
+      "background-color": "var(--ui-step-line)",
+    });
+    expect(step?.['&[data-state="completed"]::before']).toMatchObject({
+      content: '"✓" / ""',
+      "background-color": "var(--ui-step-completed-bg)",
+      color: "var(--ui-step-completed-fg)",
+    });
+    expect(step?.['&[data-state="completed"]::after']).toMatchObject({
+      "background-color": "var(--ui-step-completed-line)",
+    });
+    expect(step?.['&[aria-current="step"]']).toMatchObject({ "font-weight": "600" });
+    expect(step?.['&[aria-current="step"]::before']).toMatchObject({
+      "background-color": "var(--ui-step-current-bg)",
+      color: "var(--ui-step-current-fg)",
+    });
+    expect(JSON.stringify(step)).not.toContain("animation");
+    expect(JSON.stringify(step)).not.toContain("transition");
+
+    for (const intent of ["primary", "secondary", "success", "warning", "danger"])
+      expect(utilities[`.ui-steps.ui-${intent}`]).toBeDefined();
+    expect(utilities[".ui-steps.ui-sm"]).toMatchObject({ "--ui-step-marker-size": "1.5rem" });
+    expect(utilities[".ui-steps.ui-lg"]).toMatchObject({ "--ui-step-marker-size": "2.5rem" });
+    for (const forbidden of [
+      ".ui-steps.ui-outline",
+      ".ui-steps.ui-ghost",
+      ".ui-steps.ui-soft",
+      ".ui-steps.ui-disabled",
+      ".ui-steps.ui-loading",
+      ".ui-steps.ui-active",
+      ".ui-step.ui-sm",
+      ".ui-step.ui-primary",
+      ".ui-step.ui-active",
+    ]) expect(utilities[forbidden], forbidden).toBeUndefined();
+  });
+
+  it("compiles steps, step state hooks and nested selectors under a custom prefix", () => {
+    const { utilities } = buildRules(defaultAdapter, "uk", defaultKeyframes);
+    expect(utilities[".uk-steps"]).toBeDefined();
+    expect(utilities[".uk-step"]).toBeDefined();
+    expect(utilities[".ui-steps"]).toBeUndefined();
+    expect(utilities[".ui-step"]).toBeUndefined();
+    expect(utilities[".uk-steps.uk-primary"]).toBeDefined();
+    expect(JSON.stringify(utilities[".uk-steps"])).toContain("& > .uk-step");
+    expect(JSON.stringify(utilities[".uk-steps"])).not.toContain("& > .ui-step");
+  });
+});
+
 describe("ui-empty", () => {
   it("emits the centred neutral layout, text parts, actions and size slots only", () => {
     const { utilities } = buildRules(defaultAdapter, "ui", defaultKeyframes);

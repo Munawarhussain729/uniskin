@@ -113,6 +113,8 @@ export const VOCABULARY = [
   "empty-title",
   "empty-description",
   "empty-actions",
+  "steps",
+  "step",
   "avatar",
   "skeleton",
   "skeleton-text",
