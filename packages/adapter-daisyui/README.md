@@ -54,6 +54,7 @@ Requires **tailwindcss 4.3.3 or newer** and the `uniskin` core package.
 - `ui-stat` follows `stat`/`stat-title`/`stat-value`/`stat-desc` typography for one statistic.
 - `ui-empty` uses centred hero-like typography with a muted description and wrapped actions.
 - `ui-steps` follows `steps`/`step` geometry while keeping Uniskin’s numeric and check-mark cues.
+- `ui-navbar` follows `navbar` and horizontal `menu` geometry with base-surface treatments and theme-accented current links.
 
 ## Customise
 

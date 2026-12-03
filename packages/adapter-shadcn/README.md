@@ -51,6 +51,7 @@ Requires **tailwindcss 4.3.3 or newer** and the `uniskin` core package.
 - `ui-stat` follows shadcn dashboard-card typography with a muted label, bold value and small hint.
 - `ui-empty` follows `Empty`/`EmptyTitle`/`EmptyDescription` centred typography with actions in a wrapped row.
 - `ui-steps` uses compact connected circles with muted upcoming labels and accent current/completed markers.
+- `ui-navbar` follows the shadcn site header/NavigationMenu composition with a bordered bar, muted links, accent hover and a clear inset current mark.
 
 ## Customise
 

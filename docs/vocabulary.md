@@ -1,6 +1,6 @@
 # Vocabulary reference
 
-Every class in Uniskin vocabulary v1.27, grouped by component. The prefix is
+Every class in Uniskin vocabulary v1.28, grouped by component. The prefix is
 `ui-` by default — if you set `prefix: "uk"` in the `@plugin` options,
 read every `ui-*` class below as `uk-*`.
 
@@ -996,6 +996,89 @@ navigation.
   Links/buttons for moving between steps are outside the design; if added,
   the consumer owns their semantics and behaviour.
 
+### `ui-navbar`, `ui-navbar-inner`, `ui-navbar-brand`, `ui-navbar-nav`, `ui-navbar-link`, `ui-navbar-actions`
+
+A page navigation header: layout and visual treatment only. It does not own
+a collapsible menu, dropdown behaviour or JavaScript.
+
+```html
+<nav class="ui-navbar ui-primary" aria-label="Main">
+  <div class="ui-navbar-inner">
+    <a class="ui-navbar-brand" href="/">Uniskin</a>
+    <ul class="ui-navbar-nav">
+      <li><a class="ui-navbar-link" href="/docs" aria-current="page">Docs</a></li>
+      <li><a class="ui-navbar-link" href="/builder">Builder</a></li>
+    </ul>
+    <div class="ui-navbar-actions">
+      <a class="ui-button ui-sm" href="/login">Sign in</a>
+    </div>
+  </div>
+</nav>
+```
+
+- **Parts:** `ui-navbar` on the outer `<nav>`; `ui-navbar-inner` on the
+  width/horizontal-layout wrapper; `ui-navbar-brand` on the brand link or
+  text; `ui-navbar-nav` on the `<ul>`/`<ol>` of primary links;
+  `ui-navbar-link` on each native link; `ui-navbar-actions` on the trailing
+  control cluster.
+- **Intents:** all five on `ui-navbar` accent the brand hover and current
+  navigation treatment. Unset is neutral.
+- **Styles:** `ui-ghost` is transparent with no border; `ui-soft` uses a
+  muted fill. There is no `ui-outline`; the default already owns the bottom
+  boundary.
+- **Sizes:** `ui-sm` and `ui-lg` on `ui-navbar` control height, padding and
+  link density. Parts have no size classes.
+- **Link states:** `ui-disabled` and `ui-active` on `ui-navbar-link`.
+  `aria-current` (normally `aria-current="page"`) is styled as the current
+  navigation item. There is no loading state.
+- **Rendering:** the inner part centres content up to a maximum width,
+  aligns items and wraps rather than hiding links. Actions use logical
+  `margin-inline-start: auto`, so they move to the inline end in LTR and RTL.
+  The current link uses weight plus a short inset line, not colour alone.
+- **Hooks:** `--ui-navbar-bg`, `--ui-navbar-border`, `--ui-navbar-h` (sizes
+  set it), `--ui-navbar-max-w`, `--ui-navbar-pad-x`, `--ui-navbar-gap`,
+  `--ui-navbar-brand-fs`, `--ui-navbar-brand-color`, `--ui-navbar-link-py`,
+  `--ui-navbar-link-px` (sizes set them), `--ui-navbar-link-radius`,
+  `--ui-navbar-link-hover-bg`, `--ui-navbar-link-active-color` and
+  `--ui-navbar-link-active-line`.
+- **Consumer provides:** one labelled navigation landmark (`nav aria-label`),
+  native links with real `href`s, truthful `aria-current`, and inert disabled
+  links (`aria-disabled="true"`, no `href`, activation prevented). Do not use
+  `role="menu"`/`menuitem` for site navigation. Sticky/fixed positioning,
+  z-index and page offset are consumer layout choices.
+- **No automatic responsive hiding:** Uniskin never hides the inline nav at
+  a breakpoint. If a compact navigation pattern is needed, choose and label
+  the disclosure yourself; consumer CSS decides which width shows it.
+
+A navigation disclosure can compose the existing `ui-dropdown` and `ui-menu`
+parts. Because these are navigation links rather than menu commands, do not
+add menu roles:
+
+```html
+<details class="ui-dropdown" data-placement="bottom-end">
+  <summary class="ui-button ui-sm">Menu</summary>
+  <nav class="ui-menu" aria-label="Collapsed navigation">
+    <a class="ui-menu-item" href="/docs" aria-current="page">Docs</a>
+    <a class="ui-menu-item" href="/builder">Builder</a>
+  </nav>
+</details>
+```
+
+A drawer can compose the existing modal-as-drawer pattern. The consumer owns
+`showModal()`/`close()` or the framework binding; focus containment and
+Escape remain the native `<dialog>` behaviour:
+
+```html
+<dialog class="ui-modal" data-placement="start" aria-label="Main menu">
+  <div class="ui-modal-box">
+    <nav class="ui-menu ui-ghost" aria-label="Drawer navigation">
+      <a class="ui-menu-item" href="/docs" aria-current="page">Docs</a>
+      <a class="ui-menu-item" href="/builder">Builder</a>
+    </nav>
+  </div>
+</dialog>
+```
+
 ### `ui-avatar`
 
 A circle holding initials, an icon or an `<img>`.
@@ -1276,6 +1359,12 @@ fewer — anything omitted falls back to the default):
 | `ui-empty-actions` | — | — | — | — |
 | `ui-steps`       | ✓ | — | ✓ | — |
 | `ui-step`        | — | — | — | — |
+| `ui-navbar`      | ✓ | ghost soft | ✓ | — |
+| `ui-navbar-inner` | — | — | — | — |
+| `ui-navbar-brand` | — | — | — | — |
+| `ui-navbar-nav`  | — | — | — | — |
+| `ui-navbar-link` | — | — | — | disabled active |
+| `ui-navbar-actions` | — | — | — | — |
 | `ui-avatar`      | ✓ | outline soft | ✓ | — |
 | `ui-skeleton`    | — | — | ✓ | — |
 | `ui-skeleton-text` | — | — | ✓ | — |
