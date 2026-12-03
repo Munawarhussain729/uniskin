@@ -300,6 +300,70 @@ describe("ui-list", () => {
   });
 });
 
+
+describe("ui-stat", () => {
+  it("emits the neutral vertical stack, text parts and size slots only", () => {
+    const { utilities } = buildRules(defaultAdapter, "ui", defaultKeyframes);
+    const stat = utilities[".ui-stat"];
+    expect(stat).toMatchObject({
+      display: "flex",
+      "flex-direction": "column",
+      gap: "var(--ui-stat-gap)",
+      "min-width": "0",
+      "text-align": "start",
+    });
+    expect(JSON.stringify(stat)).toContain("--ui-stat-label-color");
+    expect(JSON.stringify(stat)).toContain("--ui-stat-value-color");
+    expect(JSON.stringify(stat)).toContain("--ui-stat-value-size");
+    expect(JSON.stringify(stat)).toContain("--ui-stat-hint-color");
+    expect(JSON.stringify(stat)).not.toContain("background-color");
+    expect(JSON.stringify(stat)).not.toContain("animation");
+    expect(JSON.stringify(stat)).not.toContain("transition");
+
+    expect(utilities[".ui-stat-label"]).toMatchObject({
+      color: "var(--ui-stat-label-color)",
+      "font-size": "var(--ui-text-sm)",
+    });
+    expect(utilities[".ui-stat-value"]).toMatchObject({
+      color: "var(--ui-stat-value-color)",
+      "font-size": "var(--ui-stat-value-size)",
+      "font-weight": "600",
+      "line-height": "1.2",
+      "font-variant-numeric": "lining-nums tabular-nums",
+      "overflow-wrap": "anywhere",
+    });
+    expect(utilities[".ui-stat-hint"]).toMatchObject({
+      color: "var(--ui-stat-hint-color)",
+      "font-size": "var(--ui-text-sm)",
+    });
+
+    expect(utilities[".ui-stat.ui-sm"]).toMatchObject({ "--ui-stat-value-size": "1.5rem" });
+    expect(utilities[".ui-stat.ui-lg"]).toMatchObject({ "--ui-stat-value-size": "2.25rem" });
+    for (const forbidden of [
+      ".ui-stat.ui-primary",
+      ".ui-stat.ui-outline",
+      ".ui-stat.ui-ghost",
+      ".ui-stat.ui-soft",
+      ".ui-stat.ui-disabled",
+      ".ui-stat.ui-loading",
+      ".ui-stat.ui-active",
+      ".ui-stat-label.ui-sm",
+      ".ui-stat-value.ui-sm",
+      ".ui-stat-hint.ui-sm",
+    ]) expect(utilities[forbidden], forbidden).toBeUndefined();
+  });
+
+  it("compiles the stat and parts under a custom prefix", () => {
+    const { utilities } = buildRules(defaultAdapter, "uk", defaultKeyframes);
+    for (const name of ["stat", "stat-label", "stat-value", "stat-hint"]) {
+      expect(utilities[`.uk-${name}`]).toBeDefined();
+      expect(utilities[`.ui-${name}`]).toBeUndefined();
+    }
+    expect(utilities[".uk-stat.uk-sm"]).toBeDefined();
+    expect(utilities[".uk-stat.uk-lg"]).toBeDefined();
+  });
+});
+
 describe("ui-link", () => {
   it("emits the underlined inline link, current hook, sizes and states", () => {
     const { utilities } = buildRules(defaultAdapter, "ui", defaultKeyframes);
