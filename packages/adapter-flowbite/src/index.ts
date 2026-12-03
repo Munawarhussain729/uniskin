@@ -600,6 +600,21 @@ export default defineAdapter({
     "empty-description": { base: { "font-size": "1rem" } },
     "empty-actions": { base: { gap: "0.75rem" } },
 
+    /* ---- Flowbite stepper: roomy connected markers and muted upcoming copy */
+    steps: {
+      base: {
+        "--ui-steps-gap": "1rem",
+        "--ui-step-marker-size": "2rem",
+        "--ui-step-label-color": "var(--ui-muted-text, color-mix(in oklab, var(--ui-surface-fg) 72%, var(--ui-surface)))",
+        "--ui-step-line": "color-mix(in oklab, var(--ui-surface-fg) 50%, var(--ui-surface))",
+      },
+      sizes: {
+        sm: { "--ui-steps-gap": "0.75rem", "--ui-step-marker-size": "1.5rem", "font-size": "0.875rem" },
+        lg: { "--ui-steps-gap": "1.25rem", "--ui-step-marker-size": "2.5rem", "font-size": "1.125rem" },
+      },
+    },
+    step: { base: { gap: "0.5rem" } },
+
     /* ---- avatar: rounded-full, gray placeholder --------------------- */
     avatar: {
       base: { "--ui-avatar-size": "2.5rem", "font-weight": "500" },

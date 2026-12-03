@@ -2131,6 +2131,128 @@ export const defaultAdapter = defineAdapter({
       },
     },
 
+    /* ui-steps: an ordered progress indicator. CSS counters generate the
+       numeric markers; completed steps replace the number with a check mark
+       whose generated alternative text is empty. */
+    steps: {
+      base: {
+        ...neutralVars,
+        "--ui-steps-gap": "1rem",
+        "--ui-step-marker-size": "2rem",
+        "--ui-step-marker-bg": "var(--ui-surface)",
+        "--ui-step-marker-border": "color-mix(in oklab, var(--ui-surface-fg) 32%, var(--ui-surface))",
+        "--ui-step-current-bg": "var(--ui-c)",
+        "--ui-step-current-fg": "var(--ui-on-c)",
+        "--ui-step-completed-bg": "var(--ui-c)",
+        "--ui-step-completed-fg": "var(--ui-on-c)",
+        "--ui-step-line": "color-mix(in oklab, var(--ui-surface-fg) 50%, var(--ui-surface))",
+        "--ui-step-completed-line": "color-mix(in oklab, var(--ui-c) 55%, var(--ui-surface-fg))",
+        "--ui-step-label-color": "color-mix(in oklab, var(--ui-surface-fg) 68%, var(--ui-surface))",
+        display: "flex",
+        gap: "var(--ui-steps-gap)",
+        "box-sizing": "border-box",
+        width: "100%",
+        margin: "0",
+        padding: "0",
+        "list-style": "none",
+        "counter-reset": "ui-step",
+        "font-family": "var(--ui-font-sans)",
+        "font-size": "0.9375rem",
+        "line-height": "1.4",
+        color: "var(--ui-surface-fg)",
+        '&[data-orientation="vertical"]': {
+          "flex-direction": "column",
+          "& > .ui-step": {
+            flex: "none",
+            width: "100%",
+            "flex-direction": "row",
+            "align-items": "flex-start",
+            gap: "0.625rem",
+            "text-align": "start",
+            "&::after": {
+              top: "var(--ui-step-marker-size)",
+              "inset-inline-start": "calc((var(--ui-step-marker-size) / 2) - 1px)",
+              width: "2px",
+              height: "calc(100% - var(--ui-step-marker-size) + var(--ui-steps-gap))",
+              transform: "none",
+            },
+          },
+        },
+      },
+      intents,
+      sizes: {
+        sm: { "--ui-steps-gap": "0.75rem", "--ui-step-marker-size": "1.5rem", "font-size": "0.875rem" },
+        lg: { "--ui-steps-gap": "1.25rem", "--ui-step-marker-size": "2.5rem", "font-size": "1.0625rem" },
+      },
+    },
+    step: {
+      base: {
+        position: "relative",
+        display: "flex",
+        "flex-direction": "column",
+        "align-items": "center",
+        "flex": "1 1 0",
+        gap: "0.5rem",
+        "min-width": "0",
+        "counter-increment": "ui-step",
+        color: "var(--ui-step-label-color)",
+        "text-align": "center",
+        "&::before": {
+          content: "counter(ui-step)",
+          position: "relative",
+          "z-index": "1",
+          display: "flex",
+          "align-items": "center",
+          "justify-content": "center",
+          "flex-shrink": "0",
+          "box-sizing": "border-box",
+          width: "var(--ui-step-marker-size)",
+          height: "var(--ui-step-marker-size)",
+          "border-radius": "9999px",
+          border: "2px solid var(--ui-step-marker-border)",
+          "background-color": "var(--ui-step-marker-bg)",
+          color: "color-mix(in oklab, var(--ui-surface-fg) 72%, var(--ui-surface))",
+          "font-size": "calc(var(--ui-step-marker-size) * 0.45)",
+          "font-weight": "600",
+          "line-height": "1",
+        },
+        /* Horizontal connector: starts at this marker's edge and crosses the
+           item gap to the next marker. Logical inset keeps RTL aligned. */
+        "&::after": {
+          content: '""',
+          position: "absolute",
+          top: "calc(var(--ui-step-marker-size) / 2)",
+          "inset-inline-start": "calc(50% + (var(--ui-step-marker-size) / 2))",
+          width: "calc(100% - var(--ui-step-marker-size) + var(--ui-steps-gap))",
+          height: "2px",
+          transform: "translateY(-50%)",
+          "background-color": "var(--ui-step-line)",
+        },
+        "&:last-child::after": { content: "none" },
+        '&[data-state="completed"]': {
+          color: "var(--ui-surface-fg)",
+        },
+        '&[data-state="completed"]::before': {
+          content: '"✓" / ""',
+          "border-color": "var(--ui-step-completed-bg)",
+          "background-color": "var(--ui-step-completed-bg)",
+          color: "var(--ui-step-completed-fg)",
+        },
+        '&[data-state="completed"]::after': {
+          "background-color": "var(--ui-step-completed-line)",
+        },
+        '&[aria-current="step"]': {
+          color: "var(--ui-surface-fg)",
+          "font-weight": "600",
+        },
+        '&[aria-current="step"]::before': {
+          "border-color": "var(--ui-step-current-bg)",
+          "background-color": "var(--ui-step-current-bg)",
+          color: "var(--ui-step-current-fg)",
+          "box-shadow": "0 0 0 2px var(--ui-surface), 0 0 0 4px color-mix(in oklab, var(--ui-step-current-bg) 45%, transparent)",
+        },
+      },
+    },
     /* ui-avatar: a circle holding initials, an icon or an <img>. The label
        or alt text is the consumer's. */
     avatar: {

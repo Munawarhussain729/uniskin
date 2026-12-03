@@ -397,6 +397,28 @@ export default defineAdapter({
     "empty-description": { base: { "font-size": "0.875rem" } },
     "empty-actions": { base: { gap: "0.75rem" } },
 
+    /* shadcn onboarding/checkout steps: compact connected circles, muted upcoming labels */
+    steps: {
+      base: {
+        "--ui-step-label-color": "hsl(var(--muted-foreground))",
+        "--ui-step-line": "color-mix(in oklab, hsl(var(--foreground)) 50%, hsl(var(--background)))",
+        "--ui-step-marker-border": "hsl(var(--border))",
+      },
+      intents: {
+        /* Light destructive red is only about 3.6:1 with its white foreground;
+           deepen filled step markers while retaining the destructive hue. */
+        danger: {
+          "--ui-step-current-bg": "color-mix(in oklab, var(--ui-c) 72%, black)",
+          "--ui-step-completed-bg": "color-mix(in oklab, var(--ui-c) 72%, black)",
+        },
+      },
+      sizes: {
+        sm: { "--ui-step-marker-size": "1.5rem", "font-size": "0.875rem" },
+        lg: { "--ui-step-marker-size": "2.5rem", "font-size": "1rem" },
+      },
+    },
+    step: { base: { gap: "0.375rem" } },
+
     /* shadcn Avatar fallback: muted fill; Skeleton: animate-pulse on accent */
     avatar: {
       base: {

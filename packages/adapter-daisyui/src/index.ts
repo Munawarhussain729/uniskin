@@ -329,6 +329,29 @@ export default defineAdapter({
     "empty-description": { base: { "font-size": "1rem" } },
     "empty-actions": { base: { gap: "0.75rem" } },
 
+    /* daisyUI steps: compact connected circles; Uniskin keeps the check cue */
+    steps: {
+      base: {
+        "--ui-steps-gap": "0.5rem",
+        "--ui-step-marker-size": "2rem",
+        "--ui-step-label-color": "color-mix(in oklab, var(--ui-surface-fg) 62%, var(--ui-surface))",
+        "--ui-step-line": "color-mix(in oklab, var(--ui-surface-fg) 50%, var(--ui-surface))",
+      },
+      intents: {
+        /* daisyUI's dark primary-content is a tinted near-white that falls
+           just below 4.5:1 on its bright dark primary; use pure white there. */
+        primary: { "--ui-step-current-fg": "#fff", "--ui-step-completed-fg": "#fff" },
+        /* Secondary is bright in both daisyUI themes; its light content colour
+           is decorative upstream but too faint for the small numeric marker. */
+        secondary: { "--ui-step-current-fg": "#000", "--ui-step-completed-fg": "#000" },
+      },
+      sizes: {
+        sm: { "--ui-steps-gap": "0.375rem", "--ui-step-marker-size": "1.5rem", "font-size": "0.875rem" },
+        lg: { "--ui-steps-gap": "0.75rem", "--ui-step-marker-size": "2.5rem", "font-size": "1.0625rem" },
+      },
+    },
+    step: { base: { gap: "0.375rem" } },
+
     /* daisyUI avatar placeholder: neutral fill, rounded-full; skeleton on base-300 */
     avatar: {
       base: {

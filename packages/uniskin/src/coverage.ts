@@ -83,6 +83,8 @@ export const COVERAGE: Record<ComponentName, Coverage> = {
   "empty-title": NONE,
   "empty-description": NONE,
   "empty-actions": NONE,
+  steps: { ...NONE, intents: INTENTS, sizes: SIZES },
+  step: NONE,
   avatar: { ...NONE, intents: INTENTS, styles: ["outline", "soft"], sizes: SIZES },
   skeleton: { ...NONE, sizes: SIZES },
   "skeleton-text": { ...NONE, sizes: SIZES },
