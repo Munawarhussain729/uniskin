@@ -601,6 +601,22 @@ export default defineAdapter({
       },
     },
 
+    /* ---- stat: Themes typography, secondary grey and tabular figures - */
+    stat: {
+      base: {
+        "--ui-stat-label-color": "color-mix(in oklab, var(--ui-surface-fg) 72%, var(--ui-surface))",
+        "--ui-stat-value-size": "1.75rem",
+        "--ui-stat-hint-color": "color-mix(in oklab, var(--ui-surface-fg) 72%, var(--ui-surface))",
+      },
+      sizes: {
+        sm: { "--ui-stat-value-size": "1.375rem" },
+        lg: { "--ui-stat-value-size": "2rem" },
+      },
+    },
+    "stat-label": { base: { "font-size": "0.8125rem", "font-weight": "500" } },
+    "stat-value": { base: { "font-weight": "600", "letter-spacing": "-0.01em" } },
+    "stat-hint": { base: { "font-size": "0.8125rem" } },
+
     /* ---- Avatar (soft): size 3 = 40px ------------------------------- */
     avatar: {
       base: { "--ui-avatar-size": "40px", "font-weight": "500" },
