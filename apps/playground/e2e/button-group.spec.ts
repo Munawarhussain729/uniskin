@@ -76,6 +76,8 @@ for (const adapter of ADAPTERS) {
         await expect(page.locator("#bg-mixed-button")).toBeVisible();
         await expect(page.locator("#bg-mixed-link")).toHaveAttribute("href", "#button-group-demo");
         await expect(page.locator("#bg-mixed-submit")).toHaveAttribute("type", "submit");
+        await expect(page.locator("#bg-ghost-download")).toBeVisible();
+        await expect(page.locator("#bg-loading-busy")).toHaveAttribute("aria-busy", "true");
         const groupClasses = await page.locator("#bg-outline").getAttribute("class");
         expect(groupClasses?.split(/\s+/)).toEqual(["ui-button-group"]);
       });
@@ -112,6 +114,8 @@ for (const adapter of ADAPTERS) {
           "bg-outline-center",
           "bg-soft-pdf",
           "bg-soft-delete",
+          "bg-ghost-download",
+          "bg-loading-busy",
           "bg-vertical-pdf",
           "bg-vertical-print",
           "bg-mixed-submit",

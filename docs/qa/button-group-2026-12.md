@@ -18,6 +18,7 @@ prefix and unit tests.
 | Hover, pressed/selected, disabled and focused children rise above neighbours | passes; focused child is z-index 2 |
 | RTL reverses the visual order and logical outer radii without physical left/right rules | passes |
 | Mixed button/link/submit-input children keep their native semantics | passes |
+| Ghost children keep a visible joined seam; loading children keep a readable label | passes |
 | Group labels use `role="group"` and an accessible name | passes in the playground examples |
 | Grouped labels reach at least 4.5:1 in the examples | passes in all six skins, light and dark |
 | Internal seams remain visible without double-thick borders | passes; minimum measured channel delta is in the table below |
@@ -36,18 +37,18 @@ measure for a decorative internal separator, not a WCAG text ratio.
 
 | Skin / mode | Minimum grouped-label text | Minimum seam delta |
 |-------------|---------------------------:|-------------------:|
-| default light | 4.80:1 (`bg-solid-center`) | 0.227 (`bg-solid-end`) |
+| default light | 4.62:1 (`bg-solid-end`) | 0.227 (`bg-solid-end`) |
 | default dark | 5.99:1 (`bg-outline-center`) | 0.290 (`bg-soft-pdf`) |
 | shadcn light | 5.97:1 (`bg-soft-delete`) | 0.212 (`bg-soft-pdf`) |
 | shadcn dark | 7.83:1 (`bg-soft-delete`) | 0.257 (`bg-soft-pdf`) |
 | daisyUI light | 4.70:1 (`bg-soft-pdf`) | 0.339 (`bg-soft-delete`) |
-| daisyUI dark | 4.66:1 (`bg-solid-center`) | 0.319 (`bg-solid-center`) |
-| Bootstrap light | 4.50:1 (`bg-solid-center`) | 0.242 (`bg-solid-end`) |
-| Bootstrap dark | 4.50:1 (`bg-solid-center`) | 0.242 (`bg-solid-end`) |
+| daisyUI dark | 4.66:1 (`bg-loading-busy`) | 0.319 (`bg-loading-busy`) |
+| Bootstrap light | 4.50:1 (`bg-loading-busy`) | 0.242 (`bg-solid-end`) |
+| Bootstrap dark | 4.50:1 (`bg-loading-busy`) | 0.242 (`bg-solid-end`) |
 | Flowbite light | 6.37:1 (`bg-soft-pdf`) | 0.319 (`bg-soft-pdf`) |
 | Flowbite dark | 5.22:1 (`bg-soft-delete`) | 0.227 (`bg-soft-delete`) |
 | Radix Themes light | 4.54:1 (`bg-soft-delete`) | 0.299 (`bg-solid-end`) |
-| Radix Themes dark | 5.21:1 (`bg-solid-center`) | 0.299 (`bg-solid-end`) |
+| Radix Themes dark | 5.21:1 (`bg-loading-busy`) | 0.299 (`bg-solid-end`) |
 
 ## Visual inspection and refinement
 
@@ -65,8 +66,9 @@ follows the child's readable text colour across solid, outline, soft and RTL
 orientations. shadcn uses a subtler 32% `currentColor` seam rather than the
 invisible-on-dark neutral border; the default and other adapters use 42–50%. The
 vertical playground example now uses outline buttons, making the joined
-vertical boundary and radii visible. daisyUI button foregrounds were pinned
-only where the measured pairs missed AA: primary uses white on the solid fill
+vertical boundary and radii visible. The final matrix also exercises ghost
+children and a loading child inside the join. daisyUI button foregrounds were
+pinned only where the measured pairs missed AA: primary uses white on the solid fill
 and a stronger text mix, secondary uses a dark solid-fill foreground and a
 stronger text mix, and danger uses a stronger text mix.
 
