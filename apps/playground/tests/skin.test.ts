@@ -83,6 +83,8 @@ const COMPONENTS: Record<string, Slots> = {
   "menu-item": { intents: true, sizes: true, states: ["disabled", "active"] },
   "menu-label": {},
   "menu-separator": {},
+  list: { styles: ["ghost", "soft"], sizes: true },
+  "list-item": { intents: true, states: ["disabled", "active"] },
   avatar: { intents: true, styles: ["outline", "soft"], sizes: true },
   skeleton: { sizes: true },
   "skeleton-text": { sizes: true },
@@ -278,6 +280,59 @@ describe("ui-input-group geometry", () => {
     expect(block).toContain("& > .ui-button");
     expect(block).toContain("box-shadow: none");
     expect(block).toContain("& > .ui-button:focus-visible");
+  });
+});
+
+describe("ui-list geometry", () => {
+  for (const adapter of ADAPTERS) {
+    it(`${adapter}: emits bordered separated rows with logical outer radii`, () => {
+      const block = ruleBlock(skin(adapter), ".ui-list");
+      expect(block).toContain("list-style: none");
+      expect(block).toContain("border: 1px solid var(--ui-list-border)");
+      expect(block).toContain("border-radius: var(--ui-list-radius)");
+      expect(block).toContain("& > li + li");
+      expect(block).toContain("border-block-start: 1px solid var(--ui-list-separator)");
+      expect(block).toContain("border-start-start-radius");
+      expect(block).toContain("border-end-end-radius");
+      expect(block).toContain("--ui-list-bg");
+      expect(block).not.toContain("overflow: hidden");
+      expect(block).not.toContain("overflow: clip");
+    });
+
+    it(`${adapter}: emits native full-width rows, non-colour active treatment and no forbidden slots`, () => {
+      const css = skin(adapter);
+      const item = ruleBlock(css, ".ui-list-item");
+      expect(item).toContain("display: flex");
+      expect(item).toContain("width: 100%");
+      expect(item).toContain("text-decoration: none");
+      expect(item).toContain("--ui-list-item-py");
+      expect(item).toContain("--ui-list-item-px");
+      expect(item).toContain("--ui-list-item-hover-bg");
+      expect(item).toContain("--ui-list-item-active-bg");
+      expect(item).toContain("font-weight: 600");
+      expect(item).toContain("border-inline-start");
+      expect(item).toContain("&[aria-current]");
+      expect(item).toContain("prefers-reduced-motion");
+      for (const modifier of ["outline", "loading"]) {
+        expect(css).not.toContain(`.ui-list.ui-${modifier}`);
+        expect(css).not.toContain(`.ui-list-item.ui-${modifier}`);
+      }
+    });
+
+    it(`${adapter}: group sizes drive row density`, () => {
+      for (const size of ["sm", "lg"] as const) {
+        const block = ruleBlock(skin(adapter), `.ui-list.ui-${size}`);
+        expect(block).toContain("--ui-list-item-fs");
+        expect(block).toContain("--ui-list-item-py");
+        expect(block).toContain("--ui-list-item-px");
+        expect(skin(adapter)).not.toContain(`.ui-list-item.ui-${size}`);
+      }
+    });
+  }
+
+  it("bootstrap uses list-group spacing and radix uses menu-like row treatment", () => {
+    expect(ruleBlock(skin("bootstrap"), ".ui-list")).toContain("--ui-list-item-py: 0.75rem");
+    expect(ruleBlock(skin("radix"), ".ui-list-item")).toContain("--ui-list-item-hover-bg: var(--ui-primary)");
   });
 });
 

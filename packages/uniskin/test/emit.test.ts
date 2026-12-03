@@ -246,6 +246,60 @@ describe("ui-input-group", () => {
   });
 });
 
+describe("ui-list", () => {
+  it("emits the bordered list, row slots and non-colour current treatment", () => {
+    const { utilities } = buildRules(defaultAdapter, "ui", defaultKeyframes);
+    const list = utilities[".ui-list"];
+    expect(list).toMatchObject({
+      display: "flex",
+      "flex-direction": "column",
+      width: "100%",
+      "list-style": "none",
+      "background-color": "var(--ui-list-bg)",
+      border: "1px solid var(--ui-list-border)",
+      "border-radius": "var(--ui-list-radius)",
+    });
+    expect(JSON.stringify(list)).toContain("border-block-start");
+    expect(JSON.stringify(list)).toContain("border-start-start-radius");
+    expect(JSON.stringify(list)).toContain("border-end-end-radius");
+    expect(utilities[".ui-list.ui-ghost"]).toBeDefined();
+    expect(utilities[".ui-list.ui-soft"]).toBeDefined();
+    expect(utilities[".ui-list.ui-outline"]).toBeUndefined();
+    expect(utilities[".ui-list.ui-sm"]).toBeDefined();
+    expect(utilities[".ui-list.ui-lg"]).toBeDefined();
+
+    const item = utilities[".ui-list-item"];
+    expect(item).toMatchObject({
+      display: "flex",
+      width: "100%",
+      padding: "var(--ui-list-item-py) var(--ui-list-item-px)",
+      color: "var(--ui-c-text)",
+      "text-decoration": "none",
+    });
+    expect(JSON.stringify(item)).toContain("--ui-list-item-hover-bg");
+    expect(JSON.stringify(item)).toContain("--ui-list-item-active-bg");
+    expect(JSON.stringify(item)).toContain("--ui-list-item-active-fg");
+    expect(JSON.stringify(item)).toContain("border-inline-start");
+    expect(JSON.stringify(item)).toContain("font-weight");
+    expect(JSON.stringify(item)).toContain("&[aria-current]");
+    expect(utilities[".ui-list-item.ui-primary"]).toBeDefined();
+    expect(utilities[".ui-list-item.ui-sm"]).toBeUndefined();
+    expect(utilities['.ui-list-item.ui-disabled, .ui-list-item:disabled, .ui-list-item[aria-disabled="true"]']).toBeDefined();
+    expect(utilities['.ui-list-item.ui-active, .ui-list-item[aria-selected="true"], .ui-list-item[aria-pressed="true"]']).toBeDefined();
+    expect(utilities[".ui-list-item.ui-loading"]).toBeUndefined();
+  });
+
+  it("re-prefixes nested row selectors under a custom prefix", () => {
+    const { utilities } = buildRules(defaultAdapter, "uk", defaultKeyframes);
+    expect(utilities[".uk-list"]).toBeDefined();
+    expect(utilities[".uk-list-item"]).toBeDefined();
+    expect(JSON.stringify(utilities[".uk-list"])).toContain(".uk-list-item");
+    expect(JSON.stringify(utilities[".uk-list"])).not.toContain(".ui-list-item");
+    expect(utilities[".ui-list"]).toBeUndefined();
+    expect(utilities[".ui-list-item"]).toBeUndefined();
+  });
+});
+
 describe("ui-link", () => {
   it("emits the underlined inline link, current hook, sizes and states", () => {
     const { utilities } = buildRules(defaultAdapter, "ui", defaultKeyframes);
