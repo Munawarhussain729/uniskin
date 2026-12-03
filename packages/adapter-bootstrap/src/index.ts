@@ -642,6 +642,22 @@ export default defineAdapter({
     "stat-label": { base: { "font-size": "0.875rem", "font-weight": "400" } },
     "stat-value": { base: { "font-weight": "600" } },
     "stat-hint": { base: { "font-size": "0.875rem" } },
+    /* ---- centred empty content: body colour, secondary description ----- */
+    empty: {
+      base: {
+        "--ui-empty-pad": "3rem 1rem",
+        "--ui-empty-gap": "0.75rem",
+        "--ui-empty-title-size": "1.25rem",
+        "--ui-empty-description-color": "var(--bs-secondary-color, color-mix(in oklab, var(--ui-surface-fg) 75%, var(--ui-surface)))",
+      },
+      sizes: {
+        sm: { "--ui-empty-pad": "1.5rem 1rem", "--ui-empty-title-size": "1.125rem" },
+        lg: { "--ui-empty-pad": "4rem 1.5rem", "--ui-empty-title-size": "1.5rem" },
+      },
+    },
+    "empty-title": { base: { "font-weight": "500" } },
+    "empty-description": { base: { "font-size": "1rem" } },
+    "empty-actions": { base: { gap: "0.5rem" } },
 
     /* ---- avatar (Bootstrap has none: .rounded-circle on a .bg-* box) */
     avatar: {

@@ -616,6 +616,22 @@ export default defineAdapter({
     "stat-label": { base: { "font-size": "0.8125rem", "font-weight": "500" } },
     "stat-value": { base: { "font-weight": "600", "letter-spacing": "-0.01em" } },
     "stat-hint": { base: { "font-size": "0.8125rem" } },
+    /* ---- centred empty content with Themes spacing and type ----------- */
+    empty: {
+      base: {
+        "--ui-empty-pad": "var(--space-7, 48px) var(--space-4, 16px)",
+        "--ui-empty-gap": "var(--space-3, 12px)",
+        "--ui-empty-title-size": "var(--font-size-5, 20px)",
+        "--ui-empty-description-color": "var(--ui-muted-text, color-mix(in oklab, var(--ui-surface-fg) 72%, var(--ui-surface)))",
+      },
+      sizes: {
+        sm: { "--ui-empty-pad": "var(--space-5, 24px) var(--space-4, 16px)", "--ui-empty-title-size": "var(--font-size-4, 18px)" },
+        lg: { "--ui-empty-pad": "var(--space-8, 64px) var(--space-5, 24px)", "--ui-empty-title-size": "var(--font-size-6, 24px)" },
+      },
+    },
+    "empty-title": { base: { "font-weight": "600" } },
+    "empty-description": { base: { "font-size": "var(--font-size-2, 14px)" } },
+    "empty-actions": { base: { gap: "var(--space-3, 12px)" } },
 
     /* ---- Avatar (soft): size 3 = 40px ------------------------------- */
     avatar: {

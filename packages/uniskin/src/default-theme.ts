@@ -2070,6 +2070,67 @@ export const defaultAdapter = defineAdapter({
       },
     },
 
+    /* ui-empty: centred explanatory content plus optional native actions.
+       It is neutral content layout, not a card and not an alert. */
+    empty: {
+      base: {
+        "--ui-empty-pad": "3rem 1rem",
+        "--ui-empty-gap": "0.75rem",
+        "--ui-empty-max-w": "28rem",
+        "--ui-empty-title-size": "1.25rem",
+        "--ui-empty-description-color": "color-mix(in oklab, var(--ui-surface-fg) 72%, var(--ui-surface))",
+        display: "flex",
+        "flex-direction": "column",
+        "align-items": "center",
+        "justify-content": "center",
+        gap: "var(--ui-empty-gap)",
+        "box-sizing": "border-box",
+        width: "100%",
+        "max-width": "var(--ui-empty-max-w)",
+        "margin-inline": "auto",
+        padding: "var(--ui-empty-pad)",
+        "font-family": "var(--ui-font-sans)",
+        color: "var(--ui-surface-fg)",
+        "text-align": "center",
+      },
+      sizes: {
+        sm: { "--ui-empty-pad": "1.5rem 1rem", "--ui-empty-gap": "0.5rem", "--ui-empty-title-size": "1.125rem" },
+        lg: { "--ui-empty-pad": "4rem 1.5rem", "--ui-empty-gap": "1rem", "--ui-empty-title-size": "1.5rem" },
+      },
+    },
+    "empty-title": {
+      base: {
+        display: "block",
+        margin: "0",
+        "font-size": "var(--ui-empty-title-size)",
+        "font-weight": "600",
+        "line-height": "1.3",
+        color: "var(--ui-surface-fg)",
+        "overflow-wrap": "anywhere",
+      },
+    },
+    "empty-description": {
+      base: {
+        display: "block",
+        margin: "0",
+        "max-width": "34rem",
+        "font-size": "var(--ui-text-sm)",
+        "line-height": "1.5",
+        color: "var(--ui-empty-description-color)",
+        "overflow-wrap": "anywhere",
+      },
+    },
+    "empty-actions": {
+      base: {
+        display: "flex",
+        "flex-wrap": "wrap",
+        "align-items": "center",
+        "justify-content": "center",
+        gap: "0.5rem",
+        "margin-top": "0.25rem",
+      },
+    },
+
     /* ui-avatar: a circle holding initials, an icon or an <img>. The label
        or alt text is the consumer's. */
     avatar: {

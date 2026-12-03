@@ -379,6 +379,23 @@ export default defineAdapter({
     "stat-label": { base: { "font-size": "0.875rem", "font-weight": "500" } },
     "stat-value": { base: { "font-weight": "700", "letter-spacing": "-0.025em" } },
     "stat-hint": { base: { "font-size": "0.75rem" } },
+    /* shadcn Empty: centred text-balance layout, muted description */
+    empty: {
+      base: {
+        "--ui-empty-pad": "3rem 1.5rem",
+        "--ui-empty-gap": "0.75rem",
+        "--ui-empty-max-w": "28rem",
+        "--ui-empty-title-size": "1.125rem",
+        "--ui-empty-description-color": "hsl(var(--muted-foreground))",
+      },
+      sizes: {
+        sm: { "--ui-empty-pad": "1.5rem 1rem", "--ui-empty-title-size": "1rem" },
+        lg: { "--ui-empty-pad": "4rem 1.5rem", "--ui-empty-title-size": "1.25rem" },
+      },
+    },
+    "empty-title": { base: { "font-weight": "600" } },
+    "empty-description": { base: { "font-size": "0.875rem" } },
+    "empty-actions": { base: { gap: "0.75rem" } },
 
     /* shadcn Avatar fallback: muted fill; Skeleton: animate-pulse on accent */
     avatar: {

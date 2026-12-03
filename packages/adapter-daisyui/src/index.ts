@@ -311,6 +311,23 @@ export default defineAdapter({
     "stat-label": { base: { "font-size": "0.75rem", "font-weight": "400" } },
     "stat-value": { base: { "font-weight": "800" } },
     "stat-hint": { base: { "font-size": "0.75rem" } },
+    /* daisyUI hero-style centred empty content on base-content */
+    empty: {
+      base: {
+        "--ui-empty-pad": "3rem 1.5rem",
+        "--ui-empty-gap": "1rem",
+        "--ui-empty-max-w": "30rem",
+        "--ui-empty-title-size": "1.875rem",
+        "--ui-empty-description-color": "color-mix(in oklab, var(--ui-surface-fg) 62%, var(--ui-surface))",
+      },
+      sizes: {
+        sm: { "--ui-empty-pad": "1.5rem 1rem", "--ui-empty-gap": "0.75rem", "--ui-empty-title-size": "1.5rem" },
+        lg: { "--ui-empty-pad": "4.5rem 1.5rem", "--ui-empty-gap": "1.25rem", "--ui-empty-title-size": "2.25rem" },
+      },
+    },
+    "empty-title": { base: { "font-weight": "700" } },
+    "empty-description": { base: { "font-size": "1rem" } },
+    "empty-actions": { base: { gap: "0.75rem" } },
 
     /* daisyUI avatar placeholder: neutral fill, rounded-full; skeleton on base-300 */
     avatar: {
