@@ -295,6 +295,23 @@ export default defineAdapter({
       },
     },
 
+    /* daisyUI stat/stat-title/stat-value/stat-desc typography */
+    stat: {
+      base: {
+        "--ui-stat-gap": "0.25rem",
+        "--ui-stat-label-color": "color-mix(in oklab, var(--ui-surface-fg) 62%, var(--ui-surface))",
+        "--ui-stat-value-size": "2rem",
+        "--ui-stat-hint-color": "color-mix(in oklab, var(--ui-surface-fg) 62%, var(--ui-surface))",
+      },
+      sizes: {
+        sm: { "--ui-stat-gap": "0.125rem", "--ui-stat-value-size": "1.5rem" },
+        lg: { "--ui-stat-value-size": "2.5rem" },
+      },
+    },
+    "stat-label": { base: { "font-size": "0.75rem", "font-weight": "400" } },
+    "stat-value": { base: { "font-weight": "800" } },
+    "stat-hint": { base: { "font-size": "0.75rem" } },
+
     /* daisyUI avatar placeholder: neutral fill, rounded-full; skeleton on base-300 */
     avatar: {
       base: {

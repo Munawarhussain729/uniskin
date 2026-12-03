@@ -85,6 +85,10 @@ const COMPONENTS: Record<string, Slots> = {
   "menu-separator": {},
   list: { styles: ["ghost", "soft"], sizes: true },
   "list-item": { intents: true, states: ["disabled", "active"] },
+  stat: { sizes: true },
+  "stat-label": {},
+  "stat-value": {},
+  "stat-hint": {},
   avatar: { intents: true, styles: ["outline", "soft"], sizes: true },
   skeleton: { sizes: true },
   "skeleton-text": { sizes: true },
@@ -333,6 +337,56 @@ describe("ui-list geometry", () => {
   it("bootstrap uses list-group spacing and radix uses menu-like row treatment", () => {
     expect(ruleBlock(skin("bootstrap"), ".ui-list")).toContain("--ui-list-item-py: 0.75rem");
     expect(ruleBlock(skin("radix"), ".ui-list-item")).toContain("--ui-list-item-hover-bg: var(--ui-primary)");
+  });
+});
+
+
+describe("ui-stat typography", () => {
+  for (const adapter of ADAPTERS) {
+    it(`${adapter}: emits the neutral stack, parts, hooks and size-only modifiers`, () => {
+      const css = skin(adapter);
+      const stat = ruleBlock(css, ".ui-stat");
+      expect(stat).toContain("display: flex");
+      expect(stat).toContain("flex-direction: column");
+      expect(stat).toContain("gap: var(--ui-stat-gap)");
+      expect(stat).toContain("min-width: 0");
+      expect(stat).toContain("text-align: start");
+      expect(stat).toContain("--ui-stat-label-color");
+      expect(stat).toContain("--ui-stat-value-color");
+      expect(stat).toContain("--ui-stat-value-size");
+      expect(stat).toContain("--ui-stat-hint-color");
+      expect(stat).not.toContain("background-color");
+      expect(stat).not.toContain("border:");
+      expect(stat).not.toContain("transition");
+
+      expect(ruleBlock(css, ".ui-stat-label")).toContain("color: var(--ui-stat-label-color)");
+      const value = ruleBlock(css, ".ui-stat-value");
+      expect(value).toContain("font-size: var(--ui-stat-value-size)");
+      expect(value).toContain("line-height: 1.2");
+      expect(value).toContain("font-variant-numeric: lining-nums tabular-nums");
+      expect(value).toContain("overflow-wrap: anywhere");
+      expect(ruleBlock(css, ".ui-stat-hint")).toContain("color: var(--ui-stat-hint-color)");
+
+      for (const size of ["sm", "lg"] as const) {
+        expect(ruleBlock(css, `.ui-stat.ui-${size}`)).toContain("--ui-stat-value-size");
+        for (const part of ["label", "value", "hint"])
+          expect(css).not.toContain(`.ui-stat-${part}.ui-${size}`);
+      }
+      for (const forbidden of ["primary", "outline", "ghost", "soft", "disabled", "loading", "active"]) {
+        expect(css).not.toContain(`.ui-stat.ui-${forbidden}`);
+        expect(css).not.toContain(`.ui-stat-label.ui-${forbidden}`);
+        expect(css).not.toContain(`.ui-stat-value.ui-${forbidden}`);
+        expect(css).not.toContain(`.ui-stat-hint.ui-${forbidden}`);
+      }
+    });
+  }
+
+  it("adapter identities use their own typography voices", () => {
+    expect(ruleBlock(skin("shadcn"), ".ui-stat-value")).toContain("font-weight: 700");
+    expect(ruleBlock(skin("daisyui"), ".ui-stat-label")).toContain("font-size: 0.75rem");
+    expect(ruleBlock(skin("daisyui"), ".ui-stat-value")).toContain("font-weight: 800");
+    expect(ruleBlock(skin("flowbite"), ".ui-stat-value")).toContain("font-weight: 800");
+    expect(ruleBlock(skin("radix"), ".ui-stat")).toContain("--ui-stat-value-size: 1.75rem");
   });
 });
 

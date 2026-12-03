@@ -2015,6 +2015,61 @@ export const defaultAdapter = defineAdapter({
         },
       },
     },
+    /* ui-stat: one compact numeric fact. It is typography/content
+       structure only — no card chrome, trend colour or live-region behaviour. */
+    stat: {
+      base: {
+        "--ui-stat-gap": "0.375rem",
+        "--ui-stat-label-color": "color-mix(in oklab, var(--ui-surface-fg) 72%, var(--ui-surface))",
+        "--ui-stat-value-color": "var(--ui-surface-fg)",
+        "--ui-stat-value-size": "1.875rem",
+        "--ui-stat-hint-color": "color-mix(in oklab, var(--ui-surface-fg) 72%, var(--ui-surface))",
+        display: "flex",
+        "flex-direction": "column",
+        gap: "var(--ui-stat-gap)",
+        "box-sizing": "border-box",
+        "min-width": "0",
+        "font-family": "var(--ui-font-sans)",
+        color: "var(--ui-surface-fg)",
+        "text-align": "start",
+      },
+      sizes: {
+        sm: { "--ui-stat-gap": "0.25rem", "--ui-stat-value-size": "1.5rem" },
+        lg: { "--ui-stat-gap": "0.5rem", "--ui-stat-value-size": "2.25rem" },
+      },
+    },
+    "stat-label": {
+      base: {
+        display: "block",
+        margin: "0",
+        "font-size": "var(--ui-text-sm)",
+        "font-weight": "500",
+        "line-height": "1.3",
+        color: "var(--ui-stat-label-color)",
+      },
+    },
+    "stat-value": {
+      base: {
+        display: "block",
+        margin: "0",
+        "font-size": "var(--ui-stat-value-size)",
+        "font-weight": "600",
+        "line-height": "1.2",
+        color: "var(--ui-stat-value-color)",
+        "font-variant-numeric": "lining-nums tabular-nums",
+        "overflow-wrap": "anywhere",
+      },
+    },
+    "stat-hint": {
+      base: {
+        display: "block",
+        margin: "0",
+        "font-size": "var(--ui-text-sm)",
+        "line-height": "1.4",
+        color: "var(--ui-stat-hint-color)",
+      },
+    },
+
     /* ui-avatar: a circle holding initials, an icon or an <img>. The label
        or alt text is the consumer's. */
     avatar: {

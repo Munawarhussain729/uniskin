@@ -627,6 +627,22 @@ export default defineAdapter({
       states: { disabled: { opacity: "0.65" }, active: { "font-weight": "500" } },
     },
 
+    /* ---- stat: Bootstrap muted text plus display-type value ---------- */
+    stat: {
+      base: {
+        "--ui-stat-label-color": "color-mix(in oklab, var(--ui-surface-fg) 72%, var(--ui-surface))",
+        "--ui-stat-value-size": "2rem",
+        "--ui-stat-hint-color": "color-mix(in oklab, var(--ui-surface-fg) 72%, var(--ui-surface))",
+      },
+      sizes: {
+        sm: { "--ui-stat-value-size": "1.5rem" },
+        lg: { "--ui-stat-value-size": "2.5rem" },
+      },
+    },
+    "stat-label": { base: { "font-size": "0.875rem", "font-weight": "400" } },
+    "stat-value": { base: { "font-weight": "600" } },
+    "stat-hint": { base: { "font-size": "0.875rem" } },
+
     /* ---- avatar (Bootstrap has none: .rounded-circle on a .bg-* box) */
     avatar: {
       base: { "--ui-avatar-size": "2.5rem", "font-weight": "400" },

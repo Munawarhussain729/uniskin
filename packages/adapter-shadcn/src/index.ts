@@ -363,6 +363,23 @@ export default defineAdapter({
       },
     },
 
+    /* shadcn dashboard typography: muted small label, bold value, xs hint */
+    stat: {
+      base: {
+        "--ui-stat-label-color": "hsl(var(--muted-foreground))",
+        "--ui-stat-value-color": "hsl(var(--card-foreground))",
+        "--ui-stat-value-size": "1.5rem",
+        "--ui-stat-hint-color": "hsl(var(--muted-foreground))",
+      },
+      sizes: {
+        sm: { "--ui-stat-value-size": "1.25rem" },
+        lg: { "--ui-stat-value-size": "1.875rem" },
+      },
+    },
+    "stat-label": { base: { "font-size": "0.875rem", "font-weight": "500" } },
+    "stat-value": { base: { "font-weight": "700", "letter-spacing": "-0.025em" } },
+    "stat-hint": { base: { "font-size": "0.75rem" } },
+
     /* shadcn Avatar fallback: muted fill; Skeleton: animate-pulse on accent */
     avatar: {
       base: {

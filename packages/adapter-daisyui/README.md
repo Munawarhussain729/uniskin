@@ -51,6 +51,7 @@ Requires **tailwindcss 4.3.3 or newer** and the `uniskin` core package.
 - `ui-button-group` follows `join` geometry horizontally and vertically while keeping state on the child buttons.
 - `ui-input-group` follows `join` geometry for inputs, selects and buttons; static addons use the matching input surface.
 - `ui-list` follows `list`/`list-row` geometry with a stepped base-surface hover and bordered rounded rows.
+- `ui-stat` follows `stat`/`stat-title`/`stat-value`/`stat-desc` typography for one statistic.
 
 ## Customise
 
