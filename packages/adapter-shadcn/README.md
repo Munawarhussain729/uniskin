@@ -45,6 +45,7 @@ Requires **tailwindcss 4.3.3 or newer** and the `uniskin` core package.
 - Anything this adapter doesn't override falls back to the uniskin default
   skin, so the whole vocabulary always works.
 - `ui-file` follows the shadcn file-input geometry and strengthens the native selector button fill for a clear click target.
+- `ui-button-group` follows ButtonGroup geometry with one shared shadow, joined radii and an unclipped focus ring.
 
 ## Customise
 

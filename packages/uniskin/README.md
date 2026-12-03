@@ -65,7 +65,7 @@ Requires **tailwindcss 4.3.3 or newer**, on Node 20 or 22.
 
 | Kind       | Classes |
 |------------|---------|
-| Components | `ui-button`, `ui-link`, `ui-file`, `ui-input`, `ui-textarea`, `ui-select`, `ui-checkbox`, `ui-radio`, `ui-switch`, `ui-field`, `ui-card`, `ui-badge`, `ui-alert`, `ui-modal`, `ui-tabs`, `ui-table`, `ui-accordion`, `ui-progress`, `ui-tooltip`, `ui-toast`, `ui-dropdown`, `ui-menu`, `ui-avatar`, `ui-skeleton`, `ui-skeleton-text`, `ui-skeleton-circle`, `ui-spinner`, `ui-popover`, `ui-kbd`, `ui-separator`, `ui-breadcrumb`, `ui-pagination`, `ui-slider` |
+| Components | `ui-button`, `ui-button-group`, `ui-link`, `ui-file`, `ui-input`, `ui-textarea`, `ui-select`, `ui-checkbox`, `ui-radio`, `ui-switch`, `ui-field`, `ui-card`, `ui-badge`, `ui-alert`, `ui-modal`, `ui-tabs`, `ui-table`, `ui-accordion`, `ui-progress`, `ui-tooltip`, `ui-toast`, `ui-dropdown`, `ui-menu`, `ui-avatar`, `ui-skeleton`, `ui-skeleton-text`, `ui-skeleton-circle`, `ui-spinner`, `ui-popover`, `ui-kbd`, `ui-separator`, `ui-breadcrumb`, `ui-pagination`, `ui-slider` |
 | Parts      | `ui-field-label`, `ui-field-hint`, `ui-field-error`, `ui-card-header`, `ui-card-body`, `ui-card-footer`, `ui-modal-box`, `ui-tab`, `ui-table-wrap`, `ui-accordion-item`, `ui-accordion-trigger`, `ui-accordion-panel`, `ui-tooltip-anchor`, `ui-toast-region`, `ui-menu-item`, `ui-menu-label`, `ui-menu-separator`, `ui-pagination-item` |
 | Intent     | `ui-primary`, `ui-secondary`, `ui-success`, `ui-warning`, `ui-danger` |
 | Style      | `ui-outline`, `ui-ghost`, `ui-soft` (solid is the default) |

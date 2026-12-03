@@ -254,6 +254,7 @@ is harmless:
 
 | Component | Hooks |
 |-----------|-------|
+| `ui-button-group` | `--ui-button-group-radius`, `--ui-button-group-separator`, `--ui-button-group-shadow`. Size modifiers remain on child buttons; adapters whose button sizes change radius should forward that radius through `--ui-button-group-radius` on the sized child |
 | `ui-link` | `--ui-link-color`, `--ui-link-hover-color`, `--ui-link-underline-color`, `--ui-link-underline-offset`, `--ui-link-underline-thickness` |
 | `ui-file` | `--ui-file-min-h` (sizes may set it), `--ui-file-gap` (logical gap before the filename), `--ui-file-button-bg`, `--ui-file-button-fg`, `--ui-file-button-hover-bg`, `--ui-file-button-border`, `--ui-file-button-radius`, `--ui-file-button-pad-x`, `--ui-file-button-pad-y` (sizes set these). Style only the standard `::file-selector-button` pseudo-element; the input keeps the native filename and activation behaviour. Radix has no dedicated file input, so its TextField-plus-button treatment is an approximation |
 | `ui-checkbox` | `--ui-check-size`, `--ui-check-mark` |

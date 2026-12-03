@@ -50,4 +50,8 @@ describe("components section examples", () => {
     const bad = examples.filter((e) => e.classes.some((c) => !e.markup.includes(c)));
     expect(bad.map((e) => e.id)).toEqual([]);
   });
+
+  it("lays button groups out as a composite example", () => {
+    expect(examples.find((e) => e.id === "button-group")?.layout).toBe("block");
+  });
 });
