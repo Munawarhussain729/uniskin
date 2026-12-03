@@ -49,6 +49,7 @@ Requires **tailwindcss 4.3.3 or newer** and the `uniskin` core package.
 - `ui-input-group` follows InputGroup geometry with muted addons, joined controls and unclipped button focus rings.
 - `ui-list` follows the shadcn Item/ItemGroup row pattern with accent hover and compact density.
 - `ui-stat` follows shadcn dashboard-card typography with a muted label, bold value and small hint.
+- `ui-empty` follows `Empty`/`EmptyTitle`/`EmptyDescription` centred typography with actions in a wrapped row.
 
 ## Customise
 
