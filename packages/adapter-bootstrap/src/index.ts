@@ -597,6 +597,36 @@ export default defineAdapter({
     "menu-label": { base: { "font-size": "0.875rem", "font-weight": "400" } },
     "menu-separator": { base: { margin: "0.5rem 0", opacity: "1", "background-color": "var(--bs-border-color-translucent, rgb(0 0 0 / 0.175))" } },
 
+    /* ---- .list-group / .list-group-item-action ----------------------- */
+    list: {
+      base: {
+        "--ui-list-bg": "var(--bs-body-bg, var(--ui-surface))",
+        "--ui-list-border": "var(--bs-border-color-translucent, rgb(0 0 0 / 0.175))",
+        "--ui-list-separator": "var(--bs-border-color-translucent, rgb(0 0 0 / 0.175))",
+        "--ui-list-radius": "var(--bs-border-radius, 0.375rem)",
+        "--ui-list-item-py": "0.75rem",
+        "--ui-list-item-px": "1rem",
+        "--ui-list-item-fs": "1rem",
+      },
+      styles: {
+        ghost: { "border-color": "transparent" },
+        soft: { "--ui-list-bg": "var(--bs-tertiary-bg, var(--ui-surface-muted))" },
+      },
+      sizes: {
+        sm: { "--ui-list-item-fs": "0.875rem", "--ui-list-item-py": "0.5rem", "--ui-list-item-px": "0.75rem" },
+        lg: { "--ui-list-item-fs": "1.125rem", "--ui-list-item-py": "1rem", "--ui-list-item-px": "1.25rem" },
+      },
+    },
+    "list-item": {
+      base: {
+        "--ui-list-item-hover-bg": "color-mix(in oklab, var(--bs-tertiary-bg, var(--ui-neutral-soft)) 88%, var(--bs-body-color, var(--ui-surface-fg)))",
+        "--ui-list-item-hover-fg": "var(--bs-body-color, var(--ui-surface-fg))",
+        "--ui-list-item-active-bg": "var(--ui-primary)",
+        "--ui-list-item-active-fg": "var(--ui-primary-fg)",
+      },
+      states: { disabled: { opacity: "0.65" }, active: { "font-weight": "500" } },
+    },
+
     /* ---- avatar (Bootstrap has none: .rounded-circle on a .bg-* box) */
     avatar: {
       base: { "--ui-avatar-size": "2.5rem", "font-weight": "400" },

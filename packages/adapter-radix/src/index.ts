@@ -565,6 +565,42 @@ export default defineAdapter({
     "menu-label": { base: { "font-size": "var(--font-size-1, 12px)", "font-weight": "500" } },
     "menu-separator": { base: { margin: "var(--space-1, 4px) 0", "background-color": "var(--ui-border)" } },
 
+    /* ---- List rows: Radix menu-like accent hover, radius-3 container -- */
+    list: {
+      base: {
+        "--ui-list-border": "var(--ui-border)",
+        "--ui-list-separator": "var(--ui-border)",
+        "--ui-list-radius": "var(--radius-3, 6px)",
+        "--ui-list-item-py": "8px",
+        "--ui-list-item-px": "var(--space-3, 12px)",
+        "--ui-list-item-fs": "var(--font-size-2, 14px)",
+      },
+      styles: {
+        ghost: { "border-color": "transparent" },
+        soft: { "--ui-list-bg": "var(--ui-surface-muted)" },
+      },
+      sizes: {
+        sm: { "--ui-list-item-fs": "var(--font-size-1, 12px)", "--ui-list-item-py": "5px", "--ui-list-item-px": "var(--space-2, 8px)" },
+        lg: { "--ui-list-item-fs": "var(--font-size-3, 16px)", "--ui-list-item-py": "10px", "--ui-list-item-px": "var(--space-4, 16px)" },
+      },
+    },
+    "list-item": {
+      base: {
+        "--ui-list-item-hover-bg": "var(--ui-primary)",
+        "--ui-list-item-hover-fg": "var(--ui-primary-fg)",
+        "--ui-list-item-active-bg": "var(--ui-c-soft, var(--ui-primary-soft))",
+        "--ui-list-item-active-fg": "var(--ui-c-soft-fg, var(--ui-primary-soft-fg))",
+        "border-radius": "var(--radius-2, 4px)",
+      },
+      intents: {
+        success: { "--ui-c-text": "var(--ui-success-soft-fg)" },
+      },
+      states: {
+        disabled: { opacity: "0.5" },
+        active: { "font-weight": "500" },
+      },
+    },
+
     /* ---- Avatar (soft): size 3 = 40px ------------------------------- */
     avatar: {
       base: { "--ui-avatar-size": "40px", "font-weight": "500" },

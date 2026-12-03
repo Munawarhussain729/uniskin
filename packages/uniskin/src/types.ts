@@ -103,6 +103,8 @@ export const VOCABULARY = [
   "menu-item",
   "menu-label",
   "menu-separator",
+  "list",
+  "list-item",
   "avatar",
   "skeleton",
   "skeleton-text",

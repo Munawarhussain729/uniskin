@@ -530,6 +530,43 @@ export default defineAdapter({
     "menu-label": { base: { "font-size": "0.75rem", "font-weight": "500" } },
     "menu-separator": { base: { margin: "0.25rem 0", "background-color": "var(--ui-border)" } },
 
+    /* ---- Flowbite list group: rounded-lg, gray separators, muted hover */
+    list: {
+      base: {
+        "--ui-list-border": "var(--ui-border)",
+        "--ui-list-separator": "var(--ui-border)",
+        "--ui-list-radius": "0.5rem",
+        "--ui-list-item-py": "0.75rem",
+        "--ui-list-item-px": "1rem",
+        "--ui-list-item-fs": "0.875rem",
+      },
+      styles: {
+        ghost: { "border-color": "transparent" },
+        soft: { "--ui-list-bg": "var(--ui-surface-muted)" },
+      },
+      sizes: {
+        sm: { "--ui-list-item-fs": "0.75rem", "--ui-list-item-py": "0.5rem", "--ui-list-item-px": "0.75rem" },
+        lg: { "--ui-list-item-fs": "1rem", "--ui-list-item-py": "1rem", "--ui-list-item-px": "1.25rem" },
+      },
+    },
+    "list-item": {
+      base: {
+        "--ui-list-item-hover-bg": "color-mix(in oklab, var(--ui-surface-muted) 88%, var(--ui-surface-fg))",
+        "--ui-list-item-hover-fg": "var(--ui-surface-fg)",
+        "--ui-list-item-active-bg": "var(--ui-surface-muted)",
+        "--ui-list-item-active-fg": "var(--ui-primary-text, var(--ui-c-text))",
+      },
+      intents: {
+        secondary: { "--ui-c-text": "var(--ui-secondary-soft-fg)" },
+        success: { "--ui-c-text": "var(--ui-success-soft-fg)" },
+        danger: { "--ui-c-text": "var(--ui-danger-soft-fg)" },
+      },
+      states: {
+        disabled: { opacity: "0.5" },
+        active: { "font-weight": "500" },
+      },
+    },
+
     /* ---- avatar: rounded-full, gray placeholder --------------------- */
     avatar: {
       base: { "--ui-avatar-size": "2.5rem", "font-weight": "500" },

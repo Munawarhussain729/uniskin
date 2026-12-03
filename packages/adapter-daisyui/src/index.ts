@@ -258,6 +258,43 @@ export default defineAdapter({
       },
     },
     "menu-item": { base: { "border-radius": "var(--radius-field, 0.25rem)" } },
+    /* daisyUI list/list-row: base-100 rounded-box container, base-300
+       separators and a base-200 row hover. */
+    list: {
+      base: {
+        "--ui-list-bg": "var(--color-base-100, oklch(100% 0 0))",
+        "--ui-list-border": "var(--color-base-300, oklch(95% 0 0))",
+        "--ui-list-separator": "var(--color-base-300, oklch(95% 0 0))",
+        "--ui-list-radius": "var(--radius-box, 1rem)",
+        "--ui-list-item-py": "0.75rem",
+        "--ui-list-item-px": "1rem",
+        "--ui-list-item-fs": "0.875rem",
+      },
+      styles: {
+        ghost: { "border-color": "transparent" },
+        soft: { "--ui-list-bg": "var(--color-base-200, oklch(97% 0 0))" },
+      },
+      sizes: {
+        sm: { "--ui-list-item-fs": "0.8125rem", "--ui-list-item-py": "0.5rem", "--ui-list-item-px": "0.75rem" },
+        lg: { "--ui-list-item-fs": "1.0625rem", "--ui-list-item-py": "1rem", "--ui-list-item-px": "1.25rem" },
+      },
+    },
+    "list-item": {
+      base: {
+        "--ui-list-item-hover-bg": "color-mix(in oklab, var(--color-base-200, oklch(97% 0 0)) 70%, var(--color-base-300, oklch(95% 0 0)))",
+        "--ui-list-item-hover-fg": "var(--color-base-content, currentColor)",
+        "--ui-list-item-active-bg": "color-mix(in oklab, var(--color-primary, oklch(55% 0.2 260)) 14%, var(--color-base-100, white))",
+        "--ui-list-item-active-fg": "var(--color-base-content, currentColor)",
+      },
+      intents: {
+        primary: { "--ui-c-text": "color-mix(in oklab, var(--ui-primary) 70%, var(--ui-surface-fg))" },
+      },
+      states: {
+        disabled: { opacity: "0.5" },
+        active: { "font-weight": "500" },
+      },
+    },
+
     /* daisyUI avatar placeholder: neutral fill, rounded-full; skeleton on base-300 */
     avatar: {
       base: {

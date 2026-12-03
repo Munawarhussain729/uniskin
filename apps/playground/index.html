@@ -1041,6 +1041,53 @@
         });
       })();
     </script>
+    <h2 class="group">List</h2>
+    <section id="list-demo" aria-label="List examples" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:1rem;align-items:start">
+      <div>
+        <h3>Account rows</h3>
+        <ul class="ui-list" id="list-basic">
+          <li class="ui-list-item" id="list-static">Workspace overview</li>
+          <li><a class="ui-list-item" id="list-link" href="#list-demo">Settings</a></li>
+          <li><button class="ui-list-item" id="list-action" type="button">Rebuild index</button></li>
+          <li><button class="ui-list-item ui-active" id="list-active" type="button" aria-pressed="true">Watch releases</button></li>
+          <li><a class="ui-list-item" id="list-current" href="#list-demo" aria-current="page">Current page</a></li>
+          <li><a class="ui-list-item ui-disabled" id="list-disabled-link" aria-disabled="true">Disabled link</a></li>
+          <li><button class="ui-list-item ui-danger" id="list-danger" type="button">Delete project</button></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Soft intent rows</h3>
+        <ol class="ui-list ui-soft" id="list-intents">
+          <li class="ui-list-item">Neutral static row</li>
+          <li><button class="ui-list-item ui-primary" id="list-primary" type="button">Invite member</button></li>
+          <li><button class="ui-list-item ui-secondary" id="list-secondary" type="button">Open draft</button></li>
+          <li><button class="ui-list-item ui-success" id="list-success" type="button">Publish</button></li>
+          <li><button class="ui-list-item ui-warning" id="list-warning" type="button">Review usage</button></li>
+          <li><button class="ui-list-item ui-danger" id="list-danger-soft" type="button">Remove integration</button></li>
+        </ol>
+      </div>
+      <div>
+        <h3>Ghost small</h3>
+        <ul class="ui-list ui-ghost ui-sm" id="list-small">
+          <li class="ui-list-item">Compact static row</li>
+          <li><a class="ui-list-item" href="#list-demo">Compact navigation</a></li>
+          <li class="ui-list-item" id="list-long">A very long static row wraps instead of forcing horizontal overflow in a narrow viewport</li>
+        </ul>
+        <h3>Large</h3>
+        <ul class="ui-list ui-lg" id="list-large">
+          <li class="ui-list-item">Large static row</li>
+          <li><button class="ui-list-item" type="button">Large action</button></li>
+        </ul>
+      </div>
+      <div dir="rtl" lang="ar">
+        <h3>RTL</h3>
+        <ul class="ui-list" id="list-rtl">
+          <li class="ui-list-item">صفحة ثابتة</li>
+          <li><a class="ui-list-item" id="list-rtl-current" href="#list-demo" aria-current="page">الصفحة الحالية</a></li>
+          <li><button class="ui-list-item" type="button">إعادة البناء</button></li>
+        </ul>
+      </div>
+    </section>
     <h2 class="group">Popover</h2>
     <div id="popover-demo" style="display:flex;gap:.75rem;flex-wrap:wrap;padding-block:1rem">
       <button class="ui-button" popovertarget="pop-a">Share</button>

@@ -51,9 +51,11 @@ describe("components section examples", () => {
     expect(bad.map((e) => e.id)).toEqual([]);
   });
 
-  it("lays button and input groups out as composite examples", () => {
+  it("lays button, input and list groups out as composite examples", () => {
     expect(examples.find((e) => e.id === "button-group")?.layout).toBe("block");
     expect(examples.find((e) => e.id === "input-group")?.layout).toBe("block");
     expect(examples.find((e) => e.id === "input-group")?.classes).toEqual(["ui-input-group", "ui-input-addon"]);
+    expect(examples.find((e) => e.id === "list")?.layout).toBe("block");
+    expect(examples.find((e) => e.id === "list")?.classes).toEqual(["ui-list", "ui-list-item"]);
   });
 });
