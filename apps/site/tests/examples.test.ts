@@ -51,7 +51,9 @@ describe("components section examples", () => {
     expect(bad.map((e) => e.id)).toEqual([]);
   });
 
-  it("lays button groups out as a composite example", () => {
+  it("lays button and input groups out as composite examples", () => {
     expect(examples.find((e) => e.id === "button-group")?.layout).toBe("block");
+    expect(examples.find((e) => e.id === "input-group")?.layout).toBe("block");
+    expect(examples.find((e) => e.id === "input-group")?.classes).toEqual(["ui-input-group", "ui-input-addon"]);
   });
 });

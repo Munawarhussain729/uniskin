@@ -49,6 +49,7 @@ Requires **tailwindcss 4.3.3 or newer** and the `uniskin` core package.
   skin, so the whole vocabulary always works.
 - `ui-file` follows `file-input` geometry, including ghost and size variants.
 - `ui-button-group` follows `join` geometry horizontally and vertically while keeping state on the child buttons.
+- `ui-input-group` follows `join` geometry for inputs, selects and buttons; static addons use the matching input surface.
 
 ## Customise
 

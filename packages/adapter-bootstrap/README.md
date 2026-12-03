@@ -34,7 +34,7 @@ and add the `@plugin` line shown above to your Tailwind v4 entry CSS.
 
 - **The whole vocabulary.** Every component and every documented modifier is
   defined for Bootstrap, not left to the default skin: `checkAdapter` from
-  `uniskin/conformance` reports 344 of 344 combinations, from buttons, form
+  `uniskin/conformance` reports 348 of 348 combinations, from buttons, form
   controls, cards and alerts to tables, accordions, tooltips, toasts, dropdown
   menus, pagination, sliders and the modal as a drawer.
 - **Bootstrap's own values.** Palette, radii, spacing, type scale, hover
@@ -47,6 +47,7 @@ and add the `@plugin` line shown above to your Tailwind v4 entry CSS.
   Uniskin's `.dark` and `[data-theme="dark"]` and `prefers-color-scheme`.
 - `ui-file` follows Bootstrap 5.3 form-control and `::file-selector-button` geometry.
 - `ui-button-group` follows `.btn-group` and `.btn-group-vertical`, including child size radii.
+- `ui-input-group` follows `.input-group` and `.input-group-text`, including joined inputs, selects, buttons and control sizes.
 - **Accessibility checked.** The same axe, contrast and keyboard tests as the
   other skins pass in light and dark.
 
