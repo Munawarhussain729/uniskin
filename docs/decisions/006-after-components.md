@@ -1,6 +1,8 @@
 # 006 — After the component program: adoption, maintenance or release automation
 
-Status: proposed
+Status: deferred on 2026-12-04 — the project is paused and no option is
+approved. The owner rejected automatic site deployment in any form; site
+deploys stay manual (see [docs/releasing.md](../releasing.md) step 6).
 Date: 2026-12-04
 
 1.3.0 is published and the vocabulary is complete at v1.28. Component work
@@ -85,5 +87,6 @@ is being planned so its GITHUB_TOKEN workaround is designed, not patched.
 
 ## Decision requested from the owner
 
-Approve Option B as the next program (or pick A/C). No implementation has
-been started.
+Deferred — the project is paused and no option is approved. If it resumes,
+this document's recommendation stands: Option B first, then A, then C.
+No implementation has been started.

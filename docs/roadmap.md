@@ -4,6 +4,14 @@ Status: the 1.x line is stable and the 1.3.0 final-component program is
 published. The scope of each release was a plan, not a promise; the numbers
 changed along the way, as recorded below.
 
+**Paused since 2026-12-04.** Deferred until the project resumes:
+
+- all three options in [ADR-006](decisions/006-after-components.md)
+  (adoption content, CI browser matrix, release automation) — none
+  approved, no implementation started;
+- automatic site deployment in any form — rejected by the owner; site
+  deploys stay manual (see [releasing.md](releasing.md) step 6).
+
 Latest published release: **1.3.0** (vocabulary v1.28), published for
 `uniskin` and all five adapters. The original component order
 comes from [ADR-003](decisions/003-vocabulary-expansion.md); the final
@@ -108,7 +116,7 @@ Components that are native HTML, need no JavaScript, and finish the
 | `ui-accordion` | Native `<details>`/`<summary>`; style the marker, `[open]`, focus ring; height/opacity animation only with a reduced-motion override. |
 | `ui-progress` | Native `<progress>`; intents and sizes; determinate and `:indeterminate`. |
 | Intent pins adopted | `ui-badge`, `ui-alert` and `ui-card.ui-outline` read `--ui-c-border`. `--ui-c-soft-hover` stays button-only: none of the three hovers. |
-| Housekeeping | Enable "Allow GitHub Actions to create and approve pull requests" so the Version Packages PR opens itself; confirm the tag-triggered release workflow runs; connect the site's Vercel project to the repo for automatic deploys. |
+| Housekeeping | Enable "Allow GitHub Actions to create and approve pull requests" so the Version Packages PR opens itself; confirm the tag-triggered release workflow runs; automatic site deploys — rejected by the owner, deploys stay manual. |
 
 Exit: both components pass the per-component checklist; `vocabulary.md`
 and the coverage matrix are updated; vocabulary label becomes v1.6 (the

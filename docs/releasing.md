@@ -76,17 +76,19 @@ that manual open event does trigger CI.
 6. **Deploy the site.** The Vercel project is `uniskin`
    (uniskin-css.vercel.app). It is not connected to this repository —
    Vercel does not build the site from `main`; deployments are manual
-   pushes of the prebuilt `apps/site/dist`. Build, then deploy that
-   directory:
+   pushes of the prebuilt `apps/site/dist`. Build the whole workspace
+   first: the site compiles its CSS from the packages' `dist` output, so
+   `pnpm --filter site build` alone can pick up stale adapter CSS:
 
    ```sh
-   pnpm --filter site build
-   vercel deploy apps/site/dist --prod
+   pnpm build
+   VERCEL_ORG_ID=<org-id> VERCEL_PROJECT_ID=<project-id> \
+     vercel deploy apps/site/dist --prod
    ```
 
-   The deploy needs the checkout linked to the `uniskin` project
-   (one-time `vercel link`) or `VERCEL_ORG_ID` / `VERCEL_PROJECT_ID` set
-   in the environment.
+   `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID` must be set in the environment:
+   the build recreates `apps/site/dist`, so there is no `vercel link`
+   metadata inside it to resolve the project from.
 
 ## Versions move together
 
