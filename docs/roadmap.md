@@ -1,10 +1,10 @@
 # Roadmap and release plan
 
-Status: the 1.x line is stable; the 1.3.0 final-component program is
-implementation-complete and ready for its Version Packages review. The scope of each release was a plan, not a promise; the numbers
+Status: the 1.x line is stable and the 1.3.0 final-component program is
+published. The scope of each release was a plan, not a promise; the numbers
 changed along the way, as recorded below.
 
-Latest published release: **1.2.0** (vocabulary v1.19), published for
+Latest published release: **1.3.0** (vocabulary v1.28), published for
 `uniskin` and all five adapters. The original component order
 comes from [ADR-003](decisions/003-vocabulary-expansion.md); the final
 component designs are in [ADR-005](decisions/005-final-components.md); the
@@ -17,9 +17,9 @@ release mechanics are in [releasing.md](releasing.md).
   changes. `uniskin` and the five adapters (`@uniskin/shadcn`,
   `@uniskin/daisyui`, `@uniskin/bootstrap`, `@uniskin/flowbite` and
   `@uniskin/radix`) move together.
-- **Vocabulary label.** The vocabulary has its own label (`v1.19` in the
-  latest published release, `v1.28` on `main`) that increases by one minor
-  step whenever classes are added. It is not the package version.
+- **Vocabulary label.** The vocabulary has its own label (`v1.28` in the
+  latest published release) that increases by one minor step whenever
+  classes are added. It is not the package version.
 - **One change per PR.** One component per branch, each with a
   changeset (minor), the per-component checklist from ADR-003 and
   screenshots at 360, 768 and 1280 px in light and dark.
@@ -76,6 +76,7 @@ fixed six-package sequence applies from 1.1.0 onward.
 | 1.0.1 | v1.15 | `76f058c` | published |
 | 1.1.0 | v1.15 | `3000a20` | published |
 | 1.2.0 | v1.19 | `5059320` | published |
+| 1.3.0 | v1.28 | `87fe468` | published |
 
 Merging a Version Packages PR only versions a release. A GitHub Release
 appears when the tag is pushed, and the tag comes after the npm publish. To
@@ -243,7 +244,7 @@ Exit (met): each component passed the per-component checklist from ADR-003
 coverage; the Version Packages PR was merged and 1.2.0 was published for all
 six packages.
 
-### 1.3.0: complete the CSS-only component set (implemented)
+### 1.3.0: complete the CSS-only component set (published)
 
 1.3.0 finishes the CSS-only component set. It is an additive minor release:
 nothing in the stable surface changes. Component work ends here; later work
@@ -278,9 +279,10 @@ extended the release-smoke checks to the default skin and all five adapters;
 and recorded a final accessibility and visual pass over the whole vocabulary.
 It added no major changeset and changed no peer range.
 
-Exit: all nine component groups are merged; the wrap-up PR is
-merged; the Version Packages PR is reviewed by the owner. Publishing, tagging
-and merging the Version Packages PR remain owner steps.
+Exit (met): all nine component groups and the wrap-up PR merged; the
+Version Packages PR was merged, and 1.3.0 was published for all six
+packages, tagged at `87fe468` and smoke-tested against the 1.2.0 upgrade
+path.
 
 ## Risks
 
