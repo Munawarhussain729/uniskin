@@ -30,8 +30,8 @@ scripts/release-smoke.sh 0.7.0 --upgrade-from 0.4.0
 scripts/release-smoke.sh --from-tarballs DIR --upgrade-from 0.6.0
 ```
 
-With `--upgrade-from VERSION` each adapter gets a second project: the three
-packages are installed at `VERSION`, `uniskin init` runs, then the packages
+With `--upgrade-from VERSION` each adapter gets a second project: the
+relevant packages are installed at `VERSION`, `uniskin init` runs, then they
 are moved to the version under test. The step fails if the install is
 refused (a wrong peer range), if `init` left the stylesheet different after
 the upgrade, or if the compiled output lacks `.ui-button` or the dark block.
@@ -39,8 +39,9 @@ Run it with the previous minor before every release.
 
 ## What it checks
 
-In a temp dir outside the repo, for each of `default`, `shadcn` and
-`daisyui`, the script creates a fresh npm project and:
+In a temp dir outside the repo, for each of `default`, `shadcn`, `daisyui`,
+`bootstrap`, `flowbite` and `radix`, the script creates a fresh npm project
+and:
 
 1. `npm init -y`, then installs `tailwindcss`, `@tailwindcss/cli`,
    `uniskin` and the adapter (plus `daisyui` for the daisyUI skin) —
@@ -64,7 +65,7 @@ point the script at the tarballs:
 
 ```sh
 tb=$(mktemp -d)
-for p in uniskin adapter-shadcn adapter-daisyui; do
+for p in uniskin adapter-shadcn adapter-daisyui adapter-bootstrap adapter-flowbite adapter-radix; do
   (cd "packages/$p" && pnpm pack --pack-destination "$tb")
 done
 scripts/release-smoke.sh --from-tarballs "$tb"
@@ -77,7 +78,7 @@ dependencies (`tailwindcss`, `daisyui`) still come from the registry.
 ## Notes
 
 - Needs `node`, `npm`, `npx`, network access to registry.npmjs.org and a
-  writable `$TMPDIR`. Registry mode takes ~30 s on a warm cache.
+  writable `$TMPDIR`. Registry mode takes about a minute on a warm cache.
 - `tailwindcss` and `@tailwindcss/cli` are installed unpinned (`latest`)
   — that matches what a new user gets; the resolved versions are printed
   in the table.

@@ -101,14 +101,17 @@ npx uniskin new-adapter <name>
 
 Then read [docs/writing-adapters.md](docs/writing-adapters.md) for the
 adapter interface, the `--ui-*` token model and the fallback rules.
-`packages/adapter-shadcn` and `packages/adapter-daisyui` are working
-examples. Markup and class names come from
+`packages/adapter-shadcn`, `packages/adapter-daisyui`,
+`packages/adapter-bootstrap`, `packages/adapter-flowbite` and
+`packages/adapter-radix` are working examples. Markup and class names come from
 [docs/vocabulary.md](docs/vocabulary.md).
 
 ## Repo layout
 
 - `packages/uniskin` — core plugin, default theme, adapter interface, CLI
-- `packages/adapter-shadcn`, `packages/adapter-daisyui` — adapters
+- `packages/adapter-shadcn`, `packages/adapter-daisyui`,
+  `packages/adapter-bootstrap`, `packages/adapter-flowbite`,
+  `packages/adapter-radix` — adapters
 - `apps/playground` — e2e suite + manual demo
 - `apps/site` — docs site + skin builder
 - `docs/` — guides, QA notes and decisions (`docs/decisions/`)

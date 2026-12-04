@@ -8,9 +8,9 @@ what to check, and what changes in how you depend on Uniskin.
 
 ## If you use a built-in skin
 
-1. Update the three packages together (`uniskin`, and `@uniskin/shadcn` or
-   `@uniskin/daisyui`). They are released together and the adapters depend on
-   `uniskin` as a peer at `^1.0.0`:
+1. Update the core package and your adapter together (`uniskin`, plus the
+   `@uniskin/...` adapter you use). Built-in packages are released together
+   and the adapters peer-depend on `uniskin` within major 1:
 
    ```sh
    npm install uniskin@^1 @uniskin/shadcn@^1

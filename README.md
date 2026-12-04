@@ -12,9 +12,9 @@ One class vocabulary, swappable Tailwind CSS v4 skins.
 
 Write `ui-button ui-primary ui-md` once — in plain HTML, React, Vue, PHP,
 anything. Pick an "adapter" in your CSS to decide how it looks: the
-built-in default, a shadcn/ui look, a daisyUI look, or your own. Switching
-adapters requires **zero markup changes**. Output is CSS only — no
-runtime JavaScript.
+built-in default; a shadcn/ui, daisyUI, Bootstrap, Flowbite or Radix Themes
+look; or your own. Switching adapters requires **zero markup changes**.
+Output is CSS only — no runtime JavaScript.
 
 ```css
 @import "tailwindcss";
@@ -75,11 +75,11 @@ Prefix is `ui-` by default; change it with `prefix: "uk"` → `uk-button`.
   `ui-active` ⇔ `[aria-selected="true"]`/`[aria-pressed="true"]`.
 - Every interactive component has `:focus-visible` styling.
 
-Status: stable (1.0). The full vocabulary ships in the default skin. The shadcn and
-daisyUI adapters restyle the common components and fall back to the default
-skin for the rest; the Bootstrap, Flowbite and Radix Themes adapters define every component
-and every modifier (`checkAdapter` reports 399 of 399). Per-component markup, modifiers, native-attribute
-equivalents and accessibility notes: [docs/vocabulary.md](docs/vocabulary.md).
+Status: stable (1.0). The full vocabulary ships in the default skin. All five
+built-in adapters restyle it; shadcn and daisyUI intentionally leave some
+combinations to the default skin, while Bootstrap, Flowbite and Radix Themes
+define every component and every modifier (`checkAdapter` reports 399 of 399).
+Per-component markup, modifiers, native-attribute equivalents and accessibility notes: [docs/vocabulary.md](docs/vocabulary.md).
 
 Notes:
 - `ui-modal` works on a `<div>`, a `<dialog>` (`open` / `showModal()`) or a

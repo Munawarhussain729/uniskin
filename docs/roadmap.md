@@ -1,7 +1,7 @@
 # Roadmap and release plan
 
-Status: the 1.x line is stable; the 1.3.0 final-component program is in
-progress. The scope of each release was a plan, not a promise; the numbers
+Status: the 1.x line is stable; the 1.3.0 final-component program is
+implementation-complete and ready for its Version Packages review. The scope of each release was a plan, not a promise; the numbers
 changed along the way, as recorded below.
 
 Latest published release: **1.2.0** (vocabulary v1.19), published for
@@ -17,9 +17,9 @@ release mechanics are in [releasing.md](releasing.md).
   changes. `uniskin` and the five adapters (`@uniskin/shadcn`,
   `@uniskin/daisyui`, `@uniskin/bootstrap`, `@uniskin/flowbite` and
   `@uniskin/radix`) move together.
-- **Vocabulary label.** The vocabulary has its own label (`v1.19` today)
-  that increases by one minor step whenever classes are added. It is not
-  the package version.
+- **Vocabulary label.** The vocabulary has its own label (`v1.19` in the
+  latest published release, `v1.28` on `main`) that increases by one minor
+  step whenever classes are added. It is not the package version.
 - **One change per PR.** One component per branch, each with a
   changeset (minor), the per-component checklist from ADR-003 and
   screenshots at 360, 768 and 1280 px in light and dark.
@@ -37,8 +37,7 @@ release mechanics are in [releasing.md](releasing.md).
 3. Publish `uniskin`, then the five adapters
    ([releasing.md](releasing.md); needs the owner's 2FA).
 4. `scripts/release-smoke.sh <version>` passes for the default skin and all
-   five adapter skins, with equivalent supplemental checks until the script
-   covers all six (see [releasing.md](releasing.md)).
+   five adapter skins (see [releasing.md](releasing.md)).
 5. Push the tag `uniskin@<version>`; the GitHub Release is created from
    the changelog.
 6. Redeploy the site and check `/`, `/builder/` and the adapter CSS.
@@ -244,7 +243,7 @@ Exit (met): each component passed the per-component checklist from ADR-003
 coverage; the Version Packages PR was merged and 1.2.0 was published for all
 six packages.
 
-### 1.3.0: complete the CSS-only component set (design)
+### 1.3.0: complete the CSS-only component set (implemented)
 
 1.3.0 finishes the CSS-only component set. It is an additive minor release:
 nothing in the stable surface changes. Component work ends here; later work
@@ -273,11 +272,11 @@ keyboard/axe/contrast/reduced-motion/RTL/prefix coverage, screenshots in light
 and dark, one visual refinement pass, a QA note in the correct month and a
 minor changeset. One PR is open at a time.
 
-The final wrap-up PR updates the READMEs, site and this roadmap; updates
-release tooling text that still names only the original three packages;
-extends the release-smoke checks to the default skin and all five adapters;
-and records a final accessibility and visual pass over the whole vocabulary.
-It adds no major changeset and changes no peer range.
+The final wrap-up PR updated the READMEs, site and this roadmap; updated
+release tooling text that still named only the original three packages;
+extended the release-smoke checks to the default skin and all five adapters;
+and recorded a final accessibility and visual pass over the whole vocabulary.
+It added no major changeset and changed no peer range.
 
 Exit: all nine component groups are merged; the wrap-up PR is
 merged; the Version Packages PR is reviewed by the owner. Publishing, tagging
@@ -294,6 +293,6 @@ and merging the Version Packages PR remain owner steps.
 - **Navbar** is scope-sensitive: layout and look only. Any implementation
   that starts embedding responsive hiding or menu behaviour is out of scope
   and returns for a decision.
-- **Release tooling** still has three-package remnants (the smoke matrix
-  and the GitHub Release body). They are release-blocking 1.3.0 preparation
-  work, not post-release cleanup.
+- **Release tooling** three-package remnants were release-blocking 1.3.0
+  preparation work. The wrap-up resolved them: the smoke matrix and GitHub
+  Release body cover all six packages.

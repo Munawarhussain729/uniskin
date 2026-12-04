@@ -51,19 +51,12 @@ change published behaviour.
    Changesets does not create tags, so this is manual. Pushing the tag
    triggers `.github/workflows/github-release.yml`, which creates the
    GitHub Release from that version's `packages/uniskin/CHANGELOG.md`
-   entry (it fails if there is none). It never publishes to npm. The
-   workflow's release body currently names only `uniskin`, `@uniskin/shadcn`
-   and `@uniskin/daisyui`; updating that text to all six packages is
-   release-preparation work for 1.3.0.
+   entry (it fails if there is none). It never publishes to npm.
 5. **Smoke-test the published packages** with
    `scripts/release-smoke.sh <version>` — see
    [smoke-test.md](smoke-test.md). The release gate is the default skin
    plus all five adapter skins: shadcn, daisyUI, Bootstrap, Flowbite and
-   Radix Themes. The script currently loops only `default`, `shadcn` and
-   `daisyui`; extending it to the other three adapters is release-blocking
-   release-preparation work for 1.3.0. Until then, a release using the
-   current script must be supplemented with equivalent checks for the
-   missing adapters.
+   Radix Themes.
 
 ## Versions move together
 

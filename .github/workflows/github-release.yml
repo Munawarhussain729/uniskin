@@ -34,7 +34,7 @@ jobs:
             exit 1
           fi
           {
-            echo "Published as \`uniskin@$version\`, \`@uniskin/shadcn@$version\` and \`@uniskin/daisyui@$version\`."
+            echo "Published as \`uniskin@$version\`, \`@uniskin/shadcn@$version\`, \`@uniskin/daisyui@$version\`, \`@uniskin/bootstrap@$version\`, \`@uniskin/flowbite@$version\` and \`@uniskin/radix@$version\`."
             echo
             cat notes.md
           } > body.md
