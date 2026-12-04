@@ -1,6 +1,8 @@
 # 006 — After the component program: adoption, maintenance or release automation
 
-Status: proposed
+Status: deferred on 2026-12-04 — the project is paused and no option is
+approved. The owner rejected automatic site deployment in any form; site
+deploys stay manual (see [docs/releasing.md](../releasing.md) step 6).
 Date: 2026-12-04
 
 1.3.0 is published and the vocabulary is complete at v1.28. Component work
@@ -36,12 +38,6 @@ Keep what exists healthy.
   found a header overflow that only WebKit rendered — invisible to CI
   today. Adding Firefox/WebKit legs to `apps/site` and `apps/playground`
   e2e catches engine-specific layout bugs before release.
-- Automatic site deployment: the site is deployed by hand — `vercel`
-  CLI pushes of `apps/site/dist` to the `uniskin` project
-  (uniskin-css.vercel.app). There is no Git integration and the last
-  production deploy was 10 November, so production has been stale ever
-  since. A deploy-on-merge workflow with a scoped Vercel token removes a
-  manual step that is already dropping releases.
 - Repo size: `docs/qa/` holds ~47 MB across 836 files (770 PNG, 36 JPG,
   29 notes), permanently in git history; each component pass added
   ~2.5–3.4 MB and the final whole-vocabulary pass alone is 12 MB.
@@ -49,8 +45,7 @@ Keep what exists healthy.
   compress or strip old QA dirs, or move the archive to a release
   attachment.
 
-**Effort: low–medium.** A CI matrix line, a small deploy workflow and one
-housekeeping decision.
+**Effort: low–medium.** A CI matrix line plus one housekeeping decision.
 **Benefit: medium.** Doesn't add users, but prevents regressions and keeps
 clone/install cost sane — both compound over every future release.
 **Risk: low.** No public surface changes; the only judgement call is how
@@ -79,20 +74,19 @@ that can push tags or publish must be designed conservatively.
 
 1. It is the only option whose absence already produced real defects: the
    WebKit-only header overflow found in the post-release audit would have
-   been caught by a CI browser matrix, and production has been stale since
-   10 November because site deploys are manual.
+   been caught by a CI browser matrix.
 2. It is cheap and finishes quickly, unlike adoption work which is
    open-ended.
 3. Everything else benefits: adoption content (Option A) will be
    screenshot- and recipe-driven — exactly what a browser matrix and a sane
    `docs/qa/` policy protect.
 
-Suggested order: B (browser CI matrix + site deploy workflow + QA-archive
-policy), then A
+Suggested order: B (browser CI matrix + QA-archive policy), then A
 (recipes generated from `docs/vocabulary.md`), then C once the next release
 is being planned so its GITHUB_TOKEN workaround is designed, not patched.
 
 ## Decision requested from the owner
 
-Approve Option B as the next program (or pick A/C). No implementation has
-been started.
+Deferred — the project is paused and no option is approved. If it resumes,
+this document's recommendation stands: Option B first, then A, then C.
+No implementation has been started.
