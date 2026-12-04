@@ -18,6 +18,11 @@ mode on every push to `main`:
 Feature PRs should include a changeset (`pnpm changeset`) when they
 change published behaviour.
 
+A PR opened by the workflow's `GITHUB_TOKEN` does not trigger CI, because
+GitHub suppresses recursive workflow events from that token. If checks must
+run on the generated branch, open the Version Packages PR by hand instead;
+that manual open event does trigger CI.
+
 ## The manual sequence (owner)
 
 1. **Review the "Version Packages" PR.** Check the bumped versions and
@@ -25,9 +30,18 @@ change published behaviour.
    `.changeset/*.md` files; the action regenerates the PR on the next
    push to `main`.
 2. **Merge the PR.** Squash or merge normally.
-3. **Publish locally with 2FA.** Publishing happens from the owner's
-   machine, in dependency order — `uniskin` first, because every adapter
-   declares `uniskin` as a peer dependency:
+3. **Check npm authentication, then publish locally with 2FA.** npm
+   commands must run outside this repository because `devEngines` requires
+   pnpm; run the login check from another directory. An expired login
+   otherwise surfaces later as a misleading `E404` on the publish `PUT`:
+
+   ```sh
+   cd /tmp && npm whoami
+   ```
+
+   Publishing happens from the owner's machine, in dependency order —
+   `uniskin` first, because every adapter declares `uniskin` as a peer
+   dependency:
 
    ```sh
    git checkout main && git pull
@@ -47,11 +61,13 @@ change published behaviour.
    doing them one at a time makes the order and the OTP prompts explicit.
    The order among the five adapters does not matter; none depends on
    another adapter.
-4. **Tag the release** — `git tag uniskin@x.y.z && git push --tags`.
-   Changesets does not create tags, so this is manual. Pushing the tag
-   triggers `.github/workflows/github-release.yml`, which creates the
-   GitHub Release from that version's `packages/uniskin/CHANGELOG.md`
-   entry (it fails if there is none). It never publishes to npm.
+4. **Tag the release** — `git tag uniskin@x.y.z &&
+   git push origin uniskin@x.y.z`. Push only the release tag, not
+   `git push --tags`. Changesets does not create tags, so this is manual.
+   Pushing the tag triggers `.github/workflows/github-release.yml`, which
+   creates the GitHub Release from that version's
+   `packages/uniskin/CHANGELOG.md` entry (it fails if there is none). It
+   never publishes to npm.
 5. **Smoke-test the published packages** with
    `scripts/release-smoke.sh <version>` — see
    [smoke-test.md](smoke-test.md). The release gate is the default skin
