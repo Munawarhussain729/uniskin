@@ -27,7 +27,7 @@
       h1 { font-size: 1.4rem; margin: 0 0 0.25rem; }
       h2 { font-size: 1rem; margin: 2rem 0 0.75rem; text-transform: capitalize; }
       .row { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; }
-      .switcher { display: flex; gap: 0.5rem; margin: 1rem 0 0.5rem; align-items: center; }
+      .switcher { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1rem 0 0.5rem; align-items: center; }
       .switcher .switcher-label { font-size: 0.85rem; color: #666; margin-right: 0.25rem; }
       /* Page-level chrome (not Uniskin components) — explicit colours per
          mode so the pills stay readable regardless of the loaded skin. */
@@ -69,7 +69,7 @@
     <h1>Uniskin playground</h1>
     <div class="hint">
       Same markup, different skin — the adapter only changes the CSS file.
-      Try <code>?adapter=shadcn</code>, <code>?adapter=daisyui</code> or <code>?adapter=bootstrap</code> <code>?adapter=flowbite</code> or <code>?adapter=radix</code>;
+      Try <code>?adapter=shadcn</code>, <code>?adapter=daisyui</code>, <code>?adapter=bootstrap</code>, <code>?adapter=flowbite</code> or <code>?adapter=radix</code>;
       <code>&amp;theme=dark</code> forces dark mode.
     </div>
     <div class="switcher" id="switcher">

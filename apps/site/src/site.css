@@ -569,6 +569,7 @@ h1, h2, h3 { line-height: 1.15; }
 @media (max-width: 34rem) {
   .head-nav { display: none; }
   .demo-bar { padding: 0.5rem; }
+  .seg { width: 100%; overflow-x: auto; }
   .seg [role="radio"] { padding: 0.35rem 0.6rem; }
 }
 
