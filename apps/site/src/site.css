@@ -88,7 +88,9 @@ h1, h2, h3 { line-height: 1.15; }
 .head-row {
   display: flex;
   align-items: center;
-  gap: 2rem;
+  flex-wrap: wrap;
+  column-gap: 2rem;
+  row-gap: 0.6rem;
   padding-block: 1.1rem;
 }
 
@@ -105,7 +107,9 @@ h1, h2, h3 { line-height: 1.15; }
 
 .head-nav {
   display: flex;
-  gap: 1.5rem;
+  flex-wrap: wrap;
+  column-gap: 1.5rem;
+  row-gap: 0.4rem;
   margin-left: auto;
 }
 .head-nav a {
@@ -223,6 +227,8 @@ h1, h2, h3 { line-height: 1.15; }
 
 .seg {
   display: inline-flex;
+  max-width: 100%;
+  overflow-x: auto;
   border: 1px solid var(--line-strong);
   border-radius: 4px;
 }
@@ -239,9 +245,18 @@ h1, h2, h3 { line-height: 1.15; }
 }
 .seg [role="radio"]:first-child { border-radius: 3px 0 0 3px; }
 .seg [role="radio"]:last-child { border-right: none; border-radius: 0 3px 3px 0; }
+.seg [role="radio"]:focus-visible {
+  /* .seg is a horizontal scroll container; a 2px outward ring would be
+     clipped, so the ring is drawn inside the border box instead. */
+  outline-offset: -2px;
+}
 .seg [role="radio"][aria-checked="true"] {
   background: var(--ink);
   color: var(--paper);
+}
+.seg [role="radio"][aria-checked="true"]:focus-visible {
+  /* --ring is below 3:1 on --ink; --paper is the text/background pair. */
+  outline-color: var(--paper);
 }
 .seg [role="radio"]:hover:not([aria-checked="true"]) { color: var(--ink); }
 
