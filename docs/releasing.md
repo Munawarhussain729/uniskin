@@ -73,6 +73,20 @@ that manual open event does trigger CI.
    [smoke-test.md](smoke-test.md). The release gate is the default skin
    plus all five adapter skins: shadcn, daisyUI, Bootstrap, Flowbite and
    Radix Themes.
+6. **Deploy the site.** The Vercel project is `uniskin`
+   (uniskin-css.vercel.app). It is not connected to this repository —
+   Vercel does not build the site from `main`; deployments are manual
+   pushes of the prebuilt `apps/site/dist`. Build, then deploy that
+   directory:
+
+   ```sh
+   pnpm --filter site build
+   vercel deploy apps/site/dist --prod
+   ```
+
+   The deploy needs the checkout linked to the `uniskin` project
+   (one-time `vercel link`) or `VERCEL_ORG_ID` / `VERCEL_PROJECT_ID` set
+   in the environment.
 
 ## Versions move together
 
