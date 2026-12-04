@@ -26,7 +26,7 @@ release.
 ## What is not stable
 
 - **Visual values.** Colours, spacing, radii, shadows, font sizes and
-  timings of the default skin and the shadcn and daisyUI adapters can change
+  timings of the default skin and the five built-in adapters can change
   in a minor or patch release (a contrast fix, a closer match to upstream).
   The accessibility results in `docs/qa/` are the contract, not the pixels.
 - **Emitted CSS structure.** Selector order, how rules are grouped, and
@@ -57,9 +57,10 @@ change.
 | **daisyUI** | v5, for `@uniskin/daisyui` (optional peer). |
 | **Browsers** | Current evergreen browsers. The few newer features (`@starting-style`, `:has()`, `color-mix()`, `:dir()`) degrade to the plain state, not to a broken layout; the docs say so where it matters. |
 
-The three packages (`uniskin`, `@uniskin/shadcn`, `@uniskin/daisyui`) are
-released together. The adapters depend on `uniskin` as a peer at `^1.0.0`, so
-a major of `uniskin` is a major of the adapters.
+All six packages (`uniskin`, `@uniskin/shadcn`, `@uniskin/daisyui`,
+`@uniskin/bootstrap`, `@uniskin/flowbite` and `@uniskin/radix`) are released
+together. The adapters depend on `uniskin` as a peer within major 1, so a
+major of `uniskin` is a major of the adapters.
 
 ## Reporting a problem
 

@@ -34,7 +34,8 @@ not.
 
 Requires **tailwindcss 4.3.3 or newer** and the `uniskin` core package.
 
-**1.0:** stable under semver; this adapter depends on `uniskin` at `^1.0.0`.
+**1.0:** stable under semver; this adapter depends on a compatible 1.x
+version of `uniskin` as a peer.
 
 ## What you get
 

@@ -8,13 +8,13 @@ One semantic class vocabulary, swappable Tailwind CSS v4 UI skins.
 
 Write `ui-button ui-primary` once, in plain HTML, React, Vue, PHP or anything
 else. Pick an **adapter** in your CSS to decide how it looks: the built-in
-default, a shadcn/ui look, a daisyUI look, or your own. Switching adapters
-needs **zero markup changes**. The output is CSS only, with no runtime
-JavaScript.
+default; a shadcn/ui, daisyUI, Bootstrap, Flowbite or Radix Themes look; or
+your own. Switching adapters needs **zero markup changes**. The output is
+CSS only, with no runtime JavaScript.
 
 ```css
 @import "tailwindcss";
-@plugin "uniskin" { adapter: "shadcn"; }   /* or "daisyui", or "./my-adapter.js" */
+@plugin "uniskin" { adapter: "shadcn"; }   /* or "daisyui", "bootstrap", "flowbite", "radix", or "./my-adapter.js" */
 ```
 
 ```html
@@ -38,6 +38,9 @@ Or install by hand:
 npm install uniskin                 # core plugin + built-in default skin
 npm install @uniskin/shadcn         # optional: shadcn/ui look
 npm install @uniskin/daisyui daisyui  # optional: daisyUI look
+npm install @uniskin/bootstrap       # optional: Bootstrap look
+npm install @uniskin/flowbite        # optional: Flowbite look
+npm install @uniskin/radix           # optional: Radix Themes look
 ```
 
 Then add the `@plugin` line to your Tailwind entry CSS (see above).
@@ -48,7 +51,7 @@ Requires **tailwindcss 4.3.3 or newer**, on Node 20 or 22.
 
 ```css
 @plugin "uniskin" {
-  adapter: "shadcn";   /* "default" | "shadcn" | "daisyui" | package name | "./path.js" */
+  adapter: "shadcn";   /* "default" | "shadcn" | "daisyui" | "bootstrap" | "flowbite" | "radix" | package name | "./path.js" */
   prefix: "ui";        /* class prefix: ui-button, or uk-button with prefix "uk" */
   dark: "media";       /* "media" | "class" | false */
 }

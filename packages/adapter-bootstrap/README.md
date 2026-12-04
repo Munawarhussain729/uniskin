@@ -14,7 +14,8 @@ package, jQuery or Popper required, and no JavaScript.
 <button class="ui-button ui-danger ui-outline">Delete</button>
 ```
 
-**1.0:** stable under semver; this adapter depends on `uniskin` at `^1.0.0`.
+**1.0:** stable under semver; this adapter depends on a compatible 1.x
+version of `uniskin` as a peer.
 
 ## Install
 
