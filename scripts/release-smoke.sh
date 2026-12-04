@@ -1,8 +1,9 @@
 #!/bin/sh
 # release-smoke.sh — post-release smoke test for published uniskin packages.
 #
-# For each adapter (default, shadcn, daisyui) the script creates a fresh
-# npm project in a temp dir outside the repo, then:
+# For each adapter (default, shadcn, daisyui, bootstrap, flowbite and
+# radix) the script creates a fresh npm project in a temp dir outside the
+# repo, then:
 #   1. npm init -y and installs tailwindcss, @tailwindcss/cli, uniskin and
 #      the adapter — at VERSION from the real registry, or from local
 #      tarballs with --from-tarballs
@@ -82,11 +83,17 @@ if [ -n "$TARBALL_DIR" ]; then
   CORE=$(find_tgz 'uniskin-[0-9]*.tgz')
   SHADCN=$(find_tgz 'uniskin-shadcn-*.tgz')
   DAISY=$(find_tgz 'uniskin-daisyui-*.tgz')
+  BOOTSTRAP=$(find_tgz 'uniskin-bootstrap-*.tgz')
+  FLOWBITE=$(find_tgz 'uniskin-flowbite-*.tgz')
+  RADIX=$(find_tgz 'uniskin-radix-*.tgz')
   MODE="tarballs from $TARBALL_DIR"
 else
   CORE="uniskin@$VERSION"
   SHADCN="@uniskin/shadcn@$VERSION"
   DAISY="@uniskin/daisyui@$VERSION"
+  BOOTSTRAP="@uniskin/bootstrap@$VERSION"
+  FLOWBITE="@uniskin/flowbite@$VERSION"
+  RADIX="@uniskin/radix@$VERSION"
   MODE="uniskin@$VERSION from the npm registry"
 fi
 
@@ -95,6 +102,9 @@ pkgs_for() {
     default) echo "$CORE" ;;
     shadcn)  echo "$CORE $SHADCN" ;;
     daisyui) echo "$CORE $DAISY daisyui" ;;
+    bootstrap) echo "$CORE $BOOTSTRAP" ;;
+    flowbite) echo "$CORE $FLOWBITE" ;;
+    radix) echo "$CORE $RADIX" ;;
   esac
 }
 
@@ -104,6 +114,9 @@ pkgs_prev() {
     default) echo "uniskin@$UPGRADE_FROM" ;;
     shadcn)  echo "uniskin@$UPGRADE_FROM @uniskin/shadcn@$UPGRADE_FROM" ;;
     daisyui) echo "uniskin@$UPGRADE_FROM @uniskin/daisyui@$UPGRADE_FROM daisyui" ;;
+    bootstrap) echo "uniskin@$UPGRADE_FROM @uniskin/bootstrap@$UPGRADE_FROM" ;;
+    flowbite) echo "uniskin@$UPGRADE_FROM @uniskin/flowbite@$UPGRADE_FROM" ;;
+    radix) echo "uniskin@$UPGRADE_FROM @uniskin/radix@$UPGRADE_FROM" ;;
   esac
 }
 
@@ -141,7 +154,7 @@ run_adapter() {
 }
 
 # Upgrade flow inside $PWD: install the previous version, init, then move
-# the three packages to the version under test and compile again. A wrong
+# the relevant packages to the version under test and compile again. A wrong
 # peer range or a stale stylesheet shows up as a failed install or compile.
 run_upgrade() {
   adapter=$1
@@ -179,7 +192,7 @@ echo
 printf '%-9s %-6s %-9s %-11s %s\n' adapter result uniskin tailwind detail
 
 FAILURES=0
-for adapter in default shadcn daisyui; do
+for adapter in default shadcn daisyui bootstrap flowbite radix; do
   dir=$TMP/$adapter
   mkdir -p "$dir"
   if out=$(cd "$dir" && run_adapter "$adapter"); then
@@ -202,7 +215,7 @@ if [ -n "$UPGRADE_FROM" ]; then
   echo
   echo "upgrade path: $UPGRADE_FROM -> the version under test"
   printf '%-9s %-6s %-9s %s\n' adapter result uniskin detail
-  for adapter in default shadcn daisyui; do
+  for adapter in default shadcn daisyui bootstrap flowbite radix; do
     dir=$TMP/upgrade-$adapter
     mkdir -p "$dir"
     if out=$(cd "$dir" && run_upgrade "$adapter"); then
