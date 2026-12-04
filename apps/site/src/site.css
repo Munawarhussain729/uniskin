@@ -245,9 +245,18 @@ h1, h2, h3 { line-height: 1.15; }
 }
 .seg [role="radio"]:first-child { border-radius: 3px 0 0 3px; }
 .seg [role="radio"]:last-child { border-right: none; border-radius: 0 3px 3px 0; }
+.seg [role="radio"]:focus-visible {
+  /* .seg is a horizontal scroll container; a 2px outward ring would be
+     clipped, so the ring is drawn inside the border box instead. */
+  outline-offset: -2px;
+}
 .seg [role="radio"][aria-checked="true"] {
   background: var(--ink);
   color: var(--paper);
+}
+.seg [role="radio"][aria-checked="true"]:focus-visible {
+  /* --ring is below 3:1 on --ink; --paper is the text/background pair. */
+  outline-color: var(--paper);
 }
 .seg [role="radio"]:hover:not([aria-checked="true"]) { color: var(--ink); }
 
