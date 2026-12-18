@@ -23,8 +23,10 @@ anything is made public.
 
 Uniskin is a build-time Tailwind CSS plugin: it emits CSS, ships no
 runtime JavaScript and makes no network calls. Reports about the
-`uniskin` plugin, the `uniskin` CLI and the published adapters
-(`@uniskin/shadcn`, `@uniskin/daisyui`) are in scope. Issues confined to
+`uniskin` plugin, the `uniskin` CLI and all published `@uniskin/*`
+adapters — currently `@uniskin/shadcn`, `@uniskin/daisyui`,
+`@uniskin/bootstrap`, `@uniskin/flowbite` and `@uniskin/radix` — are in
+scope. Issues confined to
 the private demo apps (`apps/playground`, `apps/site`) are still welcome
 but lower priority — they are never published.
 
