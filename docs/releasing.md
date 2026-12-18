@@ -83,6 +83,14 @@ steps below. The site deploy stays manual (step 6).
    doing them one at a time makes the order and the OTP prompts explicit.
    The order among the five adapters does not matter; none depends on
    another adapter.
+
+   `scripts/release.sh` adds `--provenance` automatically when it runs
+   under GitHub Actions; local publishes skip it because attestations
+   need OIDC. To make published tarballs carry provenance, enable
+   **trusted publishing** for each package on npmjs.com (package
+   settings → trusted publisher → this repo) and run the release from a
+   workflow with `id-token: write` — until then the owner's account 2FA
+   remains the publish control.
 4. **Tag the release** — `git tag uniskin@x.y.z &&
    git push origin uniskin@x.y.z`. Push only the release tag, not
    `git push --tags`. Changesets does not create tags, so this is manual.

@@ -30,6 +30,9 @@ jobs:
         with:
           node-version: ${{ matrix.node }}
           cache: pnpm
+      # devEngines.onFail is "download" locally; in CI require the exact pin.
+      - name: Assert pinned pnpm
+        run: test "$(pnpm --version)" = "$(node -p 'require("./package.json").devEngines.packageManager.version')"
       - run: pnpm install --frozen-lockfile
       # Fail on high/critical production advisories; lower severities remain
       # visible in the summary below.
@@ -61,8 +64,13 @@ jobs:
             }
             fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, lines.join("\n") + "\n");
           EOF
+      - name: Audit full dependency graph (report only)
+        continue-on-error: true
+        run: pnpm audit --audit-level=high
       - run: pnpm lint
       - run: pnpm -r build
+      # Typecheck after build — cross-package types resolve against dist/.
+      - run: pnpm -r typecheck
       - run: pnpm --filter site build
       # Browser results do not depend on the Node version, so the Chromium
       # suites run once, on 22; Node 24 runs the unit tests.
@@ -181,23 +189,33 @@ jobs:
             if (/^overrides:/m.test(s)) throw new Error("pnpm-workspace.yaml already has overrides");
             fs.writeFileSync(w, s + `\noverrides:\n  "@tailwindcss/node": "${v}"\n  "@tailwindcss/oxide": "${v}"\n`);
           '
-          # CI auto-freezes; the pin deliberately rewrites deps/overrides.
-          pnpm install --no-frozen-lockfile
+          # Resolve the pinned graph into a fresh lockfile, then install
+          # from it — the compat leg gets the same integrity guarantees
+          # and audit coverage as every other install.
+          pnpm install --lockfile-only
+          pnpm install --frozen-lockfile
+      - name: Audit the resolved graph
+        run: pnpm audit --prod --audit-level=high
       - name: Show resolved Tailwind versions
         run: |
-          node -e '
-            const { createRequire } = require("module");
-            const { join, dirname, resolve } = require("path");
-            const { existsSync, realpathSync } = require("fs");
-            // resolve through @tailwindcss/cli so transitive @tailwindcss/*
-            // internals (siblings in the pnpm store) are found too
-            const req = createRequire(realpathSync(resolve("apps/playground/node_modules/@tailwindcss/cli/package.json")));
-            const ver = (p) => { let d = dirname(req.resolve(p)); while (!existsSync(join(d, "package.json"))) d = dirname(d); return require(join(d, "package.json")).version; };
-            console.log("tailwindcss", ver("tailwindcss"));
-            console.log("@tailwindcss/cli", require(resolve("apps/playground/node_modules/@tailwindcss/cli/package.json")).version);
-            console.log("@tailwindcss/node", ver("@tailwindcss/node"));
-            console.log("@tailwindcss/oxide", ver("@tailwindcss/oxide"));
-          '
+          {
+            echo "### tailwind-compat: ${{ matrix.tailwind }}"
+            echo '```'
+            node -e '
+              const { createRequire } = require("module");
+              const { join, dirname, resolve } = require("path");
+              const { existsSync, realpathSync } = require("fs");
+              // resolve through @tailwindcss/cli so transitive @tailwindcss/*
+              // internals (siblings in the pnpm store) are found too
+              const req = createRequire(realpathSync(resolve("apps/playground/node_modules/@tailwindcss/cli/package.json")));
+              const ver = (p) => { let d = dirname(req.resolve(p)); while (!existsSync(join(d, "package.json"))) d = dirname(d); return require(join(d, "package.json")).version; };
+              console.log("tailwindcss", ver("tailwindcss"));
+              console.log("@tailwindcss/cli", require(resolve("apps/playground/node_modules/@tailwindcss/cli/package.json")).version);
+              console.log("@tailwindcss/node", ver("@tailwindcss/node"));
+              console.log("@tailwindcss/oxide", ver("@tailwindcss/oxide"));
+            '
+            echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
       - run: pnpm --filter playground test:unit
 
   install-check:

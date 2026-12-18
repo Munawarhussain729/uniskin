@@ -7,7 +7,10 @@ changesets, and the conventions PRs are expected to follow.
 
 - **Node 22 or 24** (both run in CI; publishable packages declare `engines.node: ">=22"`).
 - **pnpm 11.13.1** — pinned via `packageManager`; run `corepack enable`
-  or let pnpm bootstrap it on first use.
+  or let pnpm bootstrap it on first use. `devEngines.onFail` is
+  `"download"`: a missing pinned pnpm is fetched automatically rather
+  than failing closed — convenient locally; CI asserts the exact pin
+  itself.
 - **Network + time on the first e2e run.** `apps/site` and
   `apps/playground` test scripts auto-download Playwright's Chromium.
   On Linux, CI also installs OS packages (`playwright install
@@ -98,10 +101,18 @@ run `npm publish` or `pnpm publish` from a contribution branch.
   `prefers-reduced-motion`, and attach screenshots at 360/768/1280 px.
   Attach them to the PR; don't commit them. New images under `docs/qa/` and
   `docs/site-qa/` are ignored by git, and written QA notes still belong there.
-- CI runs lint → build → test on Node 22 and 24, Chromium/Firefox/WebKit
-  browser jobs, an install-check, and a Tailwind compatibility matrix.
+- CI runs lint → build → typecheck → test on Node 22 and 24,
+  Chromium/Firefox/WebKit browser jobs, an install-check, and a Tailwind
+  compatibility matrix.
   Playwright QA screenshots are uploaded as CI artifacts; keep it green and
   routine PRs shouldn't add CI jobs.
+- CI audits production dependencies with `pnpm audit --prod
+  --audit-level=high` (blocking) and reports the full graph including
+  devDependencies in the job summary (non-blocking). Triage dev-only
+  findings like this: upgrade or pin via `pnpm.overrides` when the
+  vulnerable path actually runs in our build (eslint, vite, playwright);
+  otherwise note the advisory URL in your PR and leave it to upstream —
+  don't let the non-blocking report rot into noise.
 - Don't merge your own PR — a maintainer reviews and merges.
 
 What is planned for each release up to 1.0.0 is in
