@@ -117,7 +117,7 @@ export async function init(opts: InitOptions, io: Io): Promise<number> {
       cssFile = path.resolve(cwd, await io.select("Which stylesheet should be updated?", rel));
     }
   }
-  const relCss = path.relative(cwd, cssFile) || cssFile;
+  const relCss = (path.relative(cwd, cssFile) || cssFile).replaceAll("\\", "/");
   const original = readFileSync(cssFile, "utf8");
 
   if (hasUniskinPlugin(original)) {
