@@ -91,7 +91,7 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter uniskin --filter site build
+      - run: pnpm -r build
       - run: pnpm --filter uniskin test
       - run: pnpm --filter site test:unit
 
