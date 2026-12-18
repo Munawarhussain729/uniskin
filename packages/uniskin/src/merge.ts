@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { missingCoverage } from "./coverage.js";
@@ -144,10 +145,16 @@ export function resolveAdapter(option: string, options?: ResolveAdapterOptions):
       continue;
     }
     const adapter = (mod as { default?: unknown }).default ?? mod;
-    if (isAdapter(adapter)) return adapter;
+    const shapeError = adapterShapeError(adapter);
+    if (shapeError === null) {
+      // Loading a module executes it — a path adapter outside the project
+      // runs third-party code in the build, which should never be silent.
+      if (isPath) warnOutsideBase(base, candidate, option);
+      return adapter as Adapter;
+    }
     // Module resolved but isn't an adapter — keep looking (e.g. the
     // `daisyui` package when asked for the "daisyui" adapter).
-    failures.push(`${candidate}: resolved, but does not export a uniskin adapter`);
+    failures.push(`${candidate}: ${shapeError}`);
   }
 
   throw new Error(
@@ -170,8 +177,69 @@ function describeLoadError(err: unknown): string {
   return message;
 }
 
-function isAdapter(value: unknown): value is Adapter {
-  return isPlainObject(value) && typeof value.name === "string";
+/**
+ * Why a resolved module is not an Adapter — `null` when it is one. Checked
+ * before merge so a malformed export fails with a clear message instead of
+ * producing half-merged CSS. Field types are validated shallowly; unknown
+ * top-level keys are ignored (adapters may carry extra metadata).
+ */
+function adapterShapeError(value: unknown): string | null {
+  if (!isPlainObject(value) || !("name" in value))
+    return "resolved, but does not export a uniskin adapter";
+  if (typeof value.name !== "string" || value.name.length === 0)
+    return 'resolved, but the adapter "name" is missing or not a string';
+  const obj = value as Record<string, unknown>;
+  // `undefined` record entries are tolerated — `Partial<Record>` makes
+  // `{ button: undefined }` a valid "not defined" marker.
+  for (const key of ["tokens", "darkTokens"] as const) {
+    const v = obj[key];
+    if (
+      v !== undefined &&
+      (!isPlainObject(v) || !Object.values(v).every((x) => x === undefined || typeof x === "string"))
+    )
+      return `resolved, but "${key}" is not a record of strings`;
+  }
+  for (const key of ["keyframes", "components"] as const) {
+    const v = obj[key];
+    if (
+      v !== undefined &&
+      (!isPlainObject(v) || !Object.values(v).every((x) => x === undefined || isPlainObject(x)))
+    )
+      return `resolved, but "${key}" is not a record of objects`;
+  }
+  for (const key of ["rootSelector", "darkRootSelector"] as const) {
+    const v = obj[key];
+    if (v !== undefined && typeof v !== "string")
+      return `resolved, but "${key}" is not a string`;
+  }
+  return null;
+}
+
+/** Nearest ancestor of `dir` holding a package.json — the stylesheet's package. */
+function packageRoot(dir: string): string {
+  let d = path.resolve(dir);
+  for (;;) {
+    if (existsSync(path.join(d, "package.json"))) return d;
+    const parent = path.dirname(d);
+    if (parent === d) return path.resolve(dir);
+    d = parent;
+  }
+}
+
+/**
+ * Path adapters resolving outside the stylesheet's package run third-party
+ * code in the build — say so. Paths that leave the stylesheet's directory
+ * but stay inside the package (`../shared/adapter.js`) are normal monorepo
+ * usage and don't warn.
+ */
+function warnOutsideBase(base: string, resolved: string, option: string): void {
+  const rel = path.relative(packageRoot(base), resolved);
+  if (!rel.startsWith("..") && !path.isAbsolute(rel)) return;
+  console.warn(
+    `[uniskin] adapter "${option}" loads code from outside the project:\n` +
+      `          ${resolved}\n` +
+      `          Adapters execute as build-time code — only load paths you control or have audited.`,
+  );
 }
 
 export interface WarnOptions {

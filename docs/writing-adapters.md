@@ -36,6 +36,12 @@ Package shorthand: `adapter: "foo"` resolves `foo`,
 `@uniskin/foo`, then `uniskin-adapter-foo`. Relative/absolute paths
 resolve from the project root (cwd).
 
+> **Adapters are executable build-time code.** Loading one runs it in the
+> build process — only reference adapters you control or have audited, and
+> treat a changed `adapter:` line or lockfile entry like a changed build
+> script. The plugin warns when a path adapter resolves outside the
+> project root. See [SECURITY.md](../SECURITY.md#trust-boundary).
+
 ## Slots
 
 Every slot value is CSS-in-JS. Nested `&` selectors and at-rules are

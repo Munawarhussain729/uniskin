@@ -19,6 +19,17 @@ accepted, we work on a fix, credit the reporter in the advisory (unless
 they'd rather stay anonymous) and coordinate disclosure timing before
 anything is made public.
 
+## Trust boundary
+
+An adapter is not inert configuration: resolving `adapter: "./x.js"` (or a
+package name) **executes that JavaScript in the build process** with the
+build user's privileges — including CI runners holding npm tokens. Treat
+the `adapter:` option in CSS and every adapter file like a build script:
+only load adapters you control or have audited, and review changes to the
+`@plugin` line or lockfile entries the way you would review a new
+`postinstall` script. The plugin warns when a path adapter resolves
+outside the project root.
+
 ## Scope
 
 Uniskin is a build-time Tailwind CSS plugin: it emits CSS, ships no

@@ -269,6 +269,50 @@ describe("resolveAdapter", () => {
       resolveAdapter("./adapters/not-an-adapter.cjs", { base: fixtures }),
     ).toThrowError(/not-an-adapter\.cjs.*does not export a uniskin adapter/);
   });
+
+  it("rejects adapters with malformed fields, naming the field", () => {
+    expect(() => resolveAdapter("./adapters/bad-name.cjs", { base: fixtures })).toThrowError(
+      /bad-name\.cjs.*"name" is missing or not a string/,
+    );
+    expect(() => resolveAdapter("./adapters/bad-tokens.cjs", { base: fixtures })).toThrowError(
+      /bad-tokens\.cjs.*"tokens" is not a record of strings/,
+    );
+  });
+
+  it("executes adapter modules at load time — the documented trust boundary", () => {
+    (globalThis as Record<string, unknown>).__uniskinSideEffectFixtureLoaded = false;
+    const adapter = resolveAdapter("./adapters/side-effect.cjs", { base: fixtures });
+    expect(adapter.name).toBe("fixture-side-effect-adapter");
+    // Loading an adapter IS running it; docs/SECURITY.md cover the boundary.
+    expect(globalThis.__uniskinSideEffectFixtureLoaded).toBe(true);
+  });
+
+  it("warns when a path adapter resolves outside the package root", () => {
+    const outside = mkdtempSync(path.join(tmpdir(), "uniskin-outside-"));
+    writeFileSync(path.join(outside, "a.cjs"), 'module.exports = { name: "outside" };\n');
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const option = `./${path.relative(fixtures, outside).replaceAll("\\", "/")}/a.cjs`;
+    expect(resolveAdapter(option, { base: fixtures }).name).toBe("outside");
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining("outside the project"));
+    warn.mockRestore();
+  });
+
+  it("does not warn for path adapters inside the base directory", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    resolveAdapter("./adapters/cjs-adapter.cjs", { base: fixtures });
+    expect(warn).not.toHaveBeenCalledWith(expect.stringContaining("outside the project"));
+    warn.mockRestore();
+  });
+
+  it("does not warn for paths escaping the stylesheet dir but inside the package", () => {
+    /* Monorepo shape: stylesheet in test/fixtures/css/, adapter in the
+       sibling test/fixtures/adapters/ — inside packages/uniskin either way. */
+    const cssDir = path.join(fixtures, "css");
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    resolveAdapter("../adapters/cjs-adapter.cjs", { base: cssDir });
+    expect(warn).not.toHaveBeenCalledWith(expect.stringContaining("outside the project"));
+    warn.mockRestore();
+  });
 });
 
 describe("uniskin plugin adapter base", () => {
