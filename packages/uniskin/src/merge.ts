@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { missingCoverage } from "./coverage.js";
@@ -214,12 +215,28 @@ function adapterShapeError(value: unknown): string | null {
   return null;
 }
 
-/** Path adapters resolving outside `base` run third-party code in the build — say so. */
+/** Nearest ancestor of `dir` holding a package.json — the stylesheet's package. */
+function packageRoot(dir: string): string {
+  let d = path.resolve(dir);
+  for (;;) {
+    if (existsSync(path.join(d, "package.json"))) return d;
+    const parent = path.dirname(d);
+    if (parent === d) return path.resolve(dir);
+    d = parent;
+  }
+}
+
+/**
+ * Path adapters resolving outside the stylesheet's package run third-party
+ * code in the build — say so. Paths that leave the stylesheet's directory
+ * but stay inside the package (`../shared/adapter.js`) are normal monorepo
+ * usage and don't warn.
+ */
 function warnOutsideBase(base: string, resolved: string, option: string): void {
-  const rel = path.relative(base, resolved);
+  const rel = path.relative(packageRoot(base), resolved);
   if (!rel.startsWith("..") && !path.isAbsolute(rel)) return;
   console.warn(
-    `[uniskin] adapter "${option}" loads code from outside the project root:\n` +
+    `[uniskin] adapter "${option}" loads code from outside the project:\n` +
       `          ${resolved}\n` +
       `          Adapters execute as build-time code — only load paths you control or have audited.`,
   );
