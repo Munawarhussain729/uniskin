@@ -30,6 +30,9 @@ jobs:
         with:
           node-version: ${{ matrix.node }}
           cache: pnpm
+      # devEngines.onFail is "download" locally; in CI require the exact pin.
+      - name: Assert pinned pnpm
+        run: test "$(pnpm --version)" = "$(node -p 'require("./package.json").devEngines.packageManager.version')"
       - run: pnpm install --frozen-lockfile
       # Fail on high/critical production advisories; lower severities remain
       # visible in the summary below.
@@ -61,8 +64,13 @@ jobs:
             }
             fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, lines.join("\n") + "\n");
           EOF
+      - name: Audit full dependency graph (report only)
+        continue-on-error: true
+        run: pnpm audit --audit-level=high
       - run: pnpm lint
       - run: pnpm -r build
+      # Typecheck after build — cross-package types resolve against dist/.
+      - run: pnpm -r typecheck
       - run: pnpm --filter site build
       # Browser results do not depend on the Node version, so the Chromium
       # suites run once, on 22; Node 24 runs the unit tests.

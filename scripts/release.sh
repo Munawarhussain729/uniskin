@@ -57,8 +57,12 @@ pnpm install --frozen-lockfile
 pnpm lint
 pnpm -r build
 pnpm -r test
+# Provenance attestations require a CI/OIDC environment (npm trusted
+# publishing); local publishes still depend on the owner account's 2FA.
+PROVENANCE=""
+[ "${GITHUB_ACTIONS:-}" = "true" ] && PROVENANCE="--provenance"
 for p in $PACKAGES; do
-  pnpm --filter "$(name_of "$p")" publish
+  pnpm --filter "$(name_of "$p")" publish $PROVENANCE
 done
 git tag "uniskin@$VERSION"
 git push origin "uniskin@$VERSION"
