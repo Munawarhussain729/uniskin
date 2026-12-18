@@ -1,0 +1,21 @@
+# Review routing — PRs auto-request the listed owner(s).
+# One maintainer today; split rows by path when co-maintainers join.
+
+*                              @Munawarhussain729
+
+# Areas that deserve the owner's eye even when a co-maintainer merges the
+# rest: the CLI spawns processes and resolves adapter paths; workflows run
+# with repo secrets and publish permissions.
+/packages/uniskin/src/cli/     @Munawarhussain729
+/.github/workflows/            @Munawarhussain729
+
+/packages/adapter-shadcn/      @Munawarhussain729
+/packages/adapter-daisyui/     @Munawarhussain729
+/packages/adapter-bootstrap/   @Munawarhussain729
+/packages/adapter-flowbite/    @Munawarhussain729
+/packages/adapter-radix/       @Munawarhussain729
+
+/apps/                         @Munawarhussain729
+/docs/                         @Munawarhussain729
+/README.md                     @Munawarhussain729
+/SECURITY.md                   @Munawarhussain729
