@@ -8,6 +8,16 @@ changesets, and the conventions PRs are expected to follow.
 - **Node 22 or 24** (both run in CI; publishable packages declare `engines.node: ">=22"`).
 - **pnpm 11.13.1** — pinned via `packageManager`; run `corepack enable`
   or let pnpm bootstrap it on first use.
+- **Network + time on the first e2e run.** `apps/site` and
+  `apps/playground` test scripts auto-download Playwright's Chromium.
+  On Linux, CI also installs OS packages (`playwright install
+  --with-deps`); do the same locally or the browser launch fails.
+- **Builds feed tests.** Both apps have a `pretest` that builds `uniskin`
+  and all five adapters. Running `vitest` or `test:unit` directly skips
+  that hook, so you can silently test a stale `dist/` — always
+  `pnpm -r build` after editing a package.
+- **Offline / unit-only path.** `pnpm -r build && pnpm --filter uniskin
+  test` runs the core suite with no browser downloads.
 
 ## Setup
 
@@ -124,5 +134,14 @@ adapter interface, the `--ui-*` token model and the fallback rules.
 
 ## Questions
 
-Open an issue. For security reports use the private channel described in
-[SECURITY.md](SECURITY.md).
+Usage questions go to
+[GitHub Discussions](https://github.com/Munawarhussain729/uniskin/discussions);
+documentation corrections get their own issue template. See
+[SUPPORT.md](SUPPORT.md) for the full map. For security reports use the
+private channel described in [SECURITY.md](SECURITY.md).
+
+## Review ownership
+
+`.github/CODEOWNERS` routes PRs for review automatically — today
+everything lands with the repo owner, with the CLI and workflows called
+out as always-owner-reviewed.

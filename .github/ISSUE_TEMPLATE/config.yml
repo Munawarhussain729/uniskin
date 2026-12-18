@@ -1,5 +1,8 @@
 blank_issues_enabled: false
 contact_links:
+  - name: Questions & answers
+    url: https://github.com/Munawarhussain729/uniskin/discussions
+    about: Usage questions and how-tos — see SUPPORT.md for the full map.
   - name: Security advisory
     url: https://github.com/Munawarhussain729/uniskin/security/advisories/new
     about: Report vulnerabilities privately — never in a public issue.

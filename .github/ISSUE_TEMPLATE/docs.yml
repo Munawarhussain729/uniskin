@@ -1,0 +1,26 @@
+name: Documentation issue
+description: A doc page, README, changelog or comment is wrong, stale or missing
+title: "docs: "
+labels: [documentation]
+body:
+  - type: input
+    id: location
+    attributes:
+      label: Where is the problem?
+      description: File path or URL — e.g. `README.md`, `docs/vocabulary.md`, a page on the docs site.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What does it say vs. what should it say?
+      description: Quote the stale or wrong text and the correct version if you know it.
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Version seen
+      description: npm release, main branch, or docs site — e.g. `uniskin 1.4.0` or `main`.
+    validations:
+      required: false
