@@ -144,10 +144,16 @@ export function resolveAdapter(option: string, options?: ResolveAdapterOptions):
       continue;
     }
     const adapter = (mod as { default?: unknown }).default ?? mod;
-    if (isAdapter(adapter)) return adapter;
+    const shapeError = adapterShapeError(adapter);
+    if (shapeError === null) {
+      // Loading a module executes it — a path adapter outside the project
+      // runs third-party code in the build, which should never be silent.
+      if (isPath) warnOutsideBase(base, candidate, option);
+      return adapter as Adapter;
+    }
     // Module resolved but isn't an adapter — keep looking (e.g. the
     // `daisyui` package when asked for the "daisyui" adapter).
-    failures.push(`${candidate}: resolved, but does not export a uniskin adapter`);
+    failures.push(`${candidate}: ${shapeError}`);
   }
 
   throw new Error(
@@ -170,8 +176,45 @@ function describeLoadError(err: unknown): string {
   return message;
 }
 
-function isAdapter(value: unknown): value is Adapter {
-  return isPlainObject(value) && typeof value.name === "string";
+/**
+ * Why a resolved module is not an Adapter — `null` when it is one. Checked
+ * before merge so a malformed export fails with a clear message instead of
+ * producing half-merged CSS. Field types are validated shallowly; unknown
+ * top-level keys are ignored (adapters may carry extra metadata).
+ */
+function adapterShapeError(value: unknown): string | null {
+  if (!isPlainObject(value) || !("name" in value))
+    return "resolved, but does not export a uniskin adapter";
+  if (typeof value.name !== "string" || value.name.length === 0)
+    return 'resolved, but the adapter "name" is missing or not a string';
+  const obj = value as Record<string, unknown>;
+  for (const key of ["tokens", "darkTokens"] as const) {
+    const v = obj[key];
+    if (v !== undefined && (!isPlainObject(v) || !Object.values(v).every((x) => typeof x === "string")))
+      return `resolved, but "${key}" is not a record of strings`;
+  }
+  for (const key of ["keyframes", "components"] as const) {
+    const v = obj[key];
+    if (v !== undefined && (!isPlainObject(v) || !Object.values(v).every((x) => isPlainObject(x))))
+      return `resolved, but "${key}" is not a record of objects`;
+  }
+  for (const key of ["rootSelector", "darkRootSelector"] as const) {
+    const v = obj[key];
+    if (v !== undefined && typeof v !== "string")
+      return `resolved, but "${key}" is not a string`;
+  }
+  return null;
+}
+
+/** Path adapters resolving outside `base` run third-party code in the build — say so. */
+function warnOutsideBase(base: string, resolved: string, option: string): void {
+  const rel = path.relative(base, resolved);
+  if (!rel.startsWith("..") && !path.isAbsolute(rel)) return;
+  console.warn(
+    `[uniskin] adapter "${option}" loads code from outside the project root:\n` +
+      `          ${resolved}\n` +
+      `          Adapters execute as build-time code — only load paths you control or have audited.`,
+  );
 }
 
 export interface WarnOptions {
