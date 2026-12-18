@@ -32,7 +32,7 @@ body:
     id: versions
     attributes:
       label: Versions
-      description: uniskin, adapter, tailwindcss, Node — e.g. `uniskin 0.2.0, @uniskin/shadcn 0.2.0, tailwindcss 4.3.5, Node 22`
+      description: uniskin, the adapter you use, tailwindcss, Node — e.g. `uniskin 1.4.0, @uniskin/shadcn 1.4.0, tailwindcss 4.3.5, Node 22`
     validations:
       required: true
   - type: textarea
