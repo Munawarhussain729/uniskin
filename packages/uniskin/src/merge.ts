@@ -188,14 +188,22 @@ function adapterShapeError(value: unknown): string | null {
   if (typeof value.name !== "string" || value.name.length === 0)
     return 'resolved, but the adapter "name" is missing or not a string';
   const obj = value as Record<string, unknown>;
+  // `undefined` record entries are tolerated — `Partial<Record>` makes
+  // `{ button: undefined }` a valid "not defined" marker.
   for (const key of ["tokens", "darkTokens"] as const) {
     const v = obj[key];
-    if (v !== undefined && (!isPlainObject(v) || !Object.values(v).every((x) => typeof x === "string")))
+    if (
+      v !== undefined &&
+      (!isPlainObject(v) || !Object.values(v).every((x) => x === undefined || typeof x === "string"))
+    )
       return `resolved, but "${key}" is not a record of strings`;
   }
   for (const key of ["keyframes", "components"] as const) {
     const v = obj[key];
-    if (v !== undefined && (!isPlainObject(v) || !Object.values(v).every((x) => isPlainObject(x))))
+    if (
+      v !== undefined &&
+      (!isPlainObject(v) || !Object.values(v).every((x) => x === undefined || isPlainObject(x)))
+    )
       return `resolved, but "${key}" is not a record of objects`;
   }
   for (const key of ["rootSelector", "darkRootSelector"] as const) {
