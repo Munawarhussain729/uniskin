@@ -1,0 +1,906 @@
+# Uniskin
+
+> A Tailwind CSS v4 plugin: one set of ui-* classes, swappable skins. CSS only, no runtime JavaScript.
+
+Install: pnpm add uniskin, then in your CSS: @import "tailwindcss"; @plugin "uniskin";
+
+Rules for writing markup:
+- Use only the classes listed below. Do not invent ui-* classes or modifiers.
+- Combine a component with modifiers: class="ui-button ui-primary ui-outline ui-sm".
+- Prefer native attributes for state (disabled, aria-busy, aria-selected); they are styled too.
+- Uniskin adds no behaviour: your code handles keyboard, focus and ARIA.
+- Use Tailwind utilities for layout and spacing.
+
+## Modifiers
+
+- Intents: ui-primary, ui-secondary, ui-success, ui-warning, ui-danger, ui-info, ui-dark
+- Styles: ui-outline, ui-ghost, ui-soft
+- Sizes: ui-sm, ui-lg
+- States: ui-disabled, ui-loading, ui-active
+
+## Components
+
+### ui-button
+Action element — <button>, <a>, or <input type="submit">.
+```html
+<button class="ui-button ui-primary">Save</button>
+<button class="ui-button ui-danger ui-outline ui-sm">Delete</button>
+<a class="ui-button ui-ghost" href="/docs">Docs</a>
+```
+
+### ui-button-group
+A set of related ui-buttons joined into one visual control cluster. The wrapper only joins geometry: intents, styles, sizes and states stay on the child buttons, links or submit inputs.
+```html
+<div class="ui-button-group" role="group" aria-label="Text alignment">
+  <button class="ui-button ui-outline">Start</button>
+  <button class="ui-button ui-outline ui-active" aria-pressed="true">Center</button>
+  <button class="ui-button ui-outline">End</button>
+</div>
+
+<div class="ui-button-group" data-orientation="vertical" role="group" aria-label="Export">
+  <button class="ui-button ui-outline">CSV</button>
+  <button class="ui-button ui-outline">PDF</button>
+</div>
+```
+
+### ui-toggle, ui-toggle-group
+A button that holds a pressed state, such as a toolbar's bold or a filter that stays on. ui-toggle is a <button> whose pressed state is aria-pressed; ui-toggle-group joins several of them the way ui-button-group joins buttons. A toggle group is not a single-choice set: for "one of these" choices, use radio inputs or a radio-group pattern instead of aria-pressed on each button.
+```html
+<div class="ui-toggle-group" role="group" aria-label="Text style">
+  <button type="button" class="ui-toggle" aria-pressed="true">Bold</button>
+  <button type="button" class="ui-toggle" aria-pressed="false">Italic</button>
+  <button type="button" class="ui-toggle ui-primary" aria-pressed="false">Underline</button>
+</div>
+```
+
+### ui-link
+A text link for inline navigation. It is intentionally separate from ui-button: a link navigates, a button performs an action. Medium inherits the surrounding text size, so the link can sit inside prose or headings.
+```html
+<p>
+  Read the <a class="ui-link ui-primary" href="/docs">documentation</a>
+  or <a class="ui-link ui-danger ui-sm" href="/refund">request a refund</a>.
+</p>
+```
+
+### ui-file
+Native file picker — <input type="file">. The browser keeps the filename text, activation behaviour and keyboard operation; Uniskin styles the control and the standard ::file-selector-button pseudo-element. There is no wrapper or replacement button.
+```html
+<div class="ui-field">
+  <label class="ui-field-label" for="avatar">Avatar</label>
+  <input class="ui-file ui-primary" id="avatar" type="file" accept="image/*" aria-describedby="avatar-hint" />
+  <p class="ui-field-hint" id="avatar-hint">PNG or JPEG, at most 2 MB.</p>
+</div>
+```
+
+### ui-input
+Single-line text field — <input> (text, email, number, …).
+```html
+<input class="ui-input" placeholder="you@example.com" />
+<input class="ui-input ui-danger ui-sm" value="bad value" />
+```
+
+### ui-textarea
+Multiline text field — <textarea>. Same contract as ui-input, with a default min-height and vertical resize.
+```html
+<textarea class="ui-textarea ui-soft ui-lg" rows="4"></textarea>
+```
+
+### ui-select
+Dropdown — <select>. Renders an inline chevron (no extra markup), so keep the element's own <option> children.
+```html
+<select class="ui-select ui-primary">
+  <option>Small</option>
+  <option>Large</option>
+</select>
+```
+
+### ui-input-group, ui-input-addon
+A text input or select joined to static prefix/suffix content and, when needed, one action button. DOM order is the visual order: the first child is the inline-start side, the last child the inline-end side, and RTL follows that logical order. There is exactly one primary control in a group.
+```html
+<div class="ui-field">
+  <label class="ui-field-label" for="site">Website</label>
+  <div class="ui-input-group">
+    <span class="ui-input-addon" id="site-prefix">https://</span>
+    <input class="ui-input" id="site" type="url" aria-describedby="site-prefix" />
+  </div>
+</div>
+
+<div class="ui-input-group ui-sm">
+  <input class="ui-input" type="search" aria-label="Search" />
+  <button class="ui-button ui-primary" type="button">Search</button>
+</div>
+```
+
+### ui-checkbox
+Native checkbox restyled — <input type="checkbox">. The check mark is drawn with ::after; no wrapper needed.
+```html
+<label>
+  <input type="checkbox" class="ui-checkbox ui-success" checked />
+  Subscribe
+</label>
+```
+
+### ui-radio
+Native radio restyled — <input type="radio">. The dot is drawn with ::after; no wrapper needed. Put the class on the input, not on a <label>.
+```html
+<fieldset>
+  <legend>Plan</legend>
+  <label><input type="radio" name="plan" class="ui-radio ui-primary" checked /> Free</label>
+  <label><input type="radio" name="plan" class="ui-radio ui-primary" /> Pro</label>
+</fieldset>
+```
+
+### ui-switch
+On/off toggle. The track is the element's own background and the thumb is drawn with ::after; no wrapper needed. Put the class on the input (or the <button>), not on a <label>.
+```html
+<label>
+  <input type="checkbox" role="switch" class="ui-switch ui-success" checked />
+  Notifications
+</label>
+<!-- headless / non-native -->
+<button type="button" role="switch" aria-checked="true" aria-label="Wi-Fi" class="ui-switch"></button>
+```
+
+### ui-field, ui-field-label, ui-field-hint, ui-field-error
+Form-field layout: a vertical stack of label, control, help text and error message. CSS only; it supplies spacing, type and colour, you supply the wiring that makes it accessible.
+```html
+<div class="ui-field">
+  <label class="ui-field-label" for="email">Email</label>
+  <input class="ui-input" id="email" type="email" value="oops"
+         aria-invalid="true" aria-describedby="email-hint email-error" />
+  <p class="ui-field-hint" id="email-hint">We only use it for receipts.</p>
+  <p class="ui-field-error" id="email-error">Enter an email like name@example.com.</p>
+</div>
+```
+
+### ui-card, ui-card-header, ui-card-body, ui-card-footer
+Content container with optional header/body/footer parts. ui-card is the flex column; the part classes are padding/separator primitives that read --ui-card-pad, so ui-sm/ui-lg on the card scales all three.
+```html
+<section class="ui-card ui-lg">
+  <header class="ui-card-header">Invoice</header>
+  <div class="ui-card-body">Line items…</div>
+  <footer class="ui-card-footer">
+    <button class="ui-button ui-primary ui-sm">Pay</button>
+  </footer>
+</section>
+```
+
+### ui-badge
+Inline status label — <span>.
+```html
+<span class="ui-badge ui-success">Paid</span>
+<span class="ui-badge ui-danger ui-outline ui-sm">Overdue</span>
+```
+
+### ui-alert
+Contextual message block — <div> or any flow element. Default (solid) fills with the intent color; use role="alert" / aria-live as appropriate.
+```html
+<div class="ui-alert ui-warning ui-soft" role="alert">
+  Trial ends in 3 days.
+</div>
+```
+
+### ui-modal, ui-modal-box
+Overlay plus dialog panel. ui-modal is the fixed full-screen overlay; ui-modal-box is the centered panel inside it. The overlay supports three open mechanisms — a native <dialog open> (or showModal()), a CSS :target, or ui-active on any element:
+```html
+<dialog class="ui-modal" open>
+  <div class="ui-modal-box ui-sm">
+    <p style="margin: 0 0 1rem">Delete this file?</p>
+    <div style="display: flex; gap: 0.5rem; justify-content: flex-end">
+      <button class="ui-button ui-ghost ui-sm">Cancel</button>
+      <button class="ui-button ui-danger ui-sm">Delete</button>
+    </div>
+  </div>
+</dialog>
+```
+
+### ui-tabs, ui-tab
+Tab strip. ui-tabs is the role="tablist" container (bottom border, gap); ui-tab goes on each role="tab" button. Active-tab styling is driven entirely by the ui-active state selectors, so aria-selected="true" needs no extra class.
+```html
+<div class="ui-tabs ui-soft" role="tablist">
+  <button class="ui-tab" role="tab" aria-selected="true">General</button>
+  <button class="ui-tab" role="tab" aria-selected="false">Billing</button>
+  <button class="ui-tab ui-disabled" role="tab" aria-disabled="true">Admin</button>
+</div>
+```
+
+### ui-table, ui-table-wrap
+Data table — ui-table goes on a real <table> and styles th, td, tr and caption through nested element selectors, so no row/cell classes exist. ui-table-wrap on the surrounding <div> gives a scroll container; give the table a bounded height to get a sticky header (thead th is position: sticky).
+```html
+<div class="ui-table-wrap" role="region" aria-label="Invoices" tabindex="0">
+  <table class="ui-table ui-soft">
+    <caption>Invoices</caption>
+    <thead>
+      <tr><th scope="col" aria-sort="ascending">Date</th><th scope="col">Amount</th></tr>
+    </thead>
+    <tbody>
+      <tr aria-selected="true"><td>2026-11-01</td><td>$12</td></tr>
+      <tr><td>2026-11-02</td><td>$18</td></tr>
+    </tbody>
+  </table>
+</div>
+```
+
+### ui-accordion, ui-accordion-item, ui-accordion-trigger, ui-accordion-panel
+Disclosure list built on native <details> / <summary>, with no JavaScript. The browser provides open/close, Enter and Space on the summary, and the expanded state exposed to assistive technology. ui-accordion wraps the items and carries the modifiers; the other classes are parts.
+```html
+<div class="ui-accordion ui-soft">
+  <details class="ui-accordion-item" open>
+    <summary class="ui-accordion-trigger">What is Uniskin?</summary>
+    <div class="ui-accordion-panel">One class vocabulary, swappable skins.</div>
+  </details>
+  <details class="ui-accordion-item">
+    <summary class="ui-accordion-trigger">Does it need JavaScript?</summary>
+    <div class="ui-accordion-panel">No. The output is CSS only.</div>
+  </details>
+</div>
+```
+
+### ui-collapsible, ui-collapsible-trigger, ui-collapsible-panel
+A single show/hide region, for example "Show details" under a row or a "More filters" panel. Use the native form when you can: a <details> gives open/close, Enter and Space, and the expanded state for free. The button form is for a region that must be controlled by script, such as one that toggles with a shared button. Unlike ui-accordion there is no list of items and no exclusive group: one collapsible is one region.
+```html
+<details class="ui-collapsible">
+  <summary class="ui-collapsible-trigger">Show shipping details</summary>
+  <div class="ui-collapsible-panel">Ships in 2 to 3 working days.</div>
+</details>
+
+<div class="ui-collapsible ui-sm">
+  <button class="ui-collapsible-trigger" aria-expanded="false" aria-controls="filters-panel">Filters</button>
+  <div class="ui-collapsible-panel" id="filters-panel" hidden>Region, price and stock.</div>
+</div>
+```
+
+### ui-progress
+A progress bar on the native <progress> element. The browser exposes the value to assistive technology; Uniskin only paints it.
+```html
+<progress class="ui-progress ui-primary" value="60" max="100" aria-label="Upload"></progress>
+<progress class="ui-progress ui-sm" aria-label="Loading"></progress>
+```
+
+### ui-progressbar, ui-progressbar-indicator
+The headless shape of ui-progress — a div track with a separate bar child, for progress UI that a native <progress> cannot express (stripes, an embedded value label, a determinate animation). It shares every --ui-progress- hook and the same intents, styles and sizes.
+```html
+<div class="ui-progressbar ui-primary" role="progressbar" aria-valuenow="60" aria-valuemin="0" aria-valuemax="100">
+  <div class="ui-progressbar-indicator" style="--ui-progress-value: 60"></div>
+</div>
+```
+
+### ui-tooltip, ui-tooltip-anchor, ui-tooltip-surface
+A small text bubble shown on hover and keyboard focus, in CSS only. ui-tooltip-anchor wraps the trigger and the bubble and reveals the bubble on :hover and :focus-within; the bubble is a child of the anchor, so it stays visible while the pointer moves onto it.
+```html
+<span class="ui-tooltip-anchor">
+  <button class="ui-button" aria-describedby="tip-ex">Save</button>
+  <span class="ui-tooltip ui-active" id="tip-ex" role="tooltip">Ctrl+S</span>
+</span>
+<span class="ui-tooltip-surface" role="tooltip">Portaled content skin</span>
+```
+
+### ui-toast, ui-toast-region
+Transient messages stacked in a corner. CSS does the position, stacking, elevation and the enter transition; everything dynamic is yours: adding and removing toasts, timers and the live region.
+```html
+<div class="ui-toast-region" role="region" aria-label="Notifications" style="position: static; width: auto; padding: 0">
+  <div class="ui-toast ui-success" role="status">
+    Saved.
+    <button class="ui-button ui-ghost ui-sm" aria-label="Dismiss">x</button>
+  </div>
+  <div class="ui-toast ui-danger" role="alert">Upload failed.</div>
+</div>
+```
+
+### ui-dropdown, ui-menu, ui-menu-item, ui-menu-label, ui-menu-separator
+A floating action menu in CSS only, and the same list un-floated. Uniskin ships no JavaScript: the keyboard behaviour of a real menu is yours (or a headless library's), and is spelled out below.
+```html
+<div style="min-height: 11.5rem">
+  <div class="ui-dropdown ui-active" data-placement="bottom-start">
+    <button class="ui-button" aria-haspopup="menu" aria-expanded="true">Options</button>
+    <div class="ui-menu" role="menu" aria-label="Options">
+      <div class="ui-menu-label" role="presentation">File</div>
+      <button class="ui-menu-item" role="menuitem">Rename</button>
+      <button class="ui-menu-item ui-disabled" role="menuitem" aria-disabled="true">Archive</button>
+      <hr class="ui-menu-separator" role="separator">
+      <button class="ui-menu-item ui-danger" role="menuitem">Delete</button>
+    </div>
+  </div>
+</div>
+```
+
+### ui-list, ui-list-item
+A simple list of static rows or native link/button rows. It is not a menu and not a listbox: there is no roving tabindex, arrow-key movement, selection management or popup behaviour.
+```html
+<ul class="ui-list ui-soft">
+  <li class="ui-list-item">Static row</li>
+  <li><a class="ui-list-item" href="/settings">Settings</a></li>
+  <li><button class="ui-list-item" type="button">Rebuild index</button></li>
+  <li><a class="ui-list-item" href="/current" aria-current="page">Current page</a></li>
+</ul>
+```
+
+### ui-stat, ui-stat-label, ui-stat-value, ui-stat-hint
+A compact numeric fact with a label and optional explanatory hint. It is a typography primitive, not a card and not a chart.
+```html
+<div class="ui-stat">
+  <span class="ui-stat-label">Monthly revenue</span>
+  <strong class="ui-stat-value">$48.2k</strong>
+  <span class="ui-stat-hint">Up 12% from last month</span>
+</div>
+```
+
+### ui-empty, ui-empty-title, ui-empty-description, ui-empty-actions
+An empty state: centred explanation plus optional actions. It is content layout, not an alert.
+```html
+<section class="ui-empty" aria-labelledby="empty-projects">
+  <svg aria-hidden="true" width="48" height="48" viewBox="0 0 48 48"><!-- decorative illustration --></svg>
+  <h2 class="ui-empty-title" id="empty-projects">No projects yet</h2>
+  <p class="ui-empty-description">Create a project to start tracking work.</p>
+  <div class="ui-empty-actions">
+    <a class="ui-button ui-primary" href="/projects/new">New project</a>
+    <a class="ui-link" href="/docs/projects">Learn more</a>
+  </div>
+</section>
+```
+
+### ui-steps, ui-step
+An ordered progress indicator for a multi-step process. It is not wizard navigation.
+```html
+<ol class="ui-steps ui-primary">
+  <li class="ui-step" data-state="completed">
+    <span class="sr-only">Completed: </span>Account
+  </li>
+  <li class="ui-step" aria-current="step">Payment</li>
+  <li class="ui-step">Confirmation</li>
+</ol>
+```
+
+### ui-navbar, ui-navbar-inner, ui-navbar-brand, ui-navbar-nav, ui-navbar-link, ui-navbar-actions
+A page navigation header: layout and visual treatment only. It does not own a collapsible menu, dropdown behaviour or JavaScript.
+```html
+<nav class="ui-navbar ui-primary" aria-label="Main">
+  <div class="ui-navbar-inner">
+    <a class="ui-navbar-brand" href="/">Uniskin</a>
+    <ul class="ui-navbar-nav">
+      <li><a class="ui-navbar-link" href="/docs" aria-current="page">Docs</a></li>
+      <li><a class="ui-navbar-link" href="/builder">Builder</a></li>
+    </ul>
+    <div class="ui-navbar-actions">
+      <a class="ui-button ui-sm" href="/login">Sign in</a>
+    </div>
+  </div>
+</nav>
+```
+
+### ui-navigation-menu, ui-navigation-list, ui-navigation-item, ui-navigation-trigger, ui-navigation-link, ui-navigation-content, ui-navigation-viewport, ui-navigation-indicator
+A horizontal nav whose items open anchored flyout panels — the Radix NavigationMenu / shadcn navigation-menu composite. ui-navbar stays the page header that can hold it; ui-menu stays the plain dropdown list. The parts carry no behaviour: open/close, the roving tabindex and keyboard handling are the library's.
+```html
+<nav class="ui-navigation-menu" aria-label="Main">
+  <ul class="ui-navigation-list">
+    <li class="ui-navigation-item">
+      <button class="ui-navigation-trigger" aria-expanded="true">Products</button>
+      <div class="ui-navigation-content" data-state="open">
+        <a class="ui-navigation-link" href="/a">Feature A</a>
+      </div>
+    </li>
+    <li class="ui-navigation-item"><a class="ui-navigation-link" href="/docs" aria-current="page">Docs</a></li>
+  </ul>
+  <div class="ui-navigation-indicator" data-state="visible"></div>
+  <div class="ui-navigation-viewport" data-state="open"></div>
+</nav>
+```
+
+### ui-scroll-area
+A bounded scroll container with slim, themed scrollbars. It is a scroll region: give it a label and make it focusable, because a keyboard user can only scroll what they can focus.
+```html
+<div class="ui-scroll-area" role="region" aria-label="Release notes" tabindex="0" data-hints style="max-height: 9rem">
+  <p>Version 2.4 adds scheduled exports and a faster search index.</p>
+  <p>Version 2.3 fixes the invoice totals for multi-currency accounts.</p>
+  <p>Version 2.2 introduces keyboard shortcuts for the editor.</p>
+  <p>Version 2.1 improves table sorting on touch devices.</p>
+</div>
+```
+
+### ui-aspect-ratio
+A box that holds one ratio and crops, or contains, the media inside it.
+```html
+<div class="ui-aspect-ratio" style="--ui-aspect-ratio: 4 / 3; max-width: 20rem">
+  <svg viewBox="0 0 4 3" role="img" aria-label="Placeholder landscape" preserveAspectRatio="xMidYMid slice">
+    <rect width="4" height="3" fill="#6b7280" />
+    <circle cx="3" cy="0.9" r="0.45" fill="#fbbf24" />
+    <path d="M0 3 L1.4 1.7 L2.5 2.6 L3.2 2.0 L4 3 Z" fill="#374151" />
+  </svg>
+</div>
+```
+
+### ui-carousel, ui-carousel-track, ui-carousel-slide, ui-carousel-prev, ui-carousel-next, ui-carousel-dots, ui-carousel-dot
+A horizontal scroll-snap carousel. The track is a native scroller, so trackpads, touch, the scrollbar and the keyboard all work with no script. Controls and dots are optional and wired by you.
+```html
+<section class="ui-carousel" role="region" aria-roledescription="carousel" aria-label="Featured">
+  <div class="ui-carousel-track" tabindex="0" aria-label="Featured slides">
+    <div class="ui-carousel-slide" role="group" aria-roledescription="slide" aria-label="1 of 3">
+      <div class="ui-aspect-ratio"><svg viewBox="0 0 4 3" role="img" aria-label="Harbour"><rect width="4" height="3" fill="#0e7490" /></svg></div>
+    </div>
+    <div class="ui-carousel-slide" role="group" aria-roledescription="slide" aria-label="2 of 3">
+      <div class="ui-aspect-ratio"><svg viewBox="0 0 4 3" role="img" aria-label="Market"><rect width="4" height="3" fill="#b45309" /></svg></div>
+    </div>
+    <div class="ui-carousel-slide" role="group" aria-roledescription="slide" aria-label="3 of 3">
+      <div class="ui-aspect-ratio"><svg viewBox="0 0 4 3" role="img" aria-label="Forest"><rect width="4" height="3" fill="#166534" /></svg></div>
+    </div>
+  </div>
+  <button class="ui-carousel-prev" type="button" aria-label="Previous slide">&lsaquo;</button>
+  <button class="ui-carousel-next" type="button" aria-label="Next slide">&rsaquo;</button>
+  <div class="ui-carousel-dots">
+    <button class="ui-carousel-dot" type="button" aria-label="Show slide 1" aria-current="true"></button>
+    <button class="ui-carousel-dot" type="button" aria-label="Show slide 2"></button>
+    <button class="ui-carousel-dot" type="button" aria-label="Show slide 3"></button>
+  </div>
+</section>
+```
+
+### ui-menubar, ui-menubar-trigger
+A horizontal application menu bar. Each trigger opens a panel made of the dropdown parts, so panels use ui-dropdown, ui-menu and ui-menu-item exactly as described above. Uniskin ships no JavaScript: the menubar's keyboard behaviour is yours, or a headless library's.
+```html
+<div class="ui-menubar" role="menubar" aria-label="Application">
+  <div class="ui-dropdown" role="none">
+    <button class="ui-menubar-trigger" role="menuitem" aria-haspopup="menu" aria-expanded="false">File</button>
+    <div class="ui-menu" role="menu" aria-label="File">
+      <button class="ui-menu-item" role="menuitem">New</button>
+      <button class="ui-menu-item" role="menuitem">Open</button>
+      <hr class="ui-menu-separator" role="separator">
+      <button class="ui-menu-item" role="menuitem">Save</button>
+    </div>
+  </div>
+  <div class="ui-dropdown" role="none">
+    <button class="ui-menubar-trigger" role="menuitem" aria-haspopup="menu" aria-expanded="false">Edit</button>
+    <div class="ui-menu" role="menu" aria-label="Edit">
+      <button class="ui-menu-item" role="menuitem">Undo</button>
+      <button class="ui-menu-item ui-disabled" role="menuitem" aria-disabled="true">Redo</button>
+    </div>
+  </div>
+  <hr class="ui-menu-separator" role="separator" aria-orientation="vertical">
+  <button class="ui-menubar-trigger" role="menuitem">Help</button>
+</div>
+```
+
+### ui-avatar
+A circle holding initials, an icon or an <img>.
+```html
+<span class="ui-avatar" role="img" aria-label="Ada Lovelace">AL</span>
+<span class="ui-avatar ui-lg ui-primary" role="img" aria-label="Grace Hopper">GH</span>
+<span class="ui-avatar ui-soft ui-success" role="img" aria-label="Linus">LT</span>
+```
+
+### ui-skeleton, ui-skeleton-text, ui-skeleton-circle
+A CSS-only placeholder for content that has not arrived yet. ui-skeleton is the rectangular block, ui-skeleton-text is a line-height-tall text line, and ui-skeleton-circle is an avatar-shaped circle. Each has a muted surface, a neutral border and a gradient shimmer.
+```html
+<p role="status">Loading inbox…</p>
+<div aria-busy="true">
+  <span class="ui-skeleton-circle" aria-hidden="true"></span>
+  <span class="ui-skeleton-text" aria-hidden="true" style="--ui-skeleton-w: 55%"></span>
+  <span class="ui-skeleton-text ui-sm" aria-hidden="true" style="--ui-skeleton-w: 80%"></span>
+  <span class="ui-skeleton ui-lg" aria-hidden="true"></span>
+</div>
+```
+
+### ui-spinner
+A busy indicator: a ring with a coloured arc that rotates. Use it where ui-loading on a control does not fit, such as a page section or a button label you build yourself.
+```html
+<span class="ui-spinner ui-primary" role="status" aria-label="Loading"></span>
+```
+
+### ui-popover, ui-popover-surface
+A small panel anchored to the button that opens it, built on the native Popover API. The browser provides the top layer, light dismiss (click outside), Escape and focus return, so there is no script. It is the Escape-capable upgrade path for the CSS-only ui-tooltip, and the place for interactive content that a tooltip must not hold.
+```html
+<div class="ui-popover" data-state="open" role="dialog">
+  <p style="margin: 0">Anyone with the link can view.</p>
+</div>
+<div class="ui-popover-surface" role="dialog">
+  <p style="margin: 0">Portaled content skin</p>
+</div>
+```
+
+### ui-hover-card, ui-hover-card-content
+A preview card that opens while its anchor is hovered or holds focus: a profile summary, a product preview. Unlike ui-tooltip it may hold links and buttons, so it is not a tooltip and does not use role="tooltip".
+```html
+<span class="ui-hover-card">
+  <a href="/people/ada">Ada Lovelace</a>
+  <span class="ui-hover-card-content" data-placement="bottom">
+    <strong>Ada Lovelace</strong>
+    <span>Analytical engine notes. Mathematician.</span>
+    <a href="/people/ada/projects">View projects</a>
+  </span>
+</span>
+```
+
+### ui-kbd
+An inline keyboard-key indicator for the native <kbd> element. It uses a monospace face, a muted raised key cap with a slightly heavier bottom edge, a small radius, tight padding and no line wrapping.
+```html
+<p>Press <kbd class="ui-kbd">⌘</kbd> + <kbd class="ui-kbd">K</kbd> to search.</p>
+<p>Small: <kbd class="ui-kbd ui-sm">Esc</kbd>; large: <kbd class="ui-kbd ui-lg">Enter</kbd>.</p>
+```
+
+### ui-separator
+A 1px rule. Horizontal by default; vertical with aria-orientation="vertical" or data-orientation="vertical".
+```html
+<hr class="ui-separator">
+<span class="ui-separator" role="separator" aria-orientation="vertical"></span>
+```
+
+### ui-breadcrumb
+The trail to the current page. Put the class on the <ol> inside a labelled <nav>.
+```html
+<nav aria-label="Breadcrumb">
+  <ol class="ui-breadcrumb">
+    <li><a href="/">Home</a></li>
+    <li><a href="/library">Library</a></li>
+    <li aria-current="page">Reports</li>
+  </ol>
+</nav>
+```
+
+### ui-pagination, ui-pagination-item
+A row of page links. Put the class on the <ul>; items go on the links.
+```html
+<nav aria-label="Pagination">
+  <ul class="ui-pagination ui-primary">
+    <li><button class="ui-pagination-item" disabled>Prev</button></li>
+    <li><a class="ui-pagination-item" href="?p=1" aria-current="page">1</a></li>
+    <li><a class="ui-pagination-item" href="?p=2">2</a></li>
+    <li><span class="ui-pagination-item ui-disabled" aria-hidden="true">&hellip;</span></li>
+    <li><a class="ui-pagination-item" href="?p=12">Next</a></li>
+  </ul>
+</nav>
+```
+
+### ui-slider
+A native <input type="range">, so the keyboard, the value, min, max, step and the accessible role come from the browser.
+```html
+<input class="ui-slider ui-primary" type="range" min="0" max="100" value="40"
+       aria-label="Volume" style="--ui-slider-fill: 40%">
+```
+
+### ui-command, ui-command-input, ui-command-list, ui-command-group, ui-command-heading, ui-command-item, ui-command-shortcut, ui-command-empty
+A command-palette surface: a search row above a scrolling list of grouped commands, with a highlighted item, shortcut hints and an empty state. Uniskin styles the surface only. Filtering, moving the highlight, Enter and Escape belong to your script or a headless library; without them the palette is a static list.
+```html
+<div class="ui-command">
+  <div class="ui-command-input">
+    <input type="text" role="combobox" aria-expanded="true" aria-controls="cmd-list"
+           aria-autocomplete="list" aria-label="Search commands" placeholder="Type a command">
+  </div>
+  <div class="ui-command-list" role="listbox" id="cmd-list" aria-label="Commands">
+    <div class="ui-command-group" role="group" aria-labelledby="cmd-suggest">
+      <div class="ui-command-heading" id="cmd-suggest">Suggestions</div>
+      <button type="button" class="ui-command-item" role="option" aria-selected="true">
+        Open project
+        <span class="ui-command-shortcut"><kbd class="ui-kbd ui-sm">Ctrl</kbd> <kbd class="ui-kbd ui-sm">O</kbd></span>
+      </button>
+      <button type="button" class="ui-command-item" role="option" aria-selected="false">Search files</button>
+    </div>
+    <div class="ui-command-group" role="group" aria-labelledby="cmd-manage">
+      <div class="ui-command-heading" id="cmd-manage">Manage</div>
+      <button type="button" class="ui-command-item ui-danger" role="option" aria-selected="false">Delete project</button>
+    </div>
+  </div>
+  <p class="ui-command-empty" hidden>No commands match.</p>
+</div>
+```
+
+### ui-calendar, ui-calendar-header, ui-calendar-title, ui-calendar-nav, ui-calendar-grid, ui-calendar-day
+A month grid for picking dates. Uniskin draws the grid and every day state; the consumer supplies the month, the dates, the navigation behaviour and the selection. It works on its own as a surface and inside a ui-popover.
+```html
+<div class="ui-calendar ui-primary" role="group" aria-labelledby="cal-title">
+  <div class="ui-calendar-header">
+    <button type="button" class="ui-calendar-nav" aria-label="Previous month"></button>
+    <div class="ui-calendar-title" id="cal-title" aria-live="polite">December 2026</div>
+    <button type="button" class="ui-calendar-nav" data-direction="next" aria-label="Next month"></button>
+  </div>
+  <table class="ui-calendar-grid">
+    <thead>
+      <tr><th scope="col"><abbr title="Monday">Mon</abbr></th><th scope="col"><abbr title="Tuesday">Tue</abbr></th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><button type="button" class="ui-calendar-day" data-outside>30</button></td>
+        <td><button type="button" class="ui-calendar-day" aria-current="date">1</button></td>
+      </tr>
+      <tr>
+        <td><button type="button" class="ui-calendar-day" data-range="start">2</button></td>
+        <td><button type="button" class="ui-calendar-day" data-range="end" aria-pressed="true" data-marker>3</button></td>
+        <td><button type="button" class="ui-calendar-day" disabled>4</button></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+```
+
+### ui-rating, ui-rating-star
+A star control, read-only or interactive. CSS draws the stars; the consumer supplies the value and, for the interactive form, the radios.
+```html
+<span class="ui-rating ui-primary" role="img" aria-label="3.5 out of 5" style="--ui-rating-value: 3.5"></span>
+
+<fieldset class="ui-rating ui-warning">
+  <legend>Rate this course</legend>
+  <label class="ui-rating-star"><input type="radio" name="rate" value="1"><span class="sr-only">1 star</span></label>
+  <label class="ui-rating-star"><input type="radio" name="rate" value="2"><span class="sr-only">2 stars</span></label>
+  <label class="ui-rating-star"><input type="radio" name="rate" value="3" checked><span class="sr-only">3 stars</span></label>
+  <label class="ui-rating-star"><input type="radio" name="rate" value="4"><span class="sr-only">4 stars</span></label>
+  <label class="ui-rating-star"><input type="radio" name="rate" value="5"><span class="sr-only">5 stars</span></label>
+</fieldset>
+```
+
+### ui-tree, ui-tree-group, ui-tree-item
+A nested hierarchy with ARIA tree markup (role="tree", role="group" and role="treeitem"). CSS draws the indentation, the expand chevron, the optional connector lines and the selected item. It uses no JavaScript.
+```html
+<ul class="ui-tree" role="tree" aria-label="Project files" data-connectors>
+  <li role="treeitem" aria-expanded="true">
+    <details open>
+      <summary class="ui-tree-item">src</summary>
+      <ul class="ui-tree-group" role="group">
+        <li role="none"><a class="ui-tree-item ui-active" role="treeitem" aria-selected="true" href="#index">index.ts</a></li>
+        <li role="none"><a class="ui-tree-item ui-disabled" role="treeitem" aria-disabled="true" href="#legacy">legacy.ts</a></li>
+      </ul>
+    </details>
+  </li>
+  <li role="none">
+    <button type="button" class="ui-tree-item" role="treeitem" aria-expanded="false">docs</button>
+    <ul class="ui-tree-group" role="group">
+      <li role="none"><a class="ui-tree-item" role="treeitem" href="#readme">readme.md</a></li>
+    </ul>
+  </li>
+</ul>
+```
+
+### ui-timeline, ui-timeline-item, ui-timeline-marker, ui-timeline-content, ui-timeline-time, ui-timeline-title, ui-timeline-body
+An ordered sequence of events, with a marker, a connector, a time, a title and a body. It is a record of events, not progress: use ui-steps for a process you are moving through.
+```html
+<ol class="ui-timeline ui-sm" aria-label="Order history">
+  <li class="ui-timeline-item">
+    <span class="ui-timeline-marker ui-success" aria-hidden="true"></span>
+    <div class="ui-timeline-content">
+      <time class="ui-timeline-time" datetime="2026-12-01">1 Dec 2026, 09:12</time>
+      <p class="ui-timeline-title">Order placed</p>
+      <p class="ui-timeline-body">Two items, paid by card.</p>
+    </div>
+  </li>
+  <li class="ui-timeline-item">
+    <span class="ui-timeline-marker ui-warning" aria-hidden="true"></span>
+    <div class="ui-timeline-content">
+      <time class="ui-timeline-time" datetime="2026-12-04">4 Dec 2026</time>
+      <p class="ui-timeline-title">Address check needed</p>
+    </div>
+  </li>
+</ol>
+```
+
+### ui-dropzone, ui-dropzone-icon, ui-dropzone-title, ui-dropzone-hint, ui-dropzone-input, ui-dropzone-file
+A file-drop area: a dashed region with an icon, a title and a hint. A native file input fills the region, so it is focusable and opens the picker on click or Enter with no JavaScript. It is not the same as ui-file, which is a plain file input with a styled button and no drop region.
+```html
+<div class="ui-dropzone ui-primary">
+  <span class="ui-dropzone-icon" aria-hidden="true"><!-- icon svg --></span>
+  <p class="ui-dropzone-title" id="drop-title">Drop files here or choose files</p>
+  <p class="ui-dropzone-hint" id="drop-hint">PNG or JPEG, up to 2 MB each</p>
+  <input class="ui-dropzone-input" type="file" multiple aria-labelledby="drop-title" aria-describedby="drop-hint">
+</div>
+<ul>
+  <li class="ui-dropzone-file"><span>logo.png</span><button type="button" class="ui-button ui-ghost ui-sm">Remove</button></li>
+</ul>
+```
+
+### ui-chart-legend, ui-chart-swatch, ui-chart-tooltip
+The pieces around a chart the consumer draws — the plot itself (SVG, canvas or a charting library) is not a component; its series colours are tokens: --ui-chart-1 … --ui-chart-8, plus --ui-chart-muted for a de-emphasised series and --ui-chart-grid for hairline rules. Every adapter carries its own palette and each mark colour is at least 3:1 against the surface in both modes.
+```html
+<div class="ui-chart-legend">
+  <span><i class="ui-chart-swatch"></i> This week</span>
+  <span style="--ui-chart-c:var(--ui-chart-muted)"><i class="ui-chart-swatch"></i> Last week</span>
+  <span style="--ui-chart-c:var(--ui-chart-3)"><i class="ui-chart-swatch" data-shape="circle"></i> Target</span>
+</div>
+
+<div class="ui-chart-tooltip" style="position:static">38 signups — Wed</div>
+```
+
+### ui-table-sort, ui-drag-handle, ui-drop-indicator
+State hooks and drag parts for ui-table. ui-table-sort marks a sortable header cell: it shows a faint up/down hint, an aria-sort value of ascending or descending picks one caret, and the cell gets a hover wash and pointer cursor. data-sticky="column" on ui-table pins the first column while ui-table-wrap scrolls sideways (the header stays sticky on top as before). A selected row (ui-active or aria-selected) now also takes an inline-start bar so the state is not colour alone. data-dragging on a <tr> draws the "lifted" frame above and below the row, ui-drag-handle is the grip-dots control, and ui-drop-indicator is the 2px insertion rule where the row will land — on a <tr> it collapses the cells to the rule.
+```html
+<div class="ui-table-wrap" role="region" aria-label="Sprint board" tabindex="0">
+  <table class="ui-table" data-sticky="column">
+    <thead>
+      <tr><th scope="col" class="ui-table-sort" aria-sort="ascending">Task</th>
+          <th scope="col" class="ui-table-sort" aria-sort="none">Owner</th>
+          <th scope="col" class="ui-table-sort" aria-sort="descending">Points</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Auth tokens</td><td>Rin</td><td>5</td></tr>
+      <tr aria-selected="true"><td>Batch import</td><td>Ayo</td><td>8</td></tr>
+      <tr class="ui-drop-indicator"><td colspan="3"></td></tr>
+      <tr data-dragging>
+        <td><button type="button" class="ui-drag-handle" aria-label="Reorder row"></button></td>
+        <td>Cache warmup</td><td>Mei</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+```
+
+### ui-editor, ui-editor-toolbar, ui-editor-button, ui-editor-separator, ui-editor-content
+The frame, toolbar, command buttons and editable region of a rich-text editor. Uniskin styles the parts and never ships editor logic: the consumer supplies the editable element (a contenteditable region or any editor library's root), the commands and the selection handling.
+```html
+<div class="ui-editor">
+  <div class="ui-editor-toolbar" role="toolbar" aria-label="Formatting">
+    <button type="button" class="ui-editor-button" aria-pressed="true" aria-label="Bold">
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 4h8a4 4 0 0 1 0 8H6zM6 12h9a4 4 0 0 1 0 8H6z"/></svg>
+    </button>
+    <button type="button" class="ui-editor-button" aria-pressed="false" aria-label="Italic">
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 4h-9M14 20H5M15 4 9 20"/></svg>
+    </button>
+    <div class="ui-editor-separator" role="separator" aria-orientation="vertical"></div>
+    <button type="button" class="ui-editor-button" aria-label="Undo" disabled>
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>
+    </button>
+  </div>
+  <div class="ui-editor-content" contenteditable="true" role="textbox" aria-multiline="true"
+       aria-label="Article body" data-placeholder="Start writing…"></div>
+</div>
+```
+
+### ui-prose
+Typography for rich content: the output of an editor, or an article body. Headings h1 to h6, paragraphs, nested lists, task lists, block quotes, inline and block code, rules, links, tables, images and figures all take the skin's tokens, so dark mode follows the skin without a variant.
+```html
+<article class="ui-prose">
+  <h2>Release notes</h2>
+  <p>Read the <a href="#changes">full changelog</a> before upgrading.</p>
+  <ul>
+    <li>Faster rendering</li>
+    <li>Nested lists
+      <ul><li>Second level</li></ul>
+    </li>
+  </ul>
+  <ul>
+    <li><input type="checkbox" checked disabled> Migrate the config</li>
+    <li><input type="checkbox" disabled> Update the theme</li>
+  </ul>
+  <blockquote><p>Measure first, then optimise.</p></blockquote>
+  <pre><code>npm install uniskin</code></pre>
+</article>
+```
+
+### ui-time-picker, ui-time-picker-column, ui-time-picker-option
+A scrollable spinner for picking a time of day: one column per field (hour, minute, and a period for 12-hour time), each a list of rows that snaps to the middle. Uniskin draws the columns, the rows and the selected and disabled rows; the consumer supplies the values, the scrolling and the keyboard. It works on its own and inside a ui-popover.
+```html
+<div class="ui-time-picker" role="group" aria-label="Time, 12-hour">
+  <div class="ui-time-picker-column" role="listbox" tabindex="0" aria-label="Hour" aria-activedescendant="tp-h-3">
+    <div class="ui-time-picker-option" role="option" id="tp-h-2" aria-selected="false">2</div>
+    <div class="ui-time-picker-option" role="option" id="tp-h-3" aria-selected="true">3</div>
+    <div class="ui-time-picker-option" role="option" id="tp-h-4" aria-selected="false" aria-disabled="true">4</div>
+  </div>
+  <div class="ui-time-picker-column" role="listbox" tabindex="0" aria-label="Minute">
+    <div class="ui-time-picker-option" role="option" id="tp-m-00" aria-selected="true">00</div>
+    <div class="ui-time-picker-option" role="option" id="tp-m-15" aria-selected="false">15</div>
+  </div>
+  <div class="ui-time-picker-column" role="listbox" tabindex="0" aria-label="AM or PM">
+    <div class="ui-time-picker-option" role="option" id="tp-p-am" aria-selected="false">AM</div>
+    <div class="ui-time-picker-option" role="option" id="tp-p-pm" aria-selected="true">PM</div>
+  </div>
+</div>
+```
+
+### ui-calendar-select
+A compact <select> for jumping to a month or a year from the calendar header. It is styled to match the calendar and sized by it, so it sits in the header beside the navigation buttons.
+```html
+<div class="ui-calendar-header">
+  <button type="button" class="ui-calendar-nav" aria-label="Previous month"></button>
+  <select class="ui-calendar-select" aria-label="Month">
+    <option>November</option>
+    <option selected>December</option>
+  </select>
+  <select class="ui-calendar-select" aria-label="Year">
+    <option>2025</option>
+    <option selected>2026</option>
+  </select>
+  <button type="button" class="ui-calendar-nav" data-direction="next" aria-label="Next month"></button>
+</div>
+```
+
+### ui-calendar-footer
+A row under the grid for the actions a date picker usually offers: Today, Clear and Done. A top rule separates it from the days.
+```html
+<div class="ui-calendar-footer">
+  <button type="button" class="ui-button ui-ghost ui-sm">Today</button>
+  <button type="button" class="ui-button ui-ghost ui-sm">Clear</button>
+  <button type="button" class="ui-button ui-primary ui-sm">Done</button>
+</div>
+```
+
+### ui-resizable, ui-resizable-panel, ui-resizable-handle
+A split view: ui-resizable lays panels on the inline axis by default, or on the block axis with data-orientation="vertical". Each panel takes the space you give it (--ui-resizable-size on the panel, usually a flex basis), and the handle sits between them. Uniskin paints a 1px line inside a hit area of at least 24px; it does not resize anything for you.
+```html
+<div class="ui-resizable ui-outline ui-sm" data-orientation="horizontal"
+     style="--ui-resizable-min: 6rem; --ui-resizable-max: 24rem">
+  <div class="ui-resizable-panel" id="details" style="--ui-resizable-size: 38%">
+    Details
+  </div>
+  <div class="ui-resizable-handle" role="separator" aria-orientation="vertical"
+       aria-label="Resize details" aria-controls="details" aria-valuemin="20"
+       aria-valuemax="80" aria-valuenow="38" tabindex="0" data-grip></div>
+  <div class="ui-resizable-panel" style="--ui-resizable-size: 62%">
+    Preview
+  </div>
+</div>
+```
+
+### ui-tag, ui-tag-remove
+A removable chip for a selected value, an active filter or a label. The chip is a <span>; the remove control is a real <button> inside it, so it is reachable by keyboard and announced as a button. Tags are not focusable themselves.
+```html
+<span class="ui-tag ui-primary">
+  Design
+  <button type="button" class="ui-tag-remove" aria-label="Remove Design">
+    <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 4l8 8M12 4l-8 8"/></svg>
+  </button>
+</span>
+```
+
+### ui-combobox, ui-combobox-input, ui-combobox-trigger, ui-combobox-clear, ui-combobox-list, ui-combobox-option, ui-combobox-group, ui-combobox-heading, ui-combobox-empty
+A searchable select: a text field that filters a popup of options. It is the field, so it takes the look and states of ui-select, and the popup takes the look of ui-command. Multi-select puts ui-tag chips inside the field, before the input, and they wrap with it.
+```html
+<div class="ui-field">
+  <label class="ui-field-label" id="city-label" for="city">City</label>
+  <div class="ui-combobox">
+    <input class="ui-combobox-input" id="city" type="text" role="combobox"
+           aria-labelledby="city-label" aria-expanded="false" aria-controls="city-list"
+           aria-autocomplete="list" autocomplete="off">
+    <button type="button" class="ui-combobox-clear" aria-label="Clear city" hidden>
+      <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 4l8 8M12 4l-8 8"/></svg>
+    </button>
+    <button type="button" class="ui-combobox-trigger" aria-label="Show cities" aria-expanded="false"
+            aria-controls="city-list">
+      <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 6l4 4 4-4"/></svg>
+    </button>
+    <div class="ui-combobox-list" tabindex="0">
+      <div role="listbox" id="city-list" aria-labelledby="city-label">
+        <div class="ui-combobox-group" role="group" aria-labelledby="city-eu">
+          <div class="ui-combobox-heading" id="city-eu">Europe</div>
+          <div class="ui-combobox-option" role="option" id="city-1" aria-selected="false">Lisbon</div>
+          <div class="ui-combobox-option" role="option" id="city-2" aria-selected="true">
+            Porto
+            <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 8.5l3 3 7-7"/></svg>
+          </div>
+        </div>
+      </div>
+      <p class="ui-combobox-empty" hidden>No city matches.</p>    </div>
+  </div>
+</div>
+```
+
+### ui-input-otp, ui-input-otp-slot, ui-input-otp-separator
+A one-time-code field: a row of joined single-character cells, like ui-input-group children. Each cell is a real <input> (or a headless OTP input that renders these classes), so typing, paste and the keyboard are native.
+```html
+<div role="group" class="ui-input-otp" aria-label="Verification code">
+  <input class="ui-input-otp-slot" inputmode="numeric" maxlength="1" value="4" aria-label="Digit 1">
+  <input class="ui-input-otp-slot" inputmode="numeric" maxlength="1" value="8" aria-label="Digit 2">
+  <input class="ui-input-otp-slot" inputmode="numeric" maxlength="1" aria-label="Digit 3">
+  <span class="ui-input-otp-separator" aria-hidden="true"></span>
+  <input class="ui-input-otp-slot" inputmode="numeric" maxlength="1" aria-label="Digit 4">
+  <input class="ui-input-otp-slot" inputmode="numeric" maxlength="1" aria-label="Digit 5">
+  <input class="ui-input-otp-slot" inputmode="numeric" maxlength="1" aria-label="Digit 6">
+</div>
+```
+
+### ui-sidebar, ui-sidebar-inset, ui-sidebar-header, ui-sidebar-footer, ui-sidebar-group, ui-sidebar-label
+An app-shell side panel: a full-height column with its own surface and a hairline to the content, docked to the inline start (or the end with data-placement="end"). It owns layout and look only — collapsing, off-canvas behaviour and routing stay with the consumer.
+```html
+<div style="display: flex; min-height: 100vh">
+  <nav class="ui-sidebar" aria-label="App">
+    <div class="ui-sidebar-header">
+      <a class="ui-navbar-brand" href="/">Acme</a>
+    </div>
+    <div class="ui-sidebar-group">
+      <div class="ui-sidebar-label">Workspace</div>
+      <a class="ui-navbar-link" href="/dash" aria-current="page">Dashboard</a>
+      <a class="ui-navbar-link" href="/reports">Reports</a>
+      <a class="ui-navbar-link" href="/settings">Settings</a>
+    </div>
+    <div class="ui-sidebar-footer">
+      <a class="ui-navbar-link" href="/help">Help</a>
+    </div>
+  </nav>
+  <main class="ui-sidebar-inset">
+    Content
+  </main>
+</div>
+```

@@ -86,7 +86,7 @@ built-in adapters restyle it and declare every component and every modifier
 (`checkAdapter` reports 788 of 788); where the default look already fits a
 skin, the adapter declares the slot and leaves it as it is.
 Per-component markup, modifiers, native-attribute equivalents and accessibility notes: [docs/vocabulary.md](docs/vocabulary.md).
-Coding assistants can read a compact version at [/llms.txt](https://uniskin-css.vercel.app/llms.txt) once the site is next deployed.
+Coding assistants can read a compact version in this repo at [llms.txt](llms.txt) (generated — see `pnpm generate:llms`) or at [/llms.txt](https://uniskin-css.vercel.app/llms.txt) on the deployed site.
 The same screen in HTML, React, Vue and Svelte: [docs/frameworks](docs/frameworks/README.md).
 
 Notes:
