@@ -162,6 +162,9 @@ export function documentedClasses(markdown: string): string[] {
 }
 
 export function buildExamples(markdown: string): Example[] {
+  /* Checked out with core.autocrlf=true the doc arrives CRLF; the fences
+     and tables below match \n only. */
+  markdown = markdown.replaceAll("\r\n", "\n");
   const examples: Example[] = [];
 
   /* Only the "## Components" regions — later `### ui-…` headings under

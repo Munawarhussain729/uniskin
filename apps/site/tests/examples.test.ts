@@ -51,6 +51,11 @@ describe("components section examples", () => {
     expect(bad.map((e) => e.id)).toEqual([]);
   });
 
+  it("parses the same examples when the doc has CRLF line endings", () => {
+    const crlf = buildExamples(doc.replaceAll("\n", "\r\n"));
+    expect(crlf.map((e) => e.id)).toEqual(examples.map((e) => e.id));
+  });
+
   it("lays button, input, list and stat examples out as composite examples", () => {
     expect(examples.find((e) => e.id === "button-group")?.layout).toBe("block");
     expect(examples.find((e) => e.id === "input-group")?.layout).toBe("block");
