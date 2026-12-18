@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { INTENTS, SIZES, STATES, STYLES, VOCABULARY } from "../src/types.js";
+import { checkAdapter } from "../src/conformance.js";
 
 const PREFIX = "ui";
 
@@ -48,5 +49,26 @@ describe("documented hooks", () => {
     const hooks = new Set([...src.matchAll(/var\((--ui-[a-z0-9-]+),/g)].map((m) => m[1]!));
     const undocumented = [...hooks].filter((h) => !INTERNAL.test(h) && !docs.includes(h)).sort();
     expect(undocumented, "hooks the theme reads but no doc mentions").toEqual([]);
+  });
+});
+
+describe("README.md vocabulary summary", () => {
+  const readme = readFileSync(resolve(process.cwd(), "../../README.md"), "utf8");
+
+  it("labels the vocabulary with the version from docs/vocabulary.md", () => {
+    const docVersion = doc.match(/vocabulary (v[\d.]+)/)?.[1];
+    const readmeVersion = readme.match(/## Vocabulary \((v[\d.]+)\)/)?.[1];
+    expect(docVersion).toBeTruthy();
+    expect(readmeVersion).toBe(docVersion);
+  });
+
+  it("reports the real checkAdapter total", () => {
+    const total = checkAdapter({ name: "empty" }).total;
+    expect(readme).toContain(`${total} of ${total}`);
+  });
+
+  it("lists every vocabulary class in the component table", () => {
+    const missing = VOCABULARY.filter((n) => !readme.includes(`\`ui-${n}\``));
+    expect(missing.sort()).toEqual([]);
   });
 });
