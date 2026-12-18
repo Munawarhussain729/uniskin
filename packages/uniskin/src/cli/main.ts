@@ -57,8 +57,11 @@ export function realIo(): Io {
     log: (m) => console.log(m),
     error: (m) => console.error(m),
     select: process.stdin.isTTY ? (question, choices) => promptSelect(question, choices) : undefined,
+    /* Node resolves .cmd/.bat package managers via PATHEXT and runs them
+       through cmd.exe with escaped arguments on Windows, so no shell is
+       needed and future user-influenced args cannot reach one. */
     run: (command, args, cwd) =>
-      spawnSync(command, args, { cwd, stdio: "inherit", shell: process.platform === "win32" }).status ?? 1,
+      spawnSync(command, args, { cwd, stdio: "inherit" }).status ?? 1,
   };
 }
 
