@@ -52,7 +52,9 @@ describe("components section examples", () => {
   });
 
   it("parses the same examples when the doc has CRLF line endings", () => {
-    const crlf = buildExamples(doc.replaceAll("\n", "\r\n"));
+    /* On a Windows checkout `doc` is already CRLF — normalize first so the
+       synthesized input is exactly \r\n, not \r\r\n. */
+    const crlf = buildExamples(doc.replaceAll("\r\n", "\n").replaceAll("\n", "\r\n"));
     expect(crlf.map((e) => e.id)).toEqual(examples.map((e) => e.id));
   });
 
