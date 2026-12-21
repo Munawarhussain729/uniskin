@@ -412,6 +412,43 @@ describe("snippets", () => {
   });
 });
 
+describe("check", () => {
+  it("passes valid markup and reports unknown, unsupported and stray classes", async () => {
+    mkdirSync(path.join(root, "src"), { recursive: true });
+    writeFileSync(
+      path.join(root, "src", "ok.html"),
+      '<button class="ui-button ui-primary ui-outline ui-sm">Save</button>\n' +
+        '<input class="ui-input ui-lg" />\n',
+    );
+    writeFileSync(
+      path.join(root, "src", "bad.tsx"),
+      'export const a = <div className="ui-field ui-lg" />;\n' +
+        'export const b = <div className="ui-bogus" />;\n' +
+        'export const c = <div className="ui-sm" />;\n',
+    );
+    const h = harness();
+    expect(await main(["check", "src"], h.io, root)).toBe(1);
+    const out = h.out.join("\n");
+    expect(out).toContain('src/bad.tsx:1: "ui-lg" is not supported by ui-field');
+    expect(out).toContain('src/bad.tsx:2: unknown class "ui-bogus"');
+    expect(out).toContain("src/bad.tsx:3: ui-sm used without a ui-* component class");
+    expect(out).not.toMatch(/src\/ok\.html/);
+  });
+
+  it("is clean on valid markup and honours --allow and --prefix", async () => {
+    mkdirSync(path.join(root, "src"), { recursive: true });
+    writeFileSync(path.join(root, "src", "a.html"), '<span class="ui-badge ui-save">x</span>\n');
+    const h = harness();
+    expect(await main(["check", "src", "--allow", "ui-save"], h.io, root)).toBe(0);
+    expect(h.out.join("\n")).toContain("clean");
+
+    writeFileSync(path.join(root, "src", "b.html"), '<i class="uk-bogus">x</i>\n');
+    const h2 = harness();
+    expect(await main(["check", "src/b.html", "--prefix", "uk"], h2.io, root)).toBe(1);
+    expect(h2.out.join("\n")).toContain('unknown class "uk-bogus"');
+  });
+});
+
 describe("init: --primary", () => {
   it("writes the options into the @plugin block", async () => {
     const css = project(root);

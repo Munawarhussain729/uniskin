@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { createInterface } from "node:readline/promises";
 import { parseArgs } from "node:util";
 import { add } from "./add.js";
+import { check } from "./check.js";
 import { CliError, init, type Io } from "./init.js";
 import { newAdapter } from "./new-adapter.js";
 import { snippets } from "./snippets.js";
@@ -15,11 +16,13 @@ Usage:
   uniskin add <component> [--jsx]
   uniskin add --list
   uniskin snippets [--stdout]
+  uniskin check [paths...] [--prefix ui] [--allow ui-save,...]
 
 init         Install packages and add the @plugin line to your Tailwind CSS.
 new-adapter  Scaffold uniskin-adapter-<name>/ (or <name>.js with --file).
 add          Print a component's documented markup (docs/vocabulary.md).
 snippets     Write .vscode/uniskin.code-snippets for editor completions.
+check        Report ui-* classes that don't exist or a component can't take.
 `;
 
 function ownVersion(): string {
@@ -89,6 +92,8 @@ export async function main(argv: string[], io: Io = realIo(), cwd = process.cwd(
         list: { type: "boolean" },
         jsx: { type: "boolean" },
         stdout: { type: "boolean" },
+        prefix: { type: "string" },
+        allow: { type: "string" },
         help: { type: "boolean", short: "h" },
       },
     });
@@ -122,6 +127,12 @@ export async function main(argv: string[], io: Io = realIo(), cwd = process.cwd(
     if (command === "snippets") {
       if (rest.length) throw new CliError("Usage: uniskin snippets [--stdout]");
       return snippets({ cwd, stdout: values.stdout }, io);
+    }
+    if (command === "check") {
+      return check(
+        { cwd, paths: rest, prefix: values.prefix, allow: values.allow?.split(",").filter(Boolean) },
+        io,
+      );
     }
     throw new CliError(`Unknown command "${command}".\n\n${HELP}`);
   } catch (e) {

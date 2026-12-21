@@ -78,6 +78,27 @@ file is workspace-level — VS Code picks it up automatically. Existing files
 are never overwritten; `--stdout` prints the JSON instead (useful for other
 editors or piping).
 
+## `uniskin check [paths...]`
+
+Scans `class`/`className` attributes (and the `{`…`}` forms) in markup and
+source files for `ui-*` mistakes:
+
+- classes that don't exist in the vocabulary (typos like `ui-primmary`);
+- modifiers a component can't take (`ui-lg` on `ui-field`, `ui-loading` on
+  `ui-table-sort`) — checked against the coverage matrix;
+- modifier classes with no component class on the same element.
+
+Exits 1 when any problem is found, so it can run in CI. Flags:
+
+- `paths`: files or directories (default: the current directory, recursively;
+  `node_modules`, `dist`, build output and dot-directories are skipped).
+- `--prefix <p>`: a custom class prefix (default `ui`).
+- `--allow <cls,...>`: extra class names to accept, e.g. adapter variant
+  classes like `ui-save`.
+
+Note: the scan covers `class`/`className` attributes — classes assembled in
+helpers (`cx("ui-button", …)`) are not visible to it.
+
 ## `uniskin new-adapter <name>`
 
 Scaffolds `uniskin-adapter-<name>/` (a leading `uniskin-adapter-` in the name
