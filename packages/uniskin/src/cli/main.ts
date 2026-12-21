@@ -2,17 +2,27 @@ import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { createInterface } from "node:readline/promises";
 import { parseArgs } from "node:util";
+import { add } from "./add.js";
+import { check } from "./check.js";
 import { CliError, init, type Io } from "./init.js";
 import { newAdapter } from "./new-adapter.js";
+import { snippets } from "./snippets.js";
 
 const HELP = `uniskin - set up the Uniskin Tailwind v4 plugin
 
 Usage:
   uniskin init [--adapter default|shadcn|daisyui|bootstrap|flowbite|radix] [--primary <color>] [--primary-foreground <color>] [--css <path>] [--yes] [--dry-run]
   uniskin new-adapter <name> [--file]
+  uniskin add <component> [--jsx]
+  uniskin add --list
+  uniskin snippets [--stdout]
+  uniskin check [paths...] [--prefix ui] [--allow ui-save,...]
 
 init         Install packages and add the @plugin line to your Tailwind CSS.
 new-adapter  Scaffold uniskin-adapter-<name>/ (or <name>.js with --file).
+add          Print a component's documented markup (docs/vocabulary.md).
+snippets     Write .vscode/uniskin.code-snippets for editor completions.
+check        Report ui-* classes that don't exist or a component can't take.
 `;
 
 function ownVersion(): string {
@@ -79,6 +89,11 @@ export async function main(argv: string[], io: Io = realIo(), cwd = process.cwd(
         yes: { type: "boolean", short: "y" },
         "dry-run": { type: "boolean" },
         file: { type: "boolean" },
+        list: { type: "boolean" },
+        jsx: { type: "boolean" },
+        stdout: { type: "boolean" },
+        prefix: { type: "string" },
+        allow: { type: "string" },
         help: { type: "boolean", short: "h" },
       },
     });
@@ -104,6 +119,20 @@ export async function main(argv: string[], io: Io = realIo(), cwd = process.cwd(
     if (command === "new-adapter") {
       if (rest.length !== 1) throw new CliError("Usage: uniskin new-adapter <name> [--file]");
       return newAdapter({ cwd, name: rest[0]!, file: values.file, uniskinVersion: ownVersion() }, io);
+    }
+    if (command === "add") {
+      if (rest.length > 1) throw new CliError("Usage: uniskin add <component> [--jsx]");
+      return add(rest[0], { list: values.list, jsx: values.jsx }, io);
+    }
+    if (command === "snippets") {
+      if (rest.length) throw new CliError("Usage: uniskin snippets [--stdout]");
+      return snippets({ cwd, stdout: values.stdout }, io);
+    }
+    if (command === "check") {
+      return check(
+        { cwd, paths: rest, prefix: values.prefix, allow: values.allow?.split(",").filter(Boolean) },
+        io,
+      );
     }
     throw new CliError(`Unknown command "${command}".\n\n${HELP}`);
   } catch (e) {

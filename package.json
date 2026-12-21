@@ -10,7 +10,8 @@
     "lint": "eslint .",
     "release:smoke": "scripts/release-smoke.sh",
     "typecheck": "pnpm -r typecheck",
-    "generate:llms": "node scripts/generate-llms.mjs"
+    "generate:llms": "node scripts/generate-llms.mjs",
+    "generate:snippets": "node scripts/generate-snippets.mjs"
   },
   "devDependencies": {
     "@changesets/cli": "^3.2.0",

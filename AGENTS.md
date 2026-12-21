@@ -10,7 +10,8 @@ frozen; breaking them needs 2.0 (`docs/stability.md`).
 - `packages/uniskin` — core plugin, default theme, adapter interface, CLI
 - `packages/adapter-{shadcn,daisyui,bootstrap,flowbite,radix}` — the five
   published adapters, released as a fixed group
-- `packages/react` — experimental wrappers, not published
+- `packages/react` — experimental wrappers, published as 0.x (outside the
+  1.x stability promise)
 - `apps/playground` — Vitest + Playwright e2e suite and manual demo
 - `apps/site` — docs site + skin builder
 - `docs/` — guides, decisions (`docs/decisions/`), QA notes
@@ -26,7 +27,10 @@ frozen; breaking them needs 2.0 (`docs/stability.md`).
   `apps/site/src/llms.ts` then run `pnpm generate:llms`; never hand-edit.
 - When adding a component you must update all of: `types.ts`,
   `coverage.ts`, `docs/vocabulary.md`, `apps/playground/tests/skin-helpers.ts`,
-  the five adapters' `components` blocks, and regenerate `llms.txt`.
+  the five adapters' `components` blocks, and regenerate `llms.txt`
+  (`pnpm generate:llms`) plus the CLI snippet table (`pnpm generate:snippets`
+  → `packages/uniskin/src/cli/snippets.generated.ts`, generated — never
+  hand-edit).
   Tests in `packages/uniskin/test/` and `apps/site/tests/` fail on drift.
 
 ## Build and test order matters

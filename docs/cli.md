@@ -7,6 +7,7 @@ the Tailwind plugin entry: importing `uniskin` in your CSS never loads it.
 ```sh
 npx uniskin init
 npx uniskin new-adapter <name>
+npx uniskin add <component>
 ```
 
 ## `uniskin init`
@@ -58,6 +59,50 @@ Without a TTY, `--adapter` or `--yes` is required.
 reports that and exits without installing or editing anything, even when you
 request a different adapter: change an existing adapter by editing the line.
 If install fails, the stylesheet is not touched.
+
+## `uniskin add <component>`
+
+Prints the documented markup for a component — the same snippet shown on the
+docs site, extracted from [vocabulary.md](./vocabulary.md) — as a starting
+point you paste into your markup or pipe into a file:
+
+```sh
+uniskin add combobox > src/components/combobox.html
+```
+
+- `uniskin add --list` prints every snippet id with its classes.
+- The name works with or without the `ui-` prefix (`uniskin add modal` or
+  `uniskin add ui-modal`).
+- `--jsx` rewrites `class`/`for` to `className`/`htmlFor`.
+
+## `uniskin snippets`
+
+Writes `.vscode/uniskin.code-snippets`: one editor snippet per component, so
+typing `ui-button` in a workspace file expands to the documented markup. The
+file is workspace-level — VS Code picks it up automatically. Existing files
+are never overwritten; `--stdout` prints the JSON instead (useful for other
+editors or piping).
+
+## `uniskin check [paths...]`
+
+Scans `class`/`className` attributes (and the `{`…`}` forms) in markup and
+source files for `ui-*` mistakes:
+
+- classes that don't exist in the vocabulary (typos like `ui-primmary`);
+- modifiers a component can't take (`ui-lg` on `ui-field`, `ui-loading` on
+  `ui-table-sort`) — checked against the coverage matrix;
+- modifier classes with no component class on the same element.
+
+Exits 1 when any problem is found, so it can run in CI. Flags:
+
+- `paths`: files or directories (default: the current directory, recursively;
+  `node_modules`, `dist`, build output and dot-directories are skipped).
+- `--prefix <p>`: a custom class prefix (default `ui`).
+- `--allow <cls,...>`: extra class names to accept, e.g. adapter variant
+  classes like `ui-save`.
+
+Note: the scan covers `class`/`className` attributes — classes assembled in
+helpers (`cx("ui-button", …)`) are not visible to it.
 
 ## `uniskin new-adapter <name>`
 
