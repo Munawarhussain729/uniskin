@@ -237,6 +237,17 @@ export interface MissingCoverage {
 }
 
 /**
+ * How many documented combinations one {@link MissingCoverage} entry
+ * stands for: a whole missing component counts its base plus every
+ * modifier in the matrix, a partial one counts the listed slots.
+ */
+export function missingSlotCount(m: MissingCoverage): number {
+  if (!m.whole) return m.slots.length;
+  const c = COVERAGE[m.component];
+  return 1 + c.intents.length + c.styles.length + c.sizes.length + c.states.length;
+}
+
+/**
  * What an adapter leaves to the default style, measured against the
  * documented matrix. An intent also counts as covered when the adapter
  * remaps its token (`--ui-primary` ...): the default intent rule picks the

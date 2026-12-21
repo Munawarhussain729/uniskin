@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
-import { missingCoverage } from "./coverage.js";
+import { missingCoverage, missingSlotCount } from "./coverage.js";
 import {
   INTENTS,
   SIZES,
@@ -263,19 +263,20 @@ export function warnUnsupported(adapter: Adapter, opts: WarnOptions = {}): void 
     if (process.env.NODE_ENV === "production") return;
   }
 
-  const missing = missingCoverage(adapter).map((m) =>
-    m.whole ? m.component : `${m.component} (${m.slots.join(", ")})`,
-  );
+  const missing = missingCoverage(adapter);
 
   if (missing.length === 0) return;
   if (debug) {
+    const list = missing.map((m) =>
+      m.whole ? m.component : `${m.component} (${m.slots.join(", ")})`,
+    );
     console.warn(
-      `[uniskin] adapter "${adapter.name}" does not define: ${missing.join(", ")}\n` +
+      `[uniskin] adapter "${adapter.name}" does not define: ${list.join(", ")}\n` +
         `          → falling back to the default style for these.`,
     );
     return;
   }
-  const count = missing.reduce((n, m) => n + (m.includes("(") ? m.split(",").length : 1), 0);
+  const count = missing.reduce((n, m) => n + missingSlotCount(m), 0);
   console.warn(
     `[uniskin] adapter "${adapter.name}": ${count} modifier combinations fall back to the default style (set debug: true to list them)`,
   );

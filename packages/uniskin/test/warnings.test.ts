@@ -40,6 +40,17 @@ describe("warnUnsupported", () => {
     expect(warn).toHaveBeenCalledTimes(1);
     expect(String(warn.mock.calls[0]![0])).toContain("button (soft)");
   });
+
+  it("counts every combination of a component the adapter omits entirely", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const adapter = conforming();
+    delete adapter.components!.button;
+    warnUnsupported(adapter);
+    const c = COVERAGE.button;
+    const expected = 1 + c.intents.length + c.styles.length + c.sizes.length + c.states.length;
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(String(warn.mock.calls[0]![0])).toContain(`${expected} modifier combinations`);
+  });
 });
 
 describe("unknown slot keys", () => {

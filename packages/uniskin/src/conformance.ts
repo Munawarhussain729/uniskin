@@ -1,4 +1,4 @@
-import { COVERAGE, missingCoverage, type MissingCoverage } from "./coverage.js";
+import { COVERAGE, missingCoverage, missingSlotCount, type MissingCoverage } from "./coverage.js";
 import { unknownSlots } from "./merge.js";
 import { VOCABULARY, type Adapter } from "./types.js";
 
@@ -37,10 +37,7 @@ export function checkAdapter(adapter: Adapter): ConformanceReport {
   }
   const missing = missingCoverage(adapter);
   let gaps = 0;
-  for (const m of missing) {
-    const c = COVERAGE[m.component];
-    gaps += m.whole ? 1 + c.intents.length + c.styles.length + c.sizes.length + c.states.length : m.slots.length;
-  }
+  for (const m of missing) gaps += missingSlotCount(m);
   const unknown = unknownSlots(adapter);
   return {
     adapter: adapter.name,
