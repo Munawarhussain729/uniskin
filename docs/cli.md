@@ -41,6 +41,11 @@ stylesheet.
 Flags:
 
 - `--adapter <default|shadcn|daisyui|bootstrap|flowbite|radix>`: skip the prompt.
+- `--primary <colour>`: add `primary` to the `@plugin` block. The foreground
+  is computed for contrast when `--primary-foreground` is absent, and `init`
+  prints both ratios.
+- `--primary-foreground <colour>`: override the computed text colour on the
+  primary; requires `--primary`.
 - `--css <path>`: the stylesheet to edit.
 - `--yes`, `-y`: never prompt; uses `default` when `--adapter` is absent and
   fails instead of asking which stylesheet to use.

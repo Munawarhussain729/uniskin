@@ -11,7 +11,7 @@
     "test": "vitest run && pnpm run test:e2e",
     "test:unit": "vitest run",
     "test:e2e": "(playwright install chromium --only-shell || playwright install chromium) && playwright test --project=chromium",
-    "test:browsers": "playwright install chromium webkit && playwright test --project=chromium --project=webkit",
+    "test:browsers": "playwright install chromium firefox webkit && playwright test --project=chromium --project=firefox --project=webkit",
     "pretest": "pnpm --filter uniskin --filter @uniskin/shadcn --filter @uniskin/daisyui --filter @uniskin/bootstrap --filter @uniskin/flowbite --filter @uniskin/radix build"
   },
   "dependencies": {

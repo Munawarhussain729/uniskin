@@ -1,9 +1,9 @@
 # Roadmap and release plan
 
-Status: the 1.x line is stable and the 1.4.0 final-component program is
-merged (npm still serves 1.3.0 — publishing is manual). The scope of each
-release was a plan, not a promise; the numbers changed along the way, as
-recorded below.
+Status: the 1.x line is stable. 1.4.0 is versioned on `main` (vocabulary
+v1.41) but not yet published — npm still serves 1.3.0, and publishing is
+manual. The scope of each release was a plan, not a promise; the numbers
+changed along the way, as recorded below.
 
 [ADR-006](decisions/006-after-components.md) Option B (Maintenance) shipped
 in two focused PRs:
@@ -99,6 +99,7 @@ fixed six-package sequence applies from 1.1.0 onward.
 | 1.1.0 | v1.15 | `3000a20` | published |
 | 1.2.0 | v1.19 | `5059320` | published |
 | 1.3.0 | v1.28 | `87fe468` | published |
+| 1.4.0 | v1.41 | TODO: confirm | versioned, not yet published |
 
 Merging a Version Packages PR only versions a release. A GitHub Release
 appears when the tag is pushed, and the tag comes after the npm publish. To
@@ -305,6 +306,22 @@ Exit (met): all nine component groups and the wrap-up PR merged; the
 Version Packages PR was merged, and 1.3.0 was published for all six
 packages, tagged at `87fe468` and smoke-tested against the 1.2.0 upgrade
 path.
+
+### 1.4.0: the headless bridge and remaining components (versioned)
+
+An additive minor release — nothing in the stable surface changes. It fills
+out the vocabulary to v1.41 and makes the classes work with
+headless-library markup (Radix-style `data-*` state attributes and portaled
+content) without giving up the CSS-only contract.
+
+| Area | What shipped |
+|------|--------------|
+| Headless/Radix bridge (v1.41) | `data-state` / `data-highlighted` / `[data-disabled]` bridges to the native state hooks, `ui-tooltip-surface` / `ui-popover-surface` skin-only parts, `ui-progressbar` and the `ui-navigation-menu` family, `:has()`-joined `ui-input-group`, and `ui-*` rules moved into a `@layer uniskin` sublayer so consumer utilities always win. |
+| New components | `ui-scroll-area`, `ui-aspect-ratio`, `ui-carousel`, `ui-menubar` (v1.29); `ui-collapsible`, `ui-hover-card`, `ui-toggle`/`ui-toggle-group`, `ui-command` (v1.32); `ui-calendar`, `ui-rating`, `ui-tree`, `ui-timeline`, `ui-dropzone` (v1.33); `ui-resizable`, `ui-tag`, `ui-combobox` (v1.34); `ui-input-otp` (v1.39); `ui-sidebar` (v1.40); plus `ui-editor`, `ui-prose`, `ui-time-picker` and the chart parts. |
+| Options and theming | `primary` / `primary-foreground` plugin options and `--primary` / `--primary-foreground` on `uniskin init`; `ui-info` and `ui-dark` intents on every coloured component; the adapter `variants` slot; the `data-ui-theme` scoping attribute; the categorical `--ui-chart-*` palette. |
+
+Exit: the Version Packages PR is merged; publish, tag, smoke test and site
+deploy are the remaining manual steps in [releasing.md](releasing.md).
 
 ## Risks
 

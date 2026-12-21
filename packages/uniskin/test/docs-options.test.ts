@@ -30,10 +30,24 @@ function pluginOptionNames(text: string): string[] {
   return names;
 }
 
+/** Option names in backticks in the `**Plugin options**` row of stability.md. */
+function stabilityOptionNames(): string[] {
+  const line = read("docs/stability.md")
+    .split("\n")
+    .find((l) => l.includes("**Plugin options**"));
+  if (!line) throw new Error("Plugin options row not found in docs/stability.md");
+  const names: string[] = [];
+  // `dark` (`"media"`, `"class"`, `false`) — the lookahead after the closing
+  // backtick keeps the quoted values and the `false` literal out.
+  for (const m of line.matchAll(/`([a-z][a-z0-9-]*)`(?=[, ])/g)) names.push(m[1]!);
+  return names;
+}
+
 describe("documented @plugin options", () => {
   it("uses only real UniskinOptions keys", () => {
     const valid = uniskinOptionKeys();
     expect([...valid].sort()).toEqual(["adapter", "dark", "debug", "prefix", "primary", "primary-foreground"]);
+    expect(stabilityOptionNames().sort()).toEqual([...valid].sort());
 
     const docs = [
       "README.md",
