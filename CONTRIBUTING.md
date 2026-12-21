@@ -59,8 +59,8 @@ needed, then runs the Playwright suite (compiled-CSS assertions and axe
 accessibility checks) against a Vite build of the demo. For manual
 poking, `pnpm --filter playground dev` serves the same demo.
 `pnpm --filter site test` is the equivalent for the docs site (unit
-tests plus the builder and home e2e). To run both browser engines
-locally (Chromium and WebKit), run `pnpm --filter site test:browsers`
+tests plus the builder and home e2e). To run all three browser engines
+locally (Chromium, Firefox and WebKit), run `pnpm --filter site test:browsers`
 or `pnpm --filter playground test:browsers`.
 
 ## Changesets (versions and changelogs)
@@ -115,7 +115,7 @@ run `npm publish` or `pnpm publish` from a contribution branch.
   don't let the non-blocking report rot into noise.
 - Don't merge your own PR — a maintainer reviews and merges.
 
-What is planned for each release up to 1.0.0 is in
+Release history and the current plan are in
 [docs/roadmap.md](docs/roadmap.md).
 
 ## Writing an adapter

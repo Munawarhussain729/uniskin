@@ -90,10 +90,10 @@ is being planned so its GITHUB_TOKEN workaround is designed, not patched.
 
 Approved **Option B — Maintenance** on 2026-12-09, split into two focused PRs:
 
-1. **CI browser matrix** (in progress): define `chromium`, `firefox` and
-   `webkit` Playwright projects in `apps/site` and `apps/playground` and add a
-   `browser-matrix` (`webkit`) CI job alongside Chromium in `test`. Firefox is
-   left out of CI for now; its project stays for manual runs.
+1. **CI browser matrix** (done): `chromium`, `firefox` and `webkit`
+   Playwright projects in `apps/site` and `apps/playground`; Chromium runs in
+   the main `test` job and a `browser-matrix` job covers Firefox and WebKit —
+   more coverage than the ADR planned.
 2. **QA screenshot policy** (next PR): stop committing new screenshots to
    `docs/qa/` and `docs/site-qa/`, keep existing historical notes and images
    in-tree without rewriting git history, and attach new visual-QA captures to
