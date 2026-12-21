@@ -7,6 +7,7 @@ the Tailwind plugin entry: importing `uniskin` in your CSS never loads it.
 ```sh
 npx uniskin init
 npx uniskin new-adapter <name>
+npx uniskin add <component>
 ```
 
 ## `uniskin init`
@@ -53,6 +54,21 @@ Without a TTY, `--adapter` or `--yes` is required.
 reports that and exits without installing or editing anything, even when you
 request a different adapter: change an existing adapter by editing the line.
 If install fails, the stylesheet is not touched.
+
+## `uniskin add <component>`
+
+Prints the documented markup for a component — the same snippet shown on the
+docs site, extracted from [vocabulary.md](./vocabulary.md) — as a starting
+point you paste into your markup or pipe into a file:
+
+```sh
+uniskin add combobox > src/components/combobox.html
+```
+
+- `uniskin add --list` prints every snippet id with its classes.
+- The name works with or without the `ui-` prefix (`uniskin add modal` or
+  `uniskin add ui-modal`).
+- `--jsx` rewrites `class`/`for` to `className`/`htmlFor`.
 
 ## `uniskin new-adapter <name>`
 

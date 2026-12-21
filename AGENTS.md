@@ -26,7 +26,10 @@ frozen; breaking them needs 2.0 (`docs/stability.md`).
   `apps/site/src/llms.ts` then run `pnpm generate:llms`; never hand-edit.
 - When adding a component you must update all of: `types.ts`,
   `coverage.ts`, `docs/vocabulary.md`, `apps/playground/tests/skin-helpers.ts`,
-  the five adapters' `components` blocks, and regenerate `llms.txt`.
+  the five adapters' `components` blocks, and regenerate `llms.txt`
+  (`pnpm generate:llms`) plus the CLI snippet table (`pnpm generate:snippets`
+  → `packages/uniskin/src/cli/snippets.generated.ts`, generated — never
+  hand-edit).
   Tests in `packages/uniskin/test/` and `apps/site/tests/` fail on drift.
 
 ## Build and test order matters

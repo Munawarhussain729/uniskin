@@ -352,6 +352,44 @@ describe("cli misc", () => {
   });
 });
 
+describe("add", () => {
+  it("prints a component's documented markup", async () => {
+    const h = harness();
+    expect(await main(["add", "button"], h.io, root)).toBe(0);
+    expect(h.out.join("\n")).toContain('class="ui-button');
+  });
+
+  it("accepts the ui- prefixed name and prints composite parts", async () => {
+    const h = harness();
+    expect(await main(["add", "ui-modal"], h.io, root)).toBe(0);
+    expect(h.out.join("\n")).toContain('class="ui-modal-box"');
+  });
+
+  it("--jsx rewrites class and for attributes", async () => {
+    const h = harness();
+    expect(await main(["add", "field", "--jsx"], h.io, root)).toBe(0);
+    const out = h.out.join("\n");
+    expect(out).toContain('className="ui-field"');
+    expect(out).toContain('htmlFor="email"');
+    expect(out).not.toContain(' class="ui-field"');
+  });
+
+  it("--list prints every snippet id", async () => {
+    const h = harness();
+    expect(await main(["add", "--list"], h.io, root)).toBe(0);
+    const out = h.out.join("\n");
+    expect(out).toContain("combobox");
+    expect(out).toContain("ui-card-header");
+  });
+
+  it("errors on unknown components and on a missing name", async () => {
+    const h = harness();
+    expect(await main(["add", "bogus"], h.io, root)).toBe(1);
+    expect(h.err[0]).toMatch(/No snippet "bogus"/);
+    expect(await main(["add"], harness().io, root)).toBe(1);
+  });
+});
+
 describe("init: --primary", () => {
   it("writes the options into the @plugin block", async () => {
     const css = project(root);
