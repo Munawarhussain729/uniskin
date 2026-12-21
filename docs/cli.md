@@ -70,6 +70,14 @@ uniskin add combobox > src/components/combobox.html
   `uniskin add ui-modal`).
 - `--jsx` rewrites `class`/`for` to `className`/`htmlFor`.
 
+## `uniskin snippets`
+
+Writes `.vscode/uniskin.code-snippets`: one editor snippet per component, so
+typing `ui-button` in a workspace file expands to the documented markup. The
+file is workspace-level — VS Code picks it up automatically. Existing files
+are never overwritten; `--stdout` prints the JSON instead (useful for other
+editors or piping).
+
 ## `uniskin new-adapter <name>`
 
 Scaffolds `uniskin-adapter-<name>/` (a leading `uniskin-adapter-` in the name

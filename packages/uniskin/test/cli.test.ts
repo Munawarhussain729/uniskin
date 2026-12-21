@@ -390,6 +390,28 @@ describe("add", () => {
   });
 });
 
+describe("snippets", () => {
+  it("writes .vscode/uniskin.code-snippets", async () => {
+    const h = harness();
+    expect(await main(["snippets"], h.io, root)).toBe(0);
+    const file = path.join(root, ".vscode", "uniskin.code-snippets");
+    const json = JSON.parse(read(file));
+    expect(json["ui-button"].prefix).toBe("ui-button");
+    expect(json["ui-button"].body.join("\n")).toContain('class="ui-button');
+    expect(json["ui-modal"].body.join("\n")).toContain("ui-modal-box");
+  });
+
+  it("refuses to overwrite and --stdout prints without writing", async () => {
+    await main(["snippets"], harness().io, root);
+    const h = harness();
+    expect(await main(["snippets"], h.io, root)).toBe(1);
+    expect(h.err[0]).toMatch(/already exists/);
+    const h2 = harness();
+    expect(await main(["snippets", "--stdout"], h2.io, root)).toBe(0);
+    expect(JSON.parse(h2.out.join("\n"))["ui-button"]).toBeTruthy();
+  });
+});
+
 describe("init: --primary", () => {
   it("writes the options into the @plugin block", async () => {
     const css = project(root);
