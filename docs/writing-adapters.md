@@ -236,7 +236,7 @@ base: {
 
 ## Runtime notes
 
-Measured on the CI Node matrix (20 and 22):
+Measured on the CI Node matrix (22 and 24):
 
 - **CJS adapters** load on every supported Node.
 - **ESM adapters** (`.mjs`, or `.js` in a `type: "module"` package) load

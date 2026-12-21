@@ -11,7 +11,7 @@
     "test": "vitest run && pnpm run test:a11y",
     "test:unit": "vitest run",
     "test:a11y": "(playwright install chromium --only-shell || playwright install chromium) && playwright test --project=chromium",
-    "test:browsers": "playwright install chromium webkit && playwright test --project=chromium --project=webkit",
+    "test:browsers": "playwright install chromium firefox webkit && playwright test --project=chromium --project=firefox --project=webkit",
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {

@@ -8,6 +8,8 @@ the Tailwind plugin entry: importing `uniskin` in your CSS never loads it.
 npx uniskin init
 npx uniskin new-adapter <name>
 npx uniskin add <component>
+npx uniskin snippets
+npx uniskin check [paths...]
 ```
 
 ## `uniskin init`
@@ -43,6 +45,11 @@ Flags:
 
 - `--adapter <default|shadcn|daisyui|bootstrap|flowbite|radix>`: skip the prompt.
 - `--css <path>`: the stylesheet to edit.
+- `--primary <colour>`: add `primary: <colour>;` to the `@plugin` block —
+  hex, `rgb()`, `hsl()` or `oklch()`; the readable foreground is picked by
+  contrast and reported in the output.
+- `--primary-foreground <colour>`: set `primary-foreground:` explicitly
+  instead of the contrast pick (requires `--primary`).
 - `--yes`, `-y`: never prompt; uses `default` when `--adapter` is absent and
   fails instead of asking which stylesheet to use.
 - `--dry-run`: print the install command that would run and a diff of the

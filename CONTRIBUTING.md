@@ -59,9 +59,9 @@ needed, then runs the Playwright suite (compiled-CSS assertions and axe
 accessibility checks) against a Vite build of the demo. For manual
 poking, `pnpm --filter playground dev` serves the same demo.
 `pnpm --filter site test` is the equivalent for the docs site (unit
-tests plus the builder and home e2e). To run both browser engines
-locally (Chromium and WebKit), run `pnpm --filter site test:browsers`
-or `pnpm --filter playground test:browsers`.
+tests plus the builder and home e2e). To run all three browser engines
+locally (Chromium, Firefox and WebKit), run `pnpm --filter site
+test:browsers` or `pnpm --filter playground test:browsers`.
 
 ## Changesets (versions and changelogs)
 

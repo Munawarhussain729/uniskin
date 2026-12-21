@@ -19,8 +19,8 @@ anything. Pick an "adapter" in your CSS to decide how it looks: the
 built-in default; a shadcn/ui, daisyUI, Bootstrap, Flowbite or Radix Themes
 look; or your own. Switching adapters requires **zero markup changes**.
 Output is CSS only — no runtime JavaScript. The repo also contains an
-experimental `@uniskin/react` component package; it is private, unpublished,
-and outside the 1.x stability/release contract for now.
+experimental `@uniskin/react` component package — a 0.x line outside the
+1.x stability/release contract, preparing for its first npm publish.
 
 ```css
 @import "tailwindcss";

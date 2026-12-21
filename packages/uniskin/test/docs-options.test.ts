@@ -20,6 +20,15 @@ function uniskinOptionKeys(): Set<string> {
   return keys;
 }
 
+/** Option names listed in docs/stability.md's "Plugin options" row. */
+function stabilityOptionNames(): string[] {
+  const row = read("docs/stability.md").match(/\*\*Plugin options\*\*\s*\|\s*([^|]+)\|/);
+  if (!row) throw new Error("Plugin options row not found in docs/stability.md");
+  // `dark` lists its values in a parenthesised group — drop it first
+  const cell = row[1]!.replace(/\([^)]*\)/g, "");
+  return [...cell.matchAll(/`([a-z][a-z0-9-]*)`/gi)].map((m) => m[1]!);
+}
+
 function pluginOptionNames(text: string): string[] {
   const names: string[] = [];
   for (const block of text.matchAll(/@plugin\s+"uniskin"\s*\{([^}]*)\}/g)) {
@@ -34,6 +43,7 @@ describe("documented @plugin options", () => {
   it("uses only real UniskinOptions keys", () => {
     const valid = uniskinOptionKeys();
     expect([...valid].sort()).toEqual(["adapter", "dark", "debug", "prefix", "primary", "primary-foreground"]);
+    expect(stabilityOptionNames().sort()).toEqual([...valid].sort());
 
     const docs = [
       "README.md",
