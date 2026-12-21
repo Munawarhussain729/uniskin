@@ -10,7 +10,8 @@ frozen; breaking them needs 2.0 (`docs/stability.md`).
 - `packages/uniskin` — core plugin, default theme, adapter interface, CLI
 - `packages/adapter-{shadcn,daisyui,bootstrap,flowbite,radix}` — the five
   published adapters, released as a fixed group
-- `packages/react` — experimental wrappers, not published
+- `packages/react` — experimental wrappers, published as 0.x (outside the
+  1.x stability promise)
 - `apps/playground` — Vitest + Playwright e2e suite and manual demo
 - `apps/site` — docs site + skin builder
 - `docs/` — guides, decisions (`docs/decisions/`), QA notes
