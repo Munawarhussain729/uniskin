@@ -238,7 +238,7 @@ jobs:
             (cd "packages/$pkg" && pnpm pack --pack-destination "$RUNNER_TEMP/tarballs")
           done
           ls -la "$RUNNER_TEMP/tarballs"
-      - name: Assert workspace: ranges were rewritten
+      - name: "Assert workspace: ranges were rewritten"
         # @uniskin/react peers on uniskin via "workspace:^"; the packed
         # manifest must carry a real semver range for npm publish.
         run: |
