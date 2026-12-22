@@ -8,6 +8,8 @@ the Tailwind plugin entry: importing `uniskin` in your CSS never loads it.
 npx uniskin init
 npx uniskin new-adapter <name>
 npx uniskin add <component>
+npx uniskin snippets
+npx uniskin check [paths...]
 ```
 
 ## `uniskin init`
