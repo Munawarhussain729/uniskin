@@ -276,7 +276,7 @@ describe("key declarations", () => {
     expect(css).toContain("--radius: 0.5rem");
     /* shadcn outline stays neutral — intent colors intentionally don't tint it */
     const outline = ruleBlock(css, ".ui-button.ui-outline");
-    expect(outline).toContain("color: hsl(var(--foreground))");
+    expect(outline).toContain("color: var(--ui-page-fg)");
     expect(outline).not.toContain("var(--ui-c)");
   });
 
