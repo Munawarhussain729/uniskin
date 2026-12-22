@@ -237,6 +237,32 @@ describe("ui-input-group", () => {
     }
   });
 
+  it("emits the data-inline icon-inside-field rules behind a :has() gate", () => {
+    const { utilities } = buildRules(defaultAdapter, "ui", defaultKeyframes);
+    const supports = utilities[".ui-input-group"]?.[
+      "@supports selector(:has(*))"
+    ] as CssRuleObject;
+    expect(supports).toBeDefined();
+    expect(supports?.["& > .ui-input-addon[data-inline]"]).toMatchObject({
+      position: "absolute",
+      "pointer-events": "none",
+      "background-color": "transparent",
+      border: "0",
+    });
+    const css = JSON.stringify(supports);
+    for (const fragment of [
+      "padding-inline-start",
+      "padding-inline-end",
+      "border-start-start-radius",
+      "border-end-end-radius",
+      ":nth-child(2)",
+      ":nth-last-child(2)",
+      '"position":"relative"',
+    ]) {
+      expect(css, fragment).toContain(fragment);
+    }
+  });
+
   it("emits the static bordered addon without modifier slots", () => {
     const { utilities } = buildRules(defaultAdapter, "ui", defaultKeyframes);
     expect(utilities[".ui-input-addon"]).toMatchObject({
