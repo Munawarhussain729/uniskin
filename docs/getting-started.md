@@ -153,6 +153,15 @@ which would lose to the component. Some skins colour a style themselves
 (shadcn's outline and ghost stay neutral). The `--ui-c*` variables are
 [internal](stability.md#what-is-not-stable) and may change in a minor.
 
+Do not combine `@plugin "uniskin"` with Tailwind's `important` flag
+(`@import "tailwindcss" important`). The flag marks every declaration a
+plugin emits `!important`; for `!important` rules the cascade reverses the
+layer order, so the component's rules then *beat* your utilities — and
+inline `style` attributes stop working entirely. `important` is a build
+option plugins cannot see or undo; there is no compatible configuration.
+(Forced-colors rules are unaffected: they are emitted outside candidate
+output and keep working.)
+
 ### CSS linters
 
 Linters that do not know Tailwind's `@plugin` flag its options as unknown
@@ -214,6 +223,8 @@ roving tabindex / arrow keys for real tablists) are in
 **tailwindcss ≥ 4.3.3.** Older 4.x releases compile but are unsupported:
 they serialize plugin utilities differently, and 4.0.0 does not forward the
 `@plugin` source location uniskin needs to resolve relative adapter paths.
+Tailwind's `important` flag is not supported — see
+[Overriding with Tailwind utilities](#overriding-with-tailwind-utilities).
 
 ## Troubleshooting
 
@@ -234,6 +245,11 @@ detection or add `@source`.
 
 **Tailwind v3 / < 4.3.3** — `@plugin` options and the resolution behaviour
 above require Tailwind v4.3.3+.
+
+**Utilities and inline styles no longer override `ui-*` chrome** — the
+stylesheet was built with Tailwind's `important` flag, which marks plugin
+declarations `!important` and reverses the override contract. Remove the
+flag; uniskin cannot opt out of it from inside the plugin.
 
 ## Next steps
 
