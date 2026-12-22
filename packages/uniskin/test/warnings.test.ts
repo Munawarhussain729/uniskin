@@ -40,6 +40,19 @@ describe("warnUnsupported", () => {
     expect(warn).toHaveBeenCalledTimes(1);
     expect(String(warn.mock.calls[0]![0])).toContain("button (soft)");
   });
+
+  it("counts a whole missing component by its full matrix, not as one", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const adapter = conforming();
+    delete adapter.components!.button;
+    warnUnsupported(adapter);
+    const cov = COVERAGE.button;
+    const buttonSlots =
+      1 + cov.intents.length + cov.styles.length + cov.sizes.length + cov.states.length;
+    expect(String(warn.mock.calls[0]![0])).toContain(
+      `${buttonSlots} modifier combinations fall back`,
+    );
+  });
 });
 
 describe("unknown slot keys", () => {
