@@ -1,9 +1,11 @@
 # Roadmap and release plan
 
-Status: the 1.x line is stable. 1.4.0 is versioned on `main` (vocabulary
-v1.41) but not yet published — npm still serves 1.3.0, and publishing is
-manual. The scope of each release was a plan, not a promise; the numbers
-changed along the way, as recorded below.
+Status: the 1.x line is stable and **1.4.0** (vocabulary v1.41) is merged,
+published and tagged `uniskin@1.4.0`. The `uniskin add` / `snippets` /
+`check` CLI commands and the `@uniskin/react` publishing preparation have
+landed on `main` since, awaiting the next release. The scope of each
+release was a plan, not a promise; the numbers changed along the way, as
+recorded below.
 
 [ADR-006](decisions/006-after-components.md) Option B (Maintenance) shipped
 in two focused PRs:
@@ -14,10 +16,13 @@ in two focused PRs:
   longer committed, historical files stay in-tree and new QA shots attach
   to PRs/CI artifacts.
 
-`@uniskin/react` is experimental/internal, not a publish candidate: it stays
-private, keeps its `workspace:^` peer for local development only, and is not
-in the release sequence, stability promise or install-check matrix. Decide
-separately whether it ever becomes a published package.
+`@uniskin/react` publishes independently as an experimental **0.x**
+package: `publishConfig` is public and `0.2.0` is versioned, but it stays
+outside the six-package `fixed` changeset group, the stability promise and
+the release sequence — breaking changes may land in any 0.x release. Its
+`peerDependencies.uniskin: "workspace:^"` rewrites to a real range on
+publish — the install-check job packs `react` and asserts no `workspace:`
+range survives. The first npm publish is the owner's manual step.
 
 Still queued / rejected:
 
@@ -26,7 +31,7 @@ Still queued / rejected:
 - automatic site deployment in any form — rejected by the owner; site
   deploys stay manual (see [releasing.md](releasing.md) step 6).
 
-Latest published release: **1.3.0** (vocabulary v1.28), published for
+Latest published release: **1.4.0** (vocabulary v1.41), published for
 `uniskin` and all five adapters. The original component order
 comes from [ADR-003](decisions/003-vocabulary-expansion.md); the final
 component designs are in [ADR-005](decisions/005-final-components.md); the
@@ -39,7 +44,7 @@ release mechanics are in [releasing.md](releasing.md).
   changes. `uniskin` and the five adapters (`@uniskin/shadcn`,
   `@uniskin/daisyui`, `@uniskin/bootstrap`, `@uniskin/flowbite` and
   `@uniskin/radix`) move together.
-- **Vocabulary label.** The vocabulary has its own label (`v1.28` in the
+- **Vocabulary label.** The vocabulary has its own label (`v1.41` in the
   latest published release) that increases by one minor step whenever
   classes are added. It is not the package version.
 - **One change per PR.** One component per branch, each with a
@@ -99,7 +104,7 @@ fixed six-package sequence applies from 1.1.0 onward.
 | 1.1.0 | v1.15 | `3000a20` | published |
 | 1.2.0 | v1.19 | `5059320` | published |
 | 1.3.0 | v1.28 | `87fe468` | published |
-| 1.4.0 | v1.41 | TODO: confirm | versioned, not yet published |
+| 1.4.0 | v1.41 | `4f75847` | published |
 
 Merging a Version Packages PR only versions a release. A GitHub Release
 appears when the tag is pushed, and the tag comes after the npm publish. To
@@ -307,21 +312,31 @@ Version Packages PR was merged, and 1.3.0 was published for all six
 packages, tagged at `87fe468` and smoke-tested against the 1.2.0 upgrade
 path.
 
-### 1.4.0: the headless bridge and remaining components (versioned)
+### 1.4.0: the component wave after the "final" set (published)
 
-An additive minor release — nothing in the stable surface changes. It fills
-out the vocabulary to v1.41 and makes the classes work with
-headless-library markup (Radix-style `data-*` state attributes and portaled
-content) without giving up the CSS-only contract.
+1.3.0 called the CSS-only component set complete; demand said otherwise.
+1.4.0 folds a series of additive PRs into one Version Packages merge,
+taking the vocabulary from v1.28 to v1.41:
 
-| Area | What shipped |
-|------|--------------|
-| Headless/Radix bridge (v1.41) | `data-state` / `data-highlighted` / `[data-disabled]` bridges to the native state hooks, `ui-tooltip-surface` / `ui-popover-surface` skin-only parts, `ui-progressbar` and the `ui-navigation-menu` family, `:has()`-joined `ui-input-group`, and `ui-*` rules moved into a `@layer uniskin` sublayer so consumer utilities always win. |
-| New components | `ui-scroll-area`, `ui-aspect-ratio`, `ui-carousel`, `ui-menubar` (v1.29); `ui-collapsible`, `ui-hover-card`, `ui-toggle`/`ui-toggle-group`, `ui-command` (v1.32); `ui-calendar`, `ui-rating`, `ui-tree`, `ui-timeline`, `ui-dropzone` (v1.33); `ui-resizable`, `ui-tag`, `ui-combobox` (v1.34); `ui-input-otp` (v1.39); `ui-sidebar` (v1.40); plus `ui-editor`, `ui-prose`, `ui-time-picker` and the chart parts. |
-| Options and theming | `primary` / `primary-foreground` plugin options and `--primary` / `--primary-foreground` on `uniskin init`; `ui-info` and `ui-dark` intents on every coloured component; the adapter `variants` slot; the `data-ui-theme` scoping attribute; the categorical `--ui-chart-*` palette. |
+- disclosure and overlay surfaces: `ui-collapsible` + trigger/panel,
+  `ui-hover-card`, `ui-toggle`/`ui-toggle-group`, `ui-command` and parts
+  (v1.32);
+- scrolling and shell pieces: `ui-scroll-area`, `ui-aspect-ratio`,
+  `ui-carousel` + parts and `ui-menubar` (v1.29);
+- form and shell additions: `ui-combobox` + parts, `ui-sidebar` + parts,
+  `ui-input-otp`, `ui-tag` and `ui-resizable` + parts;
+- data and date display: `ui-calendar`, `ui-rating`, `ui-tree`,
+  `ui-timeline`, `ui-dropzone` (v1.33), `ui-time-picker` + parts, the
+  `--ui-chart-*` palette with `ui-chart-legend`/`-swatch`/`-tooltip`, and
+  `ui-editor`/`ui-prose`;
+- `ui-info` and `ui-dark` intents plus the adapter `variants` slot;
+- plugin options `primary` and `primary-foreground`, which re-colour the
+  primary intent and pick a readable foreground by contrast.
 
-Exit: the Version Packages PR is merged; publish, tag, smoke test and site
-deploy are the remaining manual steps in [releasing.md](releasing.md).
+Bootstrap, Flowbite and Radix Themes define every new component; shadcn
+and daisyUI define them where they have a look and fall back to the
+default style elsewhere. The Version Packages PR was merged and 1.4.0 was
+published for all six packages, tagged `uniskin@1.4.0` at `4f75847`.
 
 ## Risks
 
