@@ -262,3 +262,17 @@ export function missingCoverage(adapter: Adapter): MissingCoverage[] {
   }
   return out;
 }
+
+/** Combinations in a component's documented matrix: base plus every modifier. */
+export function slotCount(name: ComponentName): number {
+  const c = COVERAGE[name];
+  return 1 + c.intents.length + c.styles.length + c.sizes.length + c.states.length;
+}
+
+/**
+ * Combinations a missing-coverage entry accounts for — a whole missing
+ * component counts its full matrix, not one.
+ */
+export function missingSlotCount(m: MissingCoverage): number {
+  return m.whole ? slotCount(m.component) : m.slots.length;
+}
