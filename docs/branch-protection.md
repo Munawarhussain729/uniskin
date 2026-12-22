@@ -19,8 +19,10 @@ branch: `main`.
 Check names are `<job> (<matrix value>)` where the job uses a matrix.
 Require:
 
-- `test (20)`
 - `test (22)` — includes the pinned Tailwind version (4.3.5)
+- `test (24)`
+- `windows`
+- `browser-matrix (firefox)`
 - `browser-matrix (webkit)`
 - `install-check`
 - `tailwind-compat (4.3.3)` — measured Tailwind floor
