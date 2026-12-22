@@ -58,8 +58,12 @@ version of `uniskin` as a peer.
 
 ## Customise
 
-Override any token in your own CSS, or write your own adapter on top of this
-one. See the uniskin
+Component styles read `--ui-*` tokens (`--ui-primary`, `--ui-surface`,
+`--ui-page`, `--ui-muted-fg`, `--ui-elevated`, `--ui-input-border`, …),
+which default to shadcn's own `--primary`, `--card`, `--background`, …
+channel variables. Override either layer: the `--ui-*` tokens re-theme the
+whole skin with plain colour values; the shadcn variables re-theme the
+defaults underneath. See the uniskin
 [adapter guide](https://github.com/Munawarhussain729/uniskin/blob/main/docs/writing-adapters.md)
 and the [vocabulary reference](https://github.com/Munawarhussain729/uniskin/blob/main/docs/vocabulary.md).
 

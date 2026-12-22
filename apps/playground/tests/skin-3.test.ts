@@ -171,7 +171,7 @@ describe("ui-empty layout", () => {
   }
 
   it("adapter identities use their own empty-state typography voices", () => {
-    expect(ruleBlock(skin("shadcn"), ".ui-empty")).toContain("--ui-empty-description-color: hsl(var(--muted-foreground))");
+    expect(ruleBlock(skin("shadcn"), ".ui-empty")).toContain("--ui-empty-description-color: var(--ui-muted-fg)");
     expect(ruleBlock(skin("daisyui"), ".ui-empty")).toContain("--ui-empty-title-size: 1.875rem");
     expect(ruleBlock(skin("daisyui"), ".ui-empty-title")).toContain("font-weight: 700");
     expect(ruleBlock(skin("bootstrap"), ".ui-empty-title")).toContain("font-weight: 500");
@@ -215,7 +215,7 @@ describe("ui-steps progress", () => {
   }
 
   it("adapter identities use their own stepper voices", () => {
-    expect(ruleBlock(skin("shadcn"), ".ui-steps")).toContain("--ui-step-label-color: hsl(var(--muted-foreground))");
+    expect(ruleBlock(skin("shadcn"), ".ui-steps")).toContain("--ui-step-label-color: var(--ui-muted-fg)");
     expect(ruleBlock(skin("daisyui"), ".ui-steps")).toContain("--ui-steps-gap: 0.5rem");
     expect(ruleBlock(skin("bootstrap"), ".ui-step")).toContain("gap: 0.5rem");
     expect(ruleBlock(skin("radix"), ".ui-step")).toContain("gap: var(--space-2, 8px)");
@@ -263,7 +263,7 @@ describe("ui-navbar navigation", () => {
   }
 
   it("adapter identities use their own navigation voices", () => {
-    expect(ruleBlock(skin("shadcn"), ".ui-navbar")).toContain("--ui-navbar-link-hover-bg: hsl(var(--accent))");
+    expect(ruleBlock(skin("shadcn"), ".ui-navbar")).toContain("--ui-navbar-link-hover-bg: var(--ui-neutral-soft)");
     expect(ruleBlock(skin("daisyui"), ".ui-navbar")).toContain("--ui-navbar-link-radius: var(--radius-field");
     expect(ruleBlock(skin("bootstrap"), ".ui-navbar")).toContain("--ui-navbar-max-w: 71.25rem");
     expect(ruleBlock(skin("flowbite"), ".ui-navbar-link")).toContain("font-weight: 500");
@@ -378,7 +378,7 @@ describe("ui-menubar (decision 005 batch, component 4)", () => {
 
   it("adapters reuse the dropdown panels instead of styling their own", () => {
     expect(skin("shadcn")).toContain(".ui-menubar-trigger");
-    expect(ruleBlock(skin("shadcn"), ".ui-menubar")).toContain("--ui-menubar-open-bg: hsl(var(--accent))");
+    expect(ruleBlock(skin("shadcn"), ".ui-menubar")).toContain("--ui-menubar-open-bg: var(--ui-neutral-soft)");
   });
 
   it('prefix: "uk" renames the bar, trigger and the caret selectors', () => {
@@ -446,8 +446,8 @@ describe("contrast and dark-theme legibility", () => {
 
   it("shadcn pins secondary soft to its own secondary / secondary-foreground", () => {
     const css = compileAdapter("shadcn");
-    expect(css).toContain("--ui-secondary-soft: hsl(var(--secondary))");
-    expect(css).toContain("--ui-secondary-soft-fg: hsl(var(--secondary-foreground))");
+    expect(css).toContain("--ui-secondary-soft: var(--ui-secondary)");
+    expect(css).toContain("--ui-secondary-soft-fg: var(--ui-secondary-fg)");
   });
 });
 
