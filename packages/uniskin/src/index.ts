@@ -141,7 +141,7 @@ function uniskin(this: unknown, options: UniskinOptions = {}) {
         options.dark ?? "media",
       );
       addBase(base as CssInJs);
-      // Forced-colors rules carry literal `!important`, which Tailwind's
+      // Some forced-colors declarations carry a literal `!important`, which Tailwind's
       // `important` flag would double into invalid `!important !important`
       // declarations — dropped by lightningcss. They go through addBase,
       // whose output the flag leaves alone, and always emit (few rules).

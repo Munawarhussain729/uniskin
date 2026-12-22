@@ -2,8 +2,8 @@
 "uniskin": patch
 ---
 
-Emit `@media (forced-colors: active)` rules through the base channel
-instead of component candidates. When a consumer builds with Tailwind's
+Emit the `!important` declarations of `@media (forced-colors: active)`
+rules through the base channel instead of component candidates. When a consumer builds with Tailwind's
 `important` flag, candidates get every declaration marked `!important` —
 which doubled the literal `!important` values in the switch's
 forced-colors block into `!important !important`, an invalid value that

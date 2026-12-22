@@ -397,28 +397,32 @@ describe("ui-stat", () => {
 const FORCED_COLORS = "@media (forced-colors: active)";
 
 describe("forced-colors rules", () => {
-  it("lifts forced-colors blocks out of utilities into the base-channel bucket", () => {
+  it("lifts !important declarations into the base-channel bucket", () => {
     const { utilities, forced } = buildRules(defaultAdapter, "ui", defaultKeyframes);
-    for (const sel of [".ui-switch", ".ui-rating"]) {
-      expect(forced[sel]?.[FORCED_COLORS], sel).toBeDefined();
-      expect(utilities[sel]?.[FORCED_COLORS], sel).toBeUndefined();
-    }
-    // Literal `!important` values only live in the hoisted blocks — under a
-    // Tailwind `important` build anything left in utilities would emit
-    // `!important !important` and be dropped by lightningcss.
+    expect(JSON.stringify(forced[".ui-switch"])).toContain("Highlight !important");
+    // Under a Tailwind `important` build anything left in utilities would
+    // emit `!important !important` and be dropped by lightningcss.
     expect(JSON.stringify(utilities)).not.toContain("!important");
   });
 
-  it("hoists adapter-declared forced-colors blocks too", () => {
+  it("leaves normal declarations in the component layer, where they can win", () => {
+    const { utilities, forced } = buildRules(defaultAdapter, "ui", defaultKeyframes);
+    expect(utilities[".ui-rating"]?.[FORCED_COLORS]).toBeDefined();
+    expect(forced[".ui-rating"]).toBeUndefined();
+  });
+
+  it("splits a block that mixes both", () => {
     const adapter = defineAdapter({
       name: "hc",
       components: {
-        badge: { base: { [FORCED_COLORS]: { "border-width": "2px" } } },
+        badge: {
+          base: { [FORCED_COLORS]: { "border-width": "2px", color: "CanvasText !important" } },
+        },
       },
     });
     const { utilities, forced } = buildRules(adapter, "ui", defaultKeyframes);
-    expect(utilities[".ui-badge"]?.[FORCED_COLORS]).toBeUndefined();
-    expect(forced[".ui-badge"]?.[FORCED_COLORS]).toEqual({ "border-width": "2px" });
+    expect(utilities[".ui-badge"]?.[FORCED_COLORS]).toEqual({ "border-width": "2px" });
+    expect(forced[".ui-badge"]?.[FORCED_COLORS]).toEqual({ color: "CanvasText !important" });
   });
 
   it("keeps forced selectors under a custom prefix", () => {
@@ -990,7 +994,7 @@ describe("info and dark intents", () => {
 });
 
 describe("ui-calendar, ui-rating, ui-tree, ui-timeline, ui-dropzone (vocabulary v1.33)", () => {
-  const { utilities, forced } = buildRules(defaultAdapter, "ui", defaultKeyframes);
+  const { utilities } = buildRules(defaultAdapter, "ui", defaultKeyframes);
   /* the rules as plain text, so attribute selectors match without JSON escapes */
   const css = JSON.stringify(utilities).replace(/\\"/g, "\"");
 
@@ -1005,7 +1009,7 @@ describe("ui-calendar, ui-rating, ui-tree, ui-timeline, ui-dropzone (vocabulary 
 
   it("emits the rating fill as a gradient clipped to the stars, with a forced-colours fallback", () => {
     expect(JSON.stringify(utilities[".ui-rating"])).toContain("--ui-rating-value");
-    expect(JSON.stringify(forced[".ui-rating"])).toContain("forced-colors: active");
+    expect(JSON.stringify(utilities[".ui-rating"])).toContain("forced-colors: active");
     expect(utilities[".ui-rating-star"]).toMatchObject({ position: "relative", cursor: "pointer" });
   });
 
