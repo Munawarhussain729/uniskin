@@ -134,8 +134,18 @@ function uniskin(this: unknown, options: UniskinOptions = {}) {
 
   return {
     handler({ addBase, addComponents }: PluginApi) {
-      const { base, utilities } = buildRules(merged, prefix, defaultKeyframes, options.dark ?? "media");
+      const { base, utilities, forced } = buildRules(
+        merged,
+        prefix,
+        defaultKeyframes,
+        options.dark ?? "media",
+      );
       addBase(base as CssInJs);
+      // Some forced-colors declarations carry a literal `!important`, which Tailwind's
+      // `important` flag would double into invalid `!important !important`
+      // declarations — dropped by lightningcss. They go through addBase,
+      // whose output the flag leaves alone, and always emit (few rules).
+      addBase(forced as CssInJs);
       // The `components` layer sits before `utilities` in Tailwind's layer
       // order, so a call-site utility (`bg-green-300`, `border-none`) beats
       // every ui-* rule — including compound modifiers like

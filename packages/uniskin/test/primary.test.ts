@@ -89,10 +89,10 @@ describe("scoped tokens", () => {
 
 describe("plugin output", () => {
   function emitted(options: Parameters<typeof uniskin>[0]) {
-    let base: Record<string, Record<string, string>> = {};
+    const base: Record<string, Record<string, string>> = {};
     let utilities: Record<string, object> = {};
     uniskin(options).handler({
-      addBase: (b) => (base = b as typeof base),
+      addBase: (b) => Object.assign(base, b as typeof base),
       addComponents: (u) => (utilities = u as typeof utilities),
     });
     return { base, utilities };
