@@ -291,7 +291,12 @@ describe("resolveAdapter", () => {
     const outside = mkdtempSync(path.join(tmpdir(), "uniskin-outside-"));
     writeFileSync(path.join(outside, "a.cjs"), 'module.exports = { name: "outside" };\n');
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-    const option = `./${path.relative(fixtures, outside).replaceAll("\\", "/")}/a.cjs`;
+    /* path.relative returns an absolute path across Windows drives (repo on
+       C:, temp on D:) — then the adapter spec is absolute, still a path. */
+    const rel = path.relative(fixtures, outside);
+    const option = path.isAbsolute(rel)
+      ? path.join(outside, "a.cjs")
+      : `./${rel.replaceAll("\\", "/")}/a.cjs`;
     expect(resolveAdapter(option, { base: fixtures }).name).toBe("outside");
     expect(warn).toHaveBeenCalledWith(expect.stringContaining("outside the project"));
     warn.mockRestore();
