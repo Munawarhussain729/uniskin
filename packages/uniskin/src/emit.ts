@@ -35,6 +35,14 @@ export interface EmittedRules {
   base: Record<string, unknown>;
   /** Goes to addUtilities — emitted on demand per component. */
   utilities: Record<string, CssRuleObject>;
+  /**
+   * The `!important` declarations of top-level
+   * `@media (forced-colors: active)` blocks, lifted out of `utilities`. Emitted through addBase so Tailwind's `important` flag —
+   * which marks only component/utility declarations — cannot turn their
+   * literal `!important` values into `!important !important` (an invalid
+   * value that lightningcss drops).
+   */
+  forced: Record<string, CssRuleObject>;
 }
 
 /** Re-point `ui-<keyframe>` references in declaration values at `replacement`. */
@@ -164,7 +172,19 @@ export function buildRules(
     utilities[sel] = withReducedMotion(utilities[sel]);
   }
 
-  return { base, utilities };
+  const forced: Record<string, CssRuleObject> = {};
+  for (const sel of Object.keys(utilities)) {
+    const rules = utilities[sel];
+    const block = rules?.[FORCED_COLORS];
+    if (!rules || typeof block !== "object") continue;
+    const [important, rest] = splitImportant(block);
+    if (!important) continue;
+    forced[sel] = { [FORCED_COLORS]: important };
+    if (rest) rules[FORCED_COLORS] = rest;
+    else delete rules[FORCED_COLORS];
+  }
+
+  return { base, utilities, forced };
 }
 
 /**
@@ -194,6 +214,28 @@ function scopedTokens(adapter: Adapter, scope: string, dark: DarkStrategy): Reco
     }
   }
   return out;
+}
+
+const FORCED_COLORS = "@media (forced-colors: active)";
+
+/**
+ * Split a rule into its `!important` declarations and the rest. Only the
+ * former may move to the base layer: a normal declaration there would lose
+ * to the component rules it is meant to override.
+ */
+function splitImportant(rule: CssRuleObject): [CssRuleObject | undefined, CssRuleObject | undefined] {
+  const important: CssRuleObject = {};
+  const rest: CssRuleObject = {};
+  for (const [key, value] of Object.entries(rule)) {
+    if (typeof value === "object") {
+      const [inner, other] = splitImportant(value);
+      if (inner) important[key] = inner;
+      if (other) rest[key] = other;
+    } else if (value?.endsWith("!important")) important[key] = value;
+    else rest[key] = value;
+  }
+  const filled = (r: CssRuleObject) => (Object.keys(r).length > 0 ? r : undefined);
+  return [filled(important), filled(rest)];
 }
 
 const REDUCED_MOTION = "@media (prefers-reduced-motion: reduce)";

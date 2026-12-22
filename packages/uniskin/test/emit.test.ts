@@ -420,6 +420,44 @@ describe("ui-stat", () => {
   });
 });
 
+const FORCED_COLORS = "@media (forced-colors: active)";
+
+describe("forced-colors rules", () => {
+  it("lifts !important declarations into the base-channel bucket", () => {
+    const { utilities, forced } = buildRules(defaultAdapter, "ui", defaultKeyframes);
+    expect(JSON.stringify(forced[".ui-switch"])).toContain("Highlight !important");
+    // Under a Tailwind `important` build anything left in utilities would
+    // emit `!important !important` and be dropped by lightningcss.
+    expect(JSON.stringify(utilities)).not.toContain("!important");
+  });
+
+  it("leaves normal declarations in the component layer, where they can win", () => {
+    const { utilities, forced } = buildRules(defaultAdapter, "ui", defaultKeyframes);
+    expect(utilities[".ui-rating"]?.[FORCED_COLORS]).toBeDefined();
+    expect(forced[".ui-rating"]).toBeUndefined();
+  });
+
+  it("splits a block that mixes both", () => {
+    const adapter = defineAdapter({
+      name: "hc",
+      components: {
+        badge: {
+          base: { [FORCED_COLORS]: { "border-width": "2px", color: "CanvasText !important" } },
+        },
+      },
+    });
+    const { utilities, forced } = buildRules(adapter, "ui", defaultKeyframes);
+    expect(utilities[".ui-badge"]?.[FORCED_COLORS]).toEqual({ "border-width": "2px" });
+    expect(forced[".ui-badge"]?.[FORCED_COLORS]).toEqual({ color: "CanvasText !important" });
+  });
+
+  it("keeps forced selectors under a custom prefix", () => {
+    const { forced } = buildRules(defaultAdapter, "uk", defaultKeyframes);
+    expect(forced[".uk-switch"]?.[FORCED_COLORS]).toBeDefined();
+    expect(forced[".ui-switch"]).toBeUndefined();
+  });
+});
+
 describe("ui-steps", () => {
   it("emits the ordered progress markers, connectors, semantic states and orientation", () => {
     const { utilities } = buildRules(defaultAdapter, "ui", defaultKeyframes);
