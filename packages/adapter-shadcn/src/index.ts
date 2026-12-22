@@ -4,14 +4,14 @@ import { defineAdapter } from "uniskin/adapter";
 const field = {
   padding: "0.25rem 0.75rem",
   "font-size": "0.875rem",
-  "border-color": "var(--ui-field-c, hsl(var(--input)))",
-  "border-radius": "calc(var(--radius) - 2px)",
+  "border-color": "var(--ui-field-c, var(--ui-input-border))",
+  "border-radius": "calc(var(--ui-radius) - 2px)",
   "background-color": "transparent",
   "box-shadow": "0 1px 2px 0 rgb(0 0 0 / 0.05)",
-  "&:hover": { "border-color": "var(--ui-field-c, hsl(var(--input)))" },
+  "&:hover": { "border-color": "var(--ui-field-c, var(--ui-input-border))" },
   "&:focus-visible": {
-    "border-color": "var(--ui-field-c, var(--ui-brand, hsl(var(--ring))))",
-    "box-shadow": "0 0 0 3px color-mix(in srgb, var(--ui-brand, hsl(var(--ring))) 50%, transparent)",
+    "border-color": "var(--ui-field-c, var(--ui-brand, var(--ui-ring)))",
+    "box-shadow": "0 0 0 3px color-mix(in srgb, var(--ui-brand, var(--ui-ring)) 50%, transparent)",
   },
 };
 const fieldHeights = {
@@ -37,8 +37,8 @@ const uiMap = {
   "--ui-danger-fg": "hsl(var(--destructive-foreground))",
   /* shadcn has no success/warning tokens — those stay on Uniskin's
      defaults (documented fallback behaviour) */
-  "--ui-neutral": "var(--ui-brand, hsl(var(--primary)))",
-  "--ui-neutral-fg": "var(--ui-brand-fg, hsl(var(--primary-foreground)))",
+  "--ui-neutral": "var(--ui-brand, var(--ui-primary))",
+  "--ui-neutral-fg": "var(--ui-brand-fg, var(--ui-primary-fg))",
   /* categorical chart palette onto the --chart-* variables (the classic
      five plus three more hues the scale doesn't ship) */
   "--ui-chart-1": "hsl(var(--chart-1))",
@@ -49,25 +49,33 @@ const uiMap = {
   "--ui-chart-6": "hsl(var(--chart-6))",
   "--ui-chart-7": "hsl(var(--chart-7))",
   "--ui-chart-8": "hsl(var(--chart-8))",
-  "--ui-chart-muted": "hsl(var(--muted-foreground))",
-  "--ui-chart-grid": "hsl(var(--border))",
+  "--ui-chart-muted": "var(--ui-muted-fg)",
+  "--ui-chart-grid": "var(--ui-border)",
   "--ui-neutral-soft": "hsl(var(--accent))",
   "--ui-neutral-soft-fg": "hsl(var(--accent-foreground))",
   "--ui-surface": "hsl(var(--card))",
   "--ui-surface-fg": "hsl(var(--card-foreground))",
   "--ui-surface-muted": "hsl(var(--muted))",
+  /* floating surfaces: popovers, menus, dropdowns */
+  "--ui-elevated": "hsl(var(--popover))",
+  "--ui-elevated-fg": "hsl(var(--popover-foreground))",
+  /* the page itself */
+  "--ui-page": "hsl(var(--background))",
+  "--ui-page-fg": "hsl(var(--foreground))",
+  "--ui-muted-fg": "hsl(var(--muted-foreground))",
   "--ui-border": "hsl(var(--border))",
+  "--ui-input-border": "hsl(var(--input))",
   "--ui-ring": "hsl(var(--ring))",
   "--ui-radius": "var(--radius)",
   /* shadcn's secondary is already a soft tint: use it (and its foreground)
      as the soft look so ui-secondary ui-soft stays above WCAG AA */
-  "--ui-secondary-soft": "hsl(var(--secondary))",
-  "--ui-secondary-soft-fg": "hsl(var(--secondary-foreground))",
+  "--ui-secondary-soft": "var(--ui-secondary)",
+  "--ui-secondary-soft-fg": "var(--ui-secondary-fg)",
   /* shadcn's destructive is ~3.6:1 as text on white: error messages and
      invalid borders use a deeper red (>= 4.5:1; dark mode pins a lighter one) */
   "--ui-danger-text": "hsl(0 72% 42%)",
-  "--ui-dark": "hsl(var(--foreground))",
-  "--ui-dark-fg": "hsl(var(--background))",
+  "--ui-dark": "var(--ui-page-fg)",
+  "--ui-dark-fg": "var(--ui-page)",
 };
 
 /**
@@ -75,8 +83,11 @@ const uiMap = {
  *
  * Emits shadcn's own CSS variables (`--primary`, `--radius`, `--ring`…)
  * on :root in their classic HSL-channel form, then maps Uniskin's tokens
- * onto them. Users can re-theme by overriding the shadcn variables they
- * already know.
+ * onto them. Component styles read only the `--ui-*` tokens, so a
+ * downstream adapter or stylesheet re-themes the skin by overriding
+ * `--ui-*` alone — shadcn variables stay the default source for the
+ * tokens (including `--ui-page`, `--ui-muted-fg`, `--ui-input-border` and
+ * `--ui-elevated`, which have no default-theme counterpart).
  */
 /* the arc already follows the intent colour; stating it makes the slot explicit */
 const spinnerIntent = { "--ui-spinner-color": "var(--ui-c-text)" };
@@ -103,6 +114,8 @@ export default defineAdapter({
     "--foreground": "210 40% 98%",
     "--card": "222.2 84% 4.9%",
     "--card-foreground": "210 40% 98%",
+    "--popover": "222.2 84% 4.9%",
+    "--popover-foreground": "210 40% 98%",
     "--primary": "210 40% 98%",
     "--primary-foreground": "222.2 47.4% 11.2%",
     "--secondary": "217.2 32.6% 17.5%",
@@ -133,7 +146,7 @@ export default defineAdapter({
     "--ui-info-fg": "oklch(0.16 0.03 232)",
     /* shadcn's dark destructive is deliberately deep (30% lightness) — too dark
        to read as soft text, so pin a lighter red pair for ui-danger ui-soft */
-    "--ui-danger-soft": "color-mix(in oklab, hsl(0 72% 51%) 22%, hsl(var(--card)))",
+    "--ui-danger-soft": "color-mix(in oklab, hsl(0 72% 51%) 22%, var(--ui-surface))",
     "--ui-danger-soft-fg": "hsl(0 90% 78%)",
     ...uiMap,
     /* shadcn dark destructive (30.6% lightness) is only ~1.8:1 against the page as a
@@ -147,6 +160,8 @@ export default defineAdapter({
     "--foreground": "222.2 84% 4.9%",
     "--card": "0 0% 100%",
     "--card-foreground": "222.2 84% 4.9%",
+    "--popover": "0 0% 100%",
+    "--popover-foreground": "222.2 84% 4.9%",
     "--primary": "222.2 47.4% 11.2%",
     "--primary-foreground": "210 40% 98%",
     "--secondary": "210 40% 96.1%",
@@ -190,15 +205,15 @@ export default defineAdapter({
     link: {
       base: {
         "--ui-link-underline-offset": "4px",
-        "border-radius": "calc(var(--radius) - 4px)",
+        "border-radius": "calc(var(--ui-radius) - 4px)",
         "&:focus-visible": {
           outline: "none",
-          "box-shadow": "0 0 0 1px hsl(var(--background)), 0 0 0 4px color-mix(in srgb, var(--ui-brand, hsl(var(--ring))) 50%, transparent)",
+          "box-shadow": "0 0 0 1px var(--ui-page), 0 0 0 4px color-mix(in srgb, var(--ui-brand, var(--ui-ring)) 50%, transparent)",
         },
       },
       intents: {
         /* shadcn secondary is a pale fill, not a readable text colour */
-        secondary: { "--ui-c-text": "hsl(var(--secondary-foreground))" },
+        secondary: { "--ui-c-text": "var(--ui-secondary-fg)" },
       },
       sizes: {
         sm: { "font-size": "0.875em" },
@@ -213,7 +228,7 @@ export default defineAdapter({
       base: {
         ...field,
         ...fieldHeights.base,
-        "--ui-file-button-radius": "calc(var(--radius) - 4px)",
+        "--ui-file-button-radius": "calc(var(--ui-radius) - 4px)",
         "--ui-file-button-pad-x": "0.625rem",
         "--ui-file-button-pad-y": "0.25rem",
         "&::file-selector-button": {
@@ -276,11 +291,11 @@ export default defineAdapter({
       base: {
         "--ui-check-size": "1rem",
         "border-radius": "4px",
-        "border-color": "var(--ui-brand, hsl(var(--primary)))",
+        "border-color": "var(--ui-brand, var(--ui-primary))",
         "box-shadow": "0 1px 2px 0 rgb(0 0 0 / 0.05)",
         "&:focus-visible": {
           outline: "none",
-          "box-shadow": "0 0 0 3px color-mix(in srgb, var(--ui-brand, hsl(var(--ring))) 50%, transparent)",
+          "box-shadow": "0 0 0 3px color-mix(in srgb, var(--ui-brand, var(--ui-ring)) 50%, transparent)",
         },
       },
       styles: { outline: {}, ghost: {}, soft: {} },
@@ -299,13 +314,13 @@ export default defineAdapter({
         "--ui-radio-size": "1rem",
         "--ui-radio-dot-size": "0.5em",
         "--ui-radio-dot": "var(--ui-c-text)",
-        "border-color": "var(--ui-brand, hsl(var(--primary)))",
+        "border-color": "var(--ui-brand, var(--ui-primary))",
         /* shadcn: ring stays transparent, a primary dot marks the choice */
         '&:checked, &[aria-checked="true"]': { "background-color": "transparent" },
         "box-shadow": "0 1px 2px 0 rgb(0 0 0 / 0.05)",
         "&:focus-visible": {
           outline: "none",
-          "box-shadow": "0 0 0 3px color-mix(in srgb, var(--ui-brand, hsl(var(--ring))) 50%, transparent)",
+          "box-shadow": "0 0 0 3px color-mix(in srgb, var(--ui-brand, var(--ui-ring)) 50%, transparent)",
         },
       },
       styles: { outline: {}, ghost: {}, soft: {} },
@@ -329,7 +344,7 @@ export default defineAdapter({
         "&::after": { "box-shadow": "0 1px 3px 0 rgb(0 0 0 / 0.25)" },
         "&:focus-visible": {
           outline: "none",
-          "box-shadow": "0 0 0 3px color-mix(in srgb, var(--ui-brand, hsl(var(--ring))) 50%, transparent)",
+          "box-shadow": "0 0 0 3px color-mix(in srgb, var(--ui-brand, var(--ui-ring)) 50%, transparent)",
         },
       },
       styles: { outline: {}, ghost: {}, soft: {} },
@@ -342,24 +357,24 @@ export default defineAdapter({
         loading: { "pointer-events": "none" },
         /* the default active halo would otherwise out-rank the focus ring */
         active: {
-          "&:focus-visible": { "box-shadow": "0 0 0 3px color-mix(in srgb, var(--ui-brand, hsl(var(--ring))) 50%, transparent)" },
+          "&:focus-visible": { "box-shadow": "0 0 0 3px color-mix(in srgb, var(--ui-brand, var(--ui-ring)) 50%, transparent)" },
         },
       },
     },
     field: { base: { "--ui-field-gap": "0.5rem" } },
-    "field-label": { base: { "--ui-field-label": "hsl(var(--foreground))" } },
-    "field-hint": { base: { "--ui-field-hint": "hsl(var(--muted-foreground))" } },
+    "field-label": { base: { "--ui-field-label": "var(--ui-page-fg)" } },
+    "field-hint": { base: { "--ui-field-hint": "var(--ui-muted-fg)" } },
     /* shadcn error text uses the adapter's deeper destructive red (>= 4.5:1) */
     "field-error": { base: { "--ui-field-error": "var(--ui-danger-text, hsl(0 72% 42%))" } },
     card: {
       base: {
-        "border-radius": "calc(var(--radius) + 4px)",
+        "border-radius": "calc(var(--ui-radius) + 4px)",
         "box-shadow": "0 1px 2px 0 rgb(0 0 0 / 0.05)",
       },
       styles: {
         outline: {},
         ghost: { "border-color": "transparent", "box-shadow": "none" },
-        soft: { "background-color": "hsl(var(--muted))" },
+        soft: { "background-color": "var(--ui-surface-muted)" },
       },
       sizes: { sm: {}, lg: {} },
       states: {
@@ -379,17 +394,17 @@ export default defineAdapter({
     },
     badge: {
       base: {
-        "border-radius": "calc(var(--radius) - 2px)",
+        "border-radius": "calc(var(--ui-radius) - 2px)",
         padding: "0.125rem 0.5rem",
         "font-size": "0.75rem",
       },
       styles: {
         outline: {
-          color: "hsl(var(--foreground))",
-          "border-color": "hsl(var(--border))",
+          color: "var(--ui-page-fg)",
+          "border-color": "var(--ui-border)",
         },
         /* shadcn's secondary is near-white — keep ghost text readable */
-        ghost: { color: "hsl(var(--foreground))" },
+        ghost: { color: "var(--ui-page-fg)" },
         soft: {},
       },
       sizes: { sm: {}, lg: {} },
@@ -403,14 +418,14 @@ export default defineAdapter({
       base: {
         /* shadcn Table: h-10 th, p-2 td, muted-foreground header,
            hover:bg-muted/50, selected row = --muted */
-        "--ui-table-head-fg": "hsl(var(--muted-foreground))",
+        "--ui-table-head-fg": "var(--ui-muted-fg)",
         "--ui-table-head-bg": "transparent",
-        "--ui-table-row-hover": "hsl(var(--muted) / 0.5)",
+        "--ui-table-row-hover": "color-mix(in oklab, var(--ui-surface-muted) 50%, transparent)",
         "--ui-table-pad-x": "0.5rem",
-        "--ui-table-border": "hsl(var(--border))",
+        "--ui-table-border": "var(--ui-border)",
         "& thead th": { "font-weight": "500" },
         "& tbody tr.ui-active, & tbody tr[aria-selected='true']": {
-          "background-color": "hsl(var(--muted))",
+          "background-color": "var(--ui-surface-muted)",
           color: "var(--ui-surface-fg)",
         },
       },
@@ -420,22 +435,22 @@ export default defineAdapter({
     },
     "table-wrap": { base: { border: "0", "border-radius": "0" } },
     "chart-legend": {},
-    "chart-swatch": { base: { "--ui-chart-swatch-radius": "calc(var(--radius) - 4px)" } },
+    "chart-swatch": { base: { "--ui-chart-swatch-radius": "calc(var(--ui-radius) - 4px)" } },
     "chart-tooltip": {
       base: {
-        "border-radius": "calc(var(--radius) - 2px)",
+        "border-radius": "calc(var(--ui-radius) - 2px)",
         "box-shadow": "0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1)",
       },
     },
     "table-sort": { base: { "font-weight": "600" } },
-    "drag-handle": { base: { "border-radius": "calc(var(--radius) - 4px)" } },
+    "drag-handle": { base: { "border-radius": "calc(var(--ui-radius) - 4px)" } },
     "drop-indicator": { base: {} },
     toast: {
       base: {
         /* shadcn Toast: bordered card, shadow-lg, destructive variant */
-        "--ui-c": "hsl(var(--background))",
-        "--ui-on-c": "hsl(var(--foreground))",
-        "--ui-toast-edge": "hsl(var(--border))",
+        "--ui-c": "var(--ui-page)",
+        "--ui-on-c": "var(--ui-page-fg)",
+        "--ui-toast-edge": "var(--ui-border)",
         "--ui-toast-shadow": "0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)",
         "border-radius": "calc(var(--ui-radius) - 2px)",
         "font-size": "0.875rem",
@@ -454,14 +469,14 @@ export default defineAdapter({
         "--ui-menu-fs": "0.875rem",
         "--ui-menu-w": "8rem",
         "--ui-menu-shadow": "0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1)",
-        "background-color": "hsl(var(--background))",
-        color: "hsl(var(--foreground))",
-        "border-color": "hsl(var(--border))",
+        "background-color": "var(--ui-page)",
+        color: "var(--ui-page-fg)",
+        "border-color": "var(--ui-border)",
         "border-radius": "calc(var(--ui-radius) - 2px)",
       },
       styles: {
         ghost: { "border-color": "transparent", "--ui-menu-shadow": "none" },
-        soft: { "background-color": "hsl(var(--muted))" },
+        soft: { "background-color": "var(--ui-surface-muted)" },
       },
       sizes: {
         sm: { "--ui-menu-fs": "0.8125rem", "--ui-menu-w": "7rem" },
@@ -472,8 +487,8 @@ export default defineAdapter({
       base: {
         "--ui-menu-item-py": "0.375rem",
         "--ui-menu-item-px": "0.5rem",
-        "--ui-menu-item-hover-bg": "hsl(var(--accent))",
-        "--ui-menu-item-hover-fg": "hsl(var(--accent-foreground))",
+        "--ui-menu-item-hover-bg": "var(--ui-neutral-soft)",
+        "--ui-menu-item-hover-fg": "var(--ui-neutral-soft-fg)",
         "border-radius": "calc(var(--ui-radius) - 4px)",
       },
       sizes: {
@@ -486,23 +501,23 @@ export default defineAdapter({
       },
     },
     /* DropdownMenuLabel / DropdownMenuSeparator */
-    "menu-label": { base: { "font-size": "0.75rem", "font-weight": "500", color: "hsl(var(--foreground) / 0.8)" } },
-    "menu-separator": { base: { "background-color": "hsl(var(--border))" } },
+    "menu-label": { base: { "font-size": "0.75rem", "font-weight": "500", color: "color-mix(in oklab, var(--ui-page-fg) 80%, transparent)" } },
+    "menu-separator": { base: { "background-color": "var(--ui-border)" } },
     /* shadcn Item/ItemGroup rows: rounded row treatment, accent hover and
        compact density inside a bordered card-like group. */
     list: {
       base: {
-        "--ui-list-bg": "hsl(var(--card))",
-        "--ui-list-border": "hsl(var(--border))",
-        "--ui-list-separator": "hsl(var(--border))",
-        "--ui-list-radius": "calc(var(--radius) + 2px)",
+        "--ui-list-bg": "var(--ui-surface)",
+        "--ui-list-border": "var(--ui-border)",
+        "--ui-list-separator": "var(--ui-border)",
+        "--ui-list-radius": "calc(var(--ui-radius) + 2px)",
         "--ui-list-item-py": "0.5rem",
         "--ui-list-item-px": "0.75rem",
         "--ui-list-item-fs": "0.875rem",
       },
       styles: {
         ghost: { "border-color": "transparent" },
-        soft: { "--ui-list-bg": "hsl(var(--muted))" },
+        soft: { "--ui-list-bg": "var(--ui-surface-muted)" },
       },
       sizes: {
         sm: { "--ui-list-item-fs": "0.8125rem", "--ui-list-item-py": "0.375rem", "--ui-list-item-px": "0.625rem" },
@@ -511,14 +526,14 @@ export default defineAdapter({
     },
     "list-item": {
       base: {
-        "--ui-list-item-hover-bg": "color-mix(in oklab, hsl(var(--accent)) 90%, hsl(var(--accent-foreground)))",
-        "--ui-list-item-hover-fg": "hsl(var(--accent-foreground))",
-        "--ui-list-item-active-bg": "hsl(var(--accent))",
-        "--ui-list-item-active-fg": "hsl(var(--accent-foreground))",
-        "border-radius": "calc(var(--radius) - 4px)",
+        "--ui-list-item-hover-bg": "color-mix(in oklab, var(--ui-neutral-soft) 90%, var(--ui-neutral-soft-fg))",
+        "--ui-list-item-hover-fg": "var(--ui-neutral-soft-fg)",
+        "--ui-list-item-active-bg": "var(--ui-neutral-soft)",
+        "--ui-list-item-active-fg": "var(--ui-neutral-soft-fg)",
+        "border-radius": "calc(var(--ui-radius) - 4px)",
       },
       intents: {
-        secondary: { "--ui-c-text": "hsl(var(--secondary-foreground))" },
+        secondary: { "--ui-c-text": "var(--ui-secondary-fg)" },
       },
       states: {
         disabled: { opacity: "0.5" },
@@ -529,10 +544,10 @@ export default defineAdapter({
     /* shadcn dashboard typography: muted small label, bold value, xs hint */
     stat: {
       base: {
-        "--ui-stat-label-color": "hsl(var(--muted-foreground))",
-        "--ui-stat-value-color": "hsl(var(--card-foreground))",
+        "--ui-stat-label-color": "var(--ui-muted-fg)",
+        "--ui-stat-value-color": "var(--ui-surface-fg)",
         "--ui-stat-value-size": "1.5rem",
-        "--ui-stat-hint-color": "hsl(var(--muted-foreground))",
+        "--ui-stat-hint-color": "var(--ui-muted-fg)",
       },
       sizes: {
         sm: { "--ui-stat-value-size": "1.25rem" },
@@ -549,7 +564,7 @@ export default defineAdapter({
         "--ui-empty-gap": "0.75rem",
         "--ui-empty-max-w": "28rem",
         "--ui-empty-title-size": "1.125rem",
-        "--ui-empty-description-color": "hsl(var(--muted-foreground))",
+        "--ui-empty-description-color": "var(--ui-muted-fg)",
       },
       sizes: {
         sm: { "--ui-empty-pad": "1.5rem 1rem", "--ui-empty-title-size": "1rem" },
@@ -563,9 +578,9 @@ export default defineAdapter({
     /* shadcn onboarding/checkout steps: compact connected circles, muted upcoming labels */
     steps: {
       base: {
-        "--ui-step-label-color": "hsl(var(--muted-foreground))",
-        "--ui-step-line": "color-mix(in oklab, hsl(var(--foreground)) 50%, hsl(var(--background)))",
-        "--ui-step-marker-border": "hsl(var(--border))",
+        "--ui-step-label-color": "var(--ui-muted-fg)",
+        "--ui-step-line": "color-mix(in oklab, var(--ui-page-fg) 50%, var(--ui-page))",
+        "--ui-step-marker-border": "var(--ui-border)",
       },
       intents: {
         /* Light destructive red is only about 3.6:1 with its white foreground;
@@ -586,15 +601,15 @@ export default defineAdapter({
        container, muted links, accent hover and a non-colour current mark. */
     navbar: {
       base: {
-        "--ui-navbar-bg": "hsl(var(--background))",
-        "--ui-navbar-border": "hsl(var(--border))",
+        "--ui-navbar-bg": "var(--ui-page)",
+        "--ui-navbar-border": "var(--ui-border)",
         "--ui-navbar-max-w": "80rem",
-        "--ui-navbar-link-hover-bg": "hsl(var(--accent))",
+        "--ui-navbar-link-hover-bg": "var(--ui-neutral-soft)",
         "--ui-navbar-link-radius": "calc(var(--ui-radius) - 2px)",
       },
       styles: {
         ghost: { "--ui-navbar-bg": "transparent", "--ui-navbar-border": "transparent" },
-        soft: { "--ui-navbar-bg": "hsl(var(--muted))" },
+        soft: { "--ui-navbar-bg": "var(--ui-surface-muted)" },
       },
       sizes: {
         sm: { "--ui-navbar-h": "2.75rem", "--ui-navbar-link-py": "0.25rem", "--ui-navbar-link-px": "0.625rem", "font-size": "0.8125rem" },
@@ -608,9 +623,9 @@ export default defineAdapter({
       base: {
         /* muted-foreground is 4.34:1 on shadcn's muted soft fill; mixing it
            slightly toward foreground preserves the muted hierarchy at AA */
-        color: "color-mix(in oklab, hsl(var(--muted-foreground)) 88%, hsl(var(--foreground)))",
+        color: "color-mix(in oklab, var(--ui-muted-fg) 88%, var(--ui-page-fg))",
         "font-size": "0.875rem",
-        "&:hover": { color: "hsl(var(--foreground))" },
+        "&:hover": { color: "var(--ui-page-fg)" },
       },
       states: { disabled: { opacity: "0.5" }, active: { "font-weight": "600" } },
     },
@@ -619,50 +634,50 @@ export default defineAdapter({
     /* shadcn ScrollArea: a thin muted thumb on a transparent track, in the card radius */
     "scroll-area": {
       base: {
-        "--ui-scroll-area-bg": "hsl(var(--background))",
-        "--ui-scroll-area-thumb": "color-mix(in oklab, hsl(var(--muted-foreground)) 45%, transparent)",
-        "--ui-scroll-area-edge": "hsl(var(--border))",
-        "border-radius": "calc(var(--radius) - 2px)",
+        "--ui-scroll-area-bg": "var(--ui-page)",
+        "--ui-scroll-area-thumb": "color-mix(in oklab, var(--ui-muted-fg) 45%, transparent)",
+        "--ui-scroll-area-edge": "var(--ui-border)",
+        "border-radius": "calc(var(--ui-radius) - 2px)",
       },
     },
     /* shadcn AspectRatio: a bare muted box in the card radius */
     "aspect-ratio": {
-      base: { "--ui-aspect-bg": "hsl(var(--muted))", "--ui-aspect-radius": "calc(var(--radius) - 2px)" },
+      base: { "--ui-aspect-bg": "var(--ui-surface-muted)", "--ui-aspect-radius": "calc(var(--ui-radius) - 2px)" },
     },
     /* shadcn Carousel: outline round controls and a foreground dot indicator */
     carousel: {
       base: {
         "--ui-carousel-control-size": "2rem",
-        "--ui-carousel-dot-active": "hsl(var(--foreground))",
-        "--ui-carousel-dot-color": "color-mix(in oklab, hsl(var(--foreground)) 25%, transparent)",
+        "--ui-carousel-dot-active": "var(--ui-page-fg)",
+        "--ui-carousel-dot-color": "color-mix(in oklab, var(--ui-page-fg) 25%, transparent)",
       },
     },
     "carousel-prev": {
-      base: { "--ui-carousel-control-bg": "hsl(var(--background))", "border-color": "hsl(var(--input))" },
+      base: { "--ui-carousel-control-bg": "var(--ui-page)", "border-color": "var(--ui-input-border)" },
       states: { disabled: { opacity: "0.5" } },
     },
     "carousel-next": {
-      base: { "--ui-carousel-control-bg": "hsl(var(--background))", "border-color": "hsl(var(--input))" },
+      base: { "--ui-carousel-control-bg": "var(--ui-page)", "border-color": "var(--ui-input-border)" },
       states: { disabled: { opacity: "0.5" } },
     },
     /* shadcn's track and slide are the default flex row; only the dots need spacing */
     "carousel-track": {},
     "carousel-slide": {},
     "carousel-dots": { base: { gap: "0.375rem" } },
-    "carousel-dot": { base: { "--ui-carousel-dot-size": "0.375rem" }, states: { active: { color: "hsl(var(--foreground))" } } },
+    "carousel-dot": { base: { "--ui-carousel-dot-size": "0.375rem" }, states: { active: { color: "var(--ui-page-fg)" } } },
     /* shadcn Menubar: a bordered bar with shadow-xs; triggers take the accent fill when hovered or open */
     menubar: {
       base: {
-        "--ui-menubar-bg": "hsl(var(--background))",
-        "--ui-menubar-border": "hsl(var(--border))",
-        "--ui-menubar-hover-bg": "hsl(var(--accent))",
-        "--ui-menubar-open-bg": "hsl(var(--accent))",
+        "--ui-menubar-bg": "var(--ui-page)",
+        "--ui-menubar-border": "var(--ui-border)",
+        "--ui-menubar-hover-bg": "var(--ui-neutral-soft)",
+        "--ui-menubar-open-bg": "var(--ui-neutral-soft)",
         "border-radius": "calc(var(--ui-radius) - 2px)",
         "box-shadow": "0 1px 2px 0 rgb(0 0 0 / 0.05)",
       },
       styles: {
         ghost: { "--ui-menubar-bg": "transparent", "--ui-menubar-border": "transparent" },
-        soft: { "--ui-menubar-bg": "hsl(var(--muted))" },
+        soft: { "--ui-menubar-bg": "var(--ui-surface-muted)" },
       },
       sizes: {
         sm: { "--ui-menubar-fs": "0.8125rem" },
@@ -677,8 +692,8 @@ export default defineAdapter({
     /* shadcn Avatar fallback: muted fill; Skeleton: animate-pulse on accent */
     avatar: {
       base: {
-        "--ui-c": "hsl(var(--muted))",
-        "--ui-on-c": "hsl(var(--foreground))",
+        "--ui-c": "var(--ui-surface-muted)",
+        "--ui-on-c": "var(--ui-page-fg)",
         "font-weight": "500",
       },
       styles: { outline: {}, soft: {} },
@@ -688,15 +703,15 @@ export default defineAdapter({
       },
     },
     skeleton: {
-      base: { "--ui-skeleton-bg": "hsl(var(--accent))", "--ui-skeleton-radius": "calc(var(--ui-radius) - 2px)" },
+      base: { "--ui-skeleton-bg": "var(--ui-neutral-soft)", "--ui-skeleton-radius": "calc(var(--ui-radius) - 2px)" },
       sizes: skeletonSizes,
     },
     "skeleton-text": {
-      base: { "--ui-skeleton-bg": "hsl(var(--accent))", "--ui-skeleton-radius": "calc(var(--ui-radius) - 4px)" },
+      base: { "--ui-skeleton-bg": "var(--ui-neutral-soft)", "--ui-skeleton-radius": "calc(var(--ui-radius) - 4px)" },
       sizes: skeletonTextSizes,
     },
     "skeleton-circle": {
-      base: { "--ui-skeleton-bg": "hsl(var(--accent))" },
+      base: { "--ui-skeleton-bg": "var(--ui-neutral-soft)" },
       sizes: skeletonCircleSizes,
     },
     /* shadcn PopoverContent: w-72 p-4, rounded-md border bg-popover shadow-md */
@@ -725,7 +740,7 @@ export default defineAdapter({
     },
     /* shadcn Toggle: transparent, muted hover, accent fill when on */
     toggle: {
-      base: { "--ui-toggle-border": "transparent", "--ui-toggle-hover": "hsl(var(--muted))", height: "2.25rem", "font-size": "0.875rem" },
+      base: { "--ui-toggle-border": "transparent", "--ui-toggle-hover": "var(--ui-surface-muted)", height: "2.25rem", "font-size": "0.875rem" },
       sizes: {
         sm: { height: "2rem", padding: "0 0.625rem", "font-size": "0.8125rem" },
         lg: { height: "2.5rem", padding: "0 1.25rem" },
@@ -734,8 +749,8 @@ export default defineAdapter({
         disabled: { opacity: "0.5", cursor: "not-allowed", "pointer-events": "none" },
         active: {
           "font-weight": "600",
-          "background-color": "hsl(var(--accent))",
-          color: "hsl(var(--accent-foreground))",
+          "background-color": "var(--ui-neutral-soft)",
+          color: "var(--ui-neutral-soft-fg)",
           "border-color": "transparent",
           "box-shadow": "none",
         },
@@ -745,12 +760,12 @@ export default defineAdapter({
     /* shadcn Command: popover surface, rounded-lg, bordered search row, accent highlight */
     command: {
       base: {
-        "--ui-command-border": "hsl(var(--border))",
-        "--ui-command-hover": "hsl(var(--accent))",
+        "--ui-command-border": "var(--ui-border)",
+        "--ui-command-hover": "var(--ui-neutral-soft)",
         "--ui-command-shadow": "0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)",
         "border-radius": "var(--ui-radius)",
-        "background-color": "hsl(var(--popover))",
-        color: "hsl(var(--popover-foreground))",
+        "background-color": "var(--ui-elevated)",
+        color: "var(--ui-elevated-fg)",
       },
       sizes: {
         sm: { "--ui-command-w": "22rem" },
@@ -760,28 +775,28 @@ export default defineAdapter({
     "command-input": { base: { height: "2.75rem" } },
     "command-list": { base: { "--ui-command-max-h": "18rem" } },
     "command-group": { base: {  } },
-    "command-heading": { base: { "font-size": "0.75rem", "font-weight": "500", color: "hsl(var(--foreground) / 0.8)" } },
+    "command-heading": { base: { "font-size": "0.75rem", "font-weight": "500", color: "color-mix(in oklab, var(--ui-page-fg) 80%, transparent)" } },
     "command-item": {
       base: { "font-size": "0.875rem" },
       states: {
         disabled: { opacity: "0.5", cursor: "not-allowed", "pointer-events": "none" },
-        active: { "background-color": "hsl(var(--accent))" },
+        active: { "background-color": "var(--ui-neutral-soft)" },
       },
     },
-    "command-shortcut": { base: { "font-size": "0.75rem", "letter-spacing": "0.1em", color: "hsl(var(--foreground) / 0.8)" } },
-    "command-empty": { base: { "font-size": "0.875rem", color: "hsl(var(--foreground) / 0.8)" } },
+    "command-shortcut": { base: { "font-size": "0.75rem", "letter-spacing": "0.1em", color: "color-mix(in oklab, var(--ui-page-fg) 80%, transparent)" } },
+    "command-empty": { base: { "font-size": "0.875rem", color: "color-mix(in oklab, var(--ui-page-fg) 80%, transparent)" } },
     /* shadcn editor: the card surface with a muted toolbar and accent-filled pressed buttons */
     editor: {
-      base: { "border-radius": "var(--radius)" },
+      base: { "border-radius": "var(--ui-radius)" },
       states: { disabled: { opacity: "0.5", cursor: "not-allowed", "pointer-events": "none" } },
     },
     "editor-toolbar": {
-      base: { "background-color": "hsl(var(--muted) / 0.5)", "border-block-end-color": "hsl(var(--border))" },
+      base: { "background-color": "color-mix(in oklab, var(--ui-surface-muted) 50%, transparent)", "border-block-end-color": "var(--ui-border)" },
     },
     "editor-button": {
       base: {
-        "border-radius": "calc(var(--radius) - 2px)", "font-size": "0.875rem",
-        "&:hover:not(.ui-active):not([aria-pressed=\"true\"])": { "background-color": "hsl(var(--accent))" },
+        "border-radius": "calc(var(--ui-radius) - 2px)", "font-size": "0.875rem",
+        "&:hover:not(.ui-active):not([aria-pressed=\"true\"])": { "background-color": "var(--ui-neutral-soft)" },
       },
       sizes: {
         sm: { "inline-size": "1.75rem", "block-size": "1.75rem" },
@@ -789,11 +804,11 @@ export default defineAdapter({
       },
       states: {
         disabled: { opacity: "0.5", cursor: "not-allowed", "pointer-events": "none" },
-        active: { "background-color": "hsl(var(--accent))", "color": "hsl(var(--accent-foreground))", "border-color": "transparent", "box-shadow": "none" },
+        active: { "background-color": "var(--ui-neutral-soft)", "color": "var(--ui-neutral-soft-fg)", "border-color": "transparent", "box-shadow": "none" },
       },
     },
     "editor-separator": {
-      base: { "background-color": "hsl(var(--border))" },
+      base: { "background-color": "var(--ui-border)" },
     },
     "editor-content": {
       base: { "--ui-editor-pad-y": "0.75rem", "--ui-editor-pad-x": "1rem", "font-size": "0.875rem" },
@@ -808,13 +823,13 @@ export default defineAdapter({
     /* shadcn Badge for the tag, and the Input field for the combobox */
     tag: {
       base: {
-        "--ui-tag-radius": "calc(var(--radius) - 2px)",
+        "--ui-tag-radius": "calc(var(--ui-radius) - 2px)",
         "font-size": "0.75rem",
         "font-weight": "500",
         padding: "0.125rem 0.5rem",
       },
       styles: {
-        outline: { color: "hsl(var(--foreground))", "border-color": "hsl(var(--border))" },
+        outline: { color: "var(--ui-page-fg)", "border-color": "var(--ui-border)" },
         soft: {},
       },
       sizes: {
@@ -836,8 +851,8 @@ export default defineAdapter({
         "min-height": "2.25rem",
         padding: "0.25rem 0.5rem",
         "&:focus-within": {
-          "border-color": "var(--ui-field-c, var(--ui-brand, hsl(var(--ring))))",
-          "box-shadow": "0 0 0 3px color-mix(in srgb, var(--ui-brand, hsl(var(--ring))) 50%, transparent)",
+          "border-color": "var(--ui-field-c, var(--ui-brand, var(--ui-ring)))",
+          "box-shadow": "0 0 0 3px color-mix(in srgb, var(--ui-brand, var(--ui-ring)) 50%, transparent)",
         },
       },
       styles: { outline: {}, ghost: {}, soft: {} },
@@ -855,27 +870,27 @@ export default defineAdapter({
     "combobox-input": { base: { "font-size": "0.875rem" } },
     "combobox-trigger": {
       base: {
-        "border-radius": "calc(var(--radius) - 4px)",
-        color: "hsl(var(--muted-foreground))",
-        "&:hover": { "background-color": "hsl(var(--accent))", color: "hsl(var(--accent-foreground))" },
+        "border-radius": "calc(var(--ui-radius) - 4px)",
+        color: "var(--ui-muted-fg)",
+        "&:hover": { "background-color": "var(--ui-neutral-soft)", color: "var(--ui-neutral-soft-fg)" },
       },
     },
     "combobox-clear": {
       base: {
-        "border-radius": "calc(var(--radius) - 4px)",
-        color: "hsl(var(--muted-foreground))",
-        "&:hover": { "background-color": "hsl(var(--accent))", color: "hsl(var(--accent-foreground))" },
+        "border-radius": "calc(var(--ui-radius) - 4px)",
+        color: "var(--ui-muted-fg)",
+        "&:hover": { "background-color": "var(--ui-neutral-soft)", color: "var(--ui-neutral-soft-fg)" },
       },
     },
     "combobox-group": {},
     "combobox-list": {
       base: {
-        "--ui-combobox-border": "hsl(var(--border))",
+        "--ui-combobox-border": "var(--ui-border)",
         "--ui-combobox-shadow": "0 4px 12px rgb(0 0 0 / 0.1)",
-        "--ui-combobox-hover": "hsl(var(--accent))",
-        "border-radius": "calc(var(--radius) - 2px)",
-        "background-color": "hsl(var(--popover))",
-        color: "hsl(var(--popover-foreground))",
+        "--ui-combobox-hover": "var(--ui-neutral-soft)",
+        "border-radius": "calc(var(--ui-radius) - 2px)",
+        "background-color": "var(--ui-elevated)",
+        color: "var(--ui-elevated-fg)",
         "font-size": "0.875rem",
       },
     },
@@ -883,13 +898,13 @@ export default defineAdapter({
       base: { "font-size": "0.875rem" },
       states: { disabled: { opacity: "0.5", cursor: "not-allowed", "pointer-events": "none" } },
     },
-    "combobox-heading": { base: { "font-size": "0.75rem", color: "hsl(var(--muted-foreground))" } },
-    "combobox-empty": { base: { "font-size": "0.875rem", color: "hsl(var(--muted-foreground))" } },
+    "combobox-heading": { base: { "font-size": "0.75rem", color: "var(--ui-muted-fg)" } },
+    "combobox-empty": { base: { "font-size": "0.875rem", color: "var(--ui-muted-fg)" } },
     kbd: {
       base: {
-        "--ui-kbd-bg": "hsl(var(--muted))",
-        "--ui-kbd-radius": "calc(var(--radius) - 4px)",
-        color: "hsl(var(--foreground))",
+        "--ui-kbd-bg": "var(--ui-surface-muted)",
+        "--ui-kbd-radius": "calc(var(--ui-radius) - 4px)",
+        color: "var(--ui-page-fg)",
       },
       sizes: {
         sm: { padding: "0.0625rem 0.25rem", "font-size": "0.75em" },
@@ -917,8 +932,8 @@ export default defineAdapter({
       base: {
         /* shadcn TooltipContent: bg-primary text-primary-foreground
            rounded-md px-3 py-1.5 text-xs */
-        "--ui-c": "var(--ui-brand, hsl(var(--primary)))",
-        "--ui-on-c": "var(--ui-brand-fg, hsl(var(--primary-foreground)))",
+        "--ui-c": "var(--ui-brand, var(--ui-primary))",
+        "--ui-on-c": "var(--ui-brand-fg, var(--ui-primary-fg))",
         "--ui-tooltip-fs": "0.75rem",
         "--ui-tooltip-pad-y": "0.375rem",
         "--ui-tooltip-pad-x": "0.75rem",
@@ -935,12 +950,12 @@ export default defineAdapter({
     progress: {
       base: {
         /* shadcn Progress: bg-primary/20 track, bg-primary bar, h-2 */
-        "--ui-c-text": "var(--ui-brand, hsl(var(--primary)))",
-        "--ui-progress-track": "color-mix(in oklab, var(--ui-c-text) 20%, hsl(var(--background)))",
+        "--ui-c-text": "var(--ui-brand, var(--ui-primary))",
+        "--ui-progress-track": "color-mix(in oklab, var(--ui-c-text) 20%, var(--ui-page))",
       },
       /* shadcn's secondary is a near-white surface grey with no progress
          variant upstream; its foreground colour keeps the bar visible */
-      intents: { secondary: { "--ui-c-text": "hsl(var(--secondary-foreground))" } },
+      intents: { secondary: { "--ui-c-text": "var(--ui-secondary-fg)" } },
       styles: { outline: {}, ghost: {} },
       sizes: {
         sm: { "--ui-progress-h": "0.375rem" },
@@ -950,7 +965,7 @@ export default defineAdapter({
     accordion: {
       base: {
         /* shadcn Accordion: borderless list, border-b per item, py-4 trigger */
-        "--ui-accordion-border": "hsl(var(--border))",
+        "--ui-accordion-border": "var(--ui-border)",
         "--ui-accordion-pad-x": "0",
         "--ui-accordion-pad-y": "1rem",
         "--ui-accordion-hover": "transparent",
@@ -958,13 +973,13 @@ export default defineAdapter({
         "border-radius": "0",
         overflow: "visible",
         "& .ui-accordion-item + .ui-accordion-item": { "border-top": "0" },
-        "& .ui-accordion-item": { "border-bottom": "1px solid hsl(var(--border))" },
+        "& .ui-accordion-item": { "border-bottom": "1px solid var(--ui-border)" },
         "& .ui-accordion-item:last-child": { "border-bottom": "0" },
       },
       /* boxed looks need horizontal padding back */
       styles: {
         outline: { "--ui-accordion-pad-x": "1rem" },
-        soft: { "--ui-accordion-pad-x": "1rem", "--ui-accordion-soft-bg": "hsl(var(--muted))" },
+        soft: { "--ui-accordion-pad-x": "1rem", "--ui-accordion-soft-bg": "var(--ui-surface-muted)" },
         ghost: { "--ui-accordion-pad-x": "0.5rem" },
       },
       sizes: {
@@ -983,8 +998,8 @@ export default defineAdapter({
        keeps the body text size and the panel reads as muted text */
     collapsible: {
       base: {
-        "--ui-collapsible-border": "hsl(var(--border))",
-        "--ui-collapsible-hover": "hsl(var(--accent))",
+        "--ui-collapsible-border": "var(--ui-border)",
+        "--ui-collapsible-hover": "var(--ui-neutral-soft)",
         "--ui-collapsible-pad-x": "1rem",
         "--ui-collapsible-pad-y": "0.75rem",
         "border-radius": "var(--ui-radius)",
@@ -995,13 +1010,13 @@ export default defineAdapter({
       },
     },
     "collapsible-trigger": { base: { "font-size": "0.875rem" } },
-    "collapsible-panel": { base: { "font-size": "0.875rem", color: "hsl(var(--muted-foreground))" } },
+    "collapsible-panel": { base: { "font-size": "0.875rem", color: "var(--ui-muted-fg)" } },
     alert: {
       base: {
-        "--ui-c": "hsl(var(--card))",
-        "--ui-on-c": "hsl(var(--card-foreground))",
-        "border-radius": "calc(var(--radius) + 2px)",
-        "border-color": "hsl(var(--border))",
+        "--ui-c": "var(--ui-surface)",
+        "--ui-on-c": "var(--ui-surface-fg)",
+        "border-radius": "calc(var(--ui-radius) + 2px)",
+        "border-color": "var(--ui-border)",
         "font-size": "0.875rem",
       },
       intents: {
@@ -1013,7 +1028,7 @@ export default defineAdapter({
         info: alertIntent,
         dark: alertIntent,
       },
-      styles: { outline: {}, ghost: { color: "hsl(var(--foreground))" }, soft: {} },
+      styles: { outline: {}, ghost: { color: "var(--ui-page-fg)" }, soft: {} },
       sizes: { sm: {}, lg: {} },
       states: {
         disabled: { "pointer-events": "none" },
@@ -1023,8 +1038,8 @@ export default defineAdapter({
     },
     "modal-box": {
       base: {
-        "border-radius": "calc(var(--radius) + 2px)",
-        border: "1px solid hsl(var(--border))",
+        "border-radius": "calc(var(--ui-radius) + 2px)",
+        border: "1px solid var(--ui-border)",
         "border-top-width": "1px",
         "box-shadow": "0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)",
       },
@@ -1039,13 +1054,13 @@ export default defineAdapter({
         gap: "0",
         padding: "3px",
         "border-bottom": "0",
-        "border-radius": "calc(var(--radius) + 2px)",
-        "background-color": "hsl(var(--muted))",
-        "--ui-tab-active-bg": "hsl(var(--background))",
-        "--ui-tab-active-fg": "hsl(var(--foreground))",
+        "border-radius": "calc(var(--ui-radius) + 2px)",
+        "background-color": "var(--ui-surface-muted)",
+        "--ui-tab-active-bg": "var(--ui-page)",
+        "--ui-tab-active-fg": "var(--ui-page-fg)",
         "--ui-tab-active-line": "transparent",
         "--ui-tab-active-shadow": "0 1px 2px 0 rgb(0 0 0 / 0.05)",
-        "--ui-tab-radius": "calc(var(--radius) - 2px)",
+        "--ui-tab-radius": "calc(var(--ui-radius) - 2px)",
       },
       /* underlined/pill variants fall back to the default tab list chrome */
       styles: { outline: {}, ghost: {}, soft: {} },
@@ -1059,8 +1074,8 @@ export default defineAdapter({
         margin: "0",
         padding: "0.25rem 0.75rem",
         "font-size": "0.875rem",
-        color: "hsl(var(--muted-foreground))",
-        "&:hover": { color: "hsl(var(--foreground))" },
+        color: "var(--ui-muted-fg)",
+        "&:hover": { color: "var(--ui-page-fg)" },
       },
       sizes: {
         sm: { padding: "0.125rem 0.5rem", "font-size": "0.8125rem" },
@@ -1082,7 +1097,7 @@ export default defineAdapter({
         "&:focus-visible": {
           outline: "none",
           "box-shadow":
-            "0 0 0 1px hsl(var(--background)), 0 0 0 4px color-mix(in srgb, var(--ui-brand, hsl(var(--ring))) 50%, transparent)",
+            "0 0 0 1px var(--ui-page), 0 0 0 4px color-mix(in srgb, var(--ui-brand, var(--ui-ring)) 50%, transparent)",
         },
       },
       intents: {
@@ -1098,20 +1113,20 @@ export default defineAdapter({
         /* shadcn outline: neutral border + accent hover — intent colors
            intentionally don't tint it (faithful to shadcn) */
         outline: {
-          "background-color": "hsl(var(--background))",
-          "border-color": "hsl(var(--border))",
-          color: "hsl(var(--foreground))",
+          "background-color": "var(--ui-page)",
+          "border-color": "var(--ui-border)",
+          color: "var(--ui-page-fg)",
           "&:hover": {
-            "background-color": "hsl(var(--accent))",
-            "border-color": "hsl(var(--border))",
-            color: "hsl(var(--accent-foreground))",
+            "background-color": "var(--ui-neutral-soft)",
+            "border-color": "var(--ui-border)",
+            color: "var(--ui-neutral-soft-fg)",
           },
         },
         ghost: {
-          color: "hsl(var(--foreground))",
+          color: "var(--ui-page-fg)",
           "&:hover": {
-            "background-color": "hsl(var(--accent))",
-            color: "hsl(var(--accent-foreground))",
+            "background-color": "var(--ui-neutral-soft)",
+            color: "var(--ui-neutral-soft-fg)",
           },
         },
         /* shadcn's secondary variant is the soft look, shadow-xs included —
@@ -1120,7 +1135,7 @@ export default defineAdapter({
           "box-shadow": "0 1px 2px 0 rgb(0 0 0 / 0.05)",
           "&:focus-visible": {
             "box-shadow":
-              "0 0 0 1px hsl(var(--background)), 0 0 0 4px color-mix(in srgb, var(--ui-brand, hsl(var(--ring))) 50%, transparent)",
+              "0 0 0 1px var(--ui-page), 0 0 0 4px color-mix(in srgb, var(--ui-brand, var(--ui-ring)) 50%, transparent)",
           },
         },
       },
@@ -1132,7 +1147,7 @@ export default defineAdapter({
         active: {
           "&:focus-visible": {
             "box-shadow":
-              "inset 0 2px 4px rgb(0 0 0 / 0.2), 0 0 0 1px hsl(var(--background)), 0 0 0 4px color-mix(in srgb, var(--ui-brand, hsl(var(--ring))) 50%, transparent)",
+              "inset 0 2px 4px rgb(0 0 0 / 0.2), 0 0 0 1px var(--ui-page), 0 0 0 4px color-mix(in srgb, var(--ui-brand, var(--ui-ring)) 50%, transparent)",
           },
         },
       },
@@ -1144,19 +1159,19 @@ export default defineAdapter({
 
     "button-group": {
       base: {
-        "--ui-button-group-radius": "var(--radius)",
+        "--ui-button-group-radius": "var(--ui-radius)",
         "--ui-button-group-separator": "color-mix(in oklab, currentColor 32%, transparent)",
         "--ui-button-group-shadow": "0 1px 2px 0 rgb(0 0 0 / 0.05)",
         "& > .ui-button": { "box-shadow": "none" },
         "& > .ui-button:focus-visible": {
-          "box-shadow": "0 0 0 1px hsl(var(--background)), 0 0 0 4px color-mix(in srgb, var(--ui-brand, hsl(var(--ring))) 50%, transparent)",
+          "box-shadow": "0 0 0 1px var(--ui-page), 0 0 0 4px color-mix(in srgb, var(--ui-brand, var(--ui-ring)) 50%, transparent)",
         },
         "& > .ui-button.ui-active, & > .ui-button[aria-pressed='true'], & > .ui-button[aria-selected='true']": {
           "box-shadow": "inset 0 2px 4px rgb(0 0 0 / 0.2)",
         },
         "& > .ui-button.ui-active:focus-visible, & > .ui-button[aria-pressed='true']:focus-visible, & > .ui-button[aria-selected='true']:focus-visible": {
           "box-shadow":
-            "inset 0 2px 4px rgb(0 0 0 / 0.2), 0 0 0 1px hsl(var(--background)), 0 0 0 4px color-mix(in srgb, var(--ui-brand, hsl(var(--ring))) 50%, transparent)",
+            "inset 0 2px 4px rgb(0 0 0 / 0.2), 0 0 0 1px var(--ui-page), 0 0 0 4px color-mix(in srgb, var(--ui-brand, var(--ui-ring)) 50%, transparent)",
         },
       },
     },
@@ -1165,14 +1180,14 @@ export default defineAdapter({
        and no per-button shadow inside the joined control. */
     "input-group": {
       base: {
-        "--ui-input-group-radius": "calc(var(--radius) - 2px)",
+        "--ui-input-group-radius": "calc(var(--ui-radius) - 2px)",
         "& > .ui-button": { "box-shadow": "none" },
         "& > .ui-button:focus-visible": {
-          "box-shadow": "0 0 0 1px hsl(var(--background)), 0 0 0 4px color-mix(in srgb, var(--ui-brand, hsl(var(--ring))) 50%, transparent)",
+          "box-shadow": "0 0 0 1px var(--ui-page), 0 0 0 4px color-mix(in srgb, var(--ui-brand, var(--ui-ring)) 50%, transparent)",
         },
         "& > .ui-button.ui-active:focus-visible, & > .ui-button[aria-pressed='true']:focus-visible, & > .ui-button[aria-selected='true']:focus-visible": {
           "box-shadow":
-            "inset 0 2px 4px rgb(0 0 0 / 0.2), 0 0 0 1px hsl(var(--background)), 0 0 0 4px color-mix(in srgb, var(--ui-brand, hsl(var(--ring))) 50%, transparent)",
+            "inset 0 2px 4px rgb(0 0 0 / 0.2), 0 0 0 1px var(--ui-page), 0 0 0 4px color-mix(in srgb, var(--ui-brand, var(--ui-ring)) 50%, transparent)",
         },
       },
       sizes: {
@@ -1203,20 +1218,20 @@ export default defineAdapter({
 
     "input-addon": {
       base: {
-        "--ui-input-addon-bg": "hsl(var(--muted))",
-        "--ui-input-addon-fg": "hsl(var(--foreground))",
-        "--ui-input-addon-border": "hsl(var(--input))",
+        "--ui-input-addon-bg": "var(--ui-surface-muted)",
+        "--ui-input-addon-fg": "var(--ui-page-fg)",
+        "--ui-input-addon-border": "var(--ui-input-border)",
       },
     },
     /* shadcn: react-day-picker treatment, a card grid with a primary selected
        day, an accent range band and muted outside days. */
     calendar: {
       base: {
-        "--ui-calendar-radius": "calc(var(--radius) - 2px)",
-        "--ui-calendar-range-bg": "hsl(var(--accent))",
-        "--ui-calendar-range-fg": "hsl(var(--accent-foreground))",
-        "--ui-calendar-outside-fg": "hsl(var(--muted-foreground))",
-        "border-radius": "var(--radius)",
+        "--ui-calendar-radius": "calc(var(--ui-radius) - 2px)",
+        "--ui-calendar-range-bg": "var(--ui-neutral-soft)",
+        "--ui-calendar-range-fg": "var(--ui-neutral-soft-fg)",
+        "--ui-calendar-outside-fg": "var(--ui-muted-fg)",
+        "border-radius": "var(--ui-radius)",
         "box-shadow": "0 1px 2px 0 rgb(0 0 0 / 0.05)",
       },
       sizes: {
@@ -1227,8 +1242,8 @@ export default defineAdapter({
     /* shadcn has no rating; its foreground tone keeps stars on-palette */
     rating: {
       base: {
-        "--ui-rating-fill": "hsl(var(--foreground))",
-        "--ui-rating-empty": "hsl(var(--border))",
+        "--ui-rating-fill": "var(--ui-page-fg)",
+        "--ui-rating-empty": "var(--ui-border)",
       },
       sizes: {
         sm: { "--ui-rating-size": "1rem" },
@@ -1238,7 +1253,7 @@ export default defineAdapter({
     },
     /* shadcn tree: accent hover and selected rows with rounded corners */
     tree: {
-      base: { "--ui-tree-line": "hsl(var(--border))" },
+      base: { "--ui-tree-line": "var(--ui-border)" },
       sizes: {
         sm: { "--ui-tree-item-py": "0.25rem" },
         lg: { "--ui-tree-item-py": "0.5rem" },
@@ -1246,20 +1261,20 @@ export default defineAdapter({
     },
     "tree-item": {
       base: {
-        "--ui-tree-hover-bg": "hsl(var(--accent))",
-        "border-radius": "calc(var(--radius) - 2px)",
+        "--ui-tree-hover-bg": "var(--ui-neutral-soft)",
+        "border-radius": "calc(var(--ui-radius) - 2px)",
       },
       states: {
         disabled: { "pointer-events": "none" },
-        active: { "background-color": "hsl(var(--accent))", color: "hsl(var(--accent-foreground))" },
+        active: { "background-color": "var(--ui-neutral-soft)", color: "var(--ui-neutral-soft-fg)" },
       },
     },
     /* shadcn timeline: muted text, a border-coloured connector and a
        background-ringed marker */
     timeline: {
       base: {
-        "--ui-timeline-line": "hsl(var(--border))",
-        "--ui-timeline-muted": "hsl(var(--muted-foreground))",
+        "--ui-timeline-line": "var(--ui-border)",
+        "--ui-timeline-muted": "var(--ui-muted-fg)",
       },
       sizes: {
         sm: { "--ui-timeline-marker-size": "0.5rem" },
@@ -1267,19 +1282,19 @@ export default defineAdapter({
       },
     },
     "timeline-marker": {
-      base: { "box-shadow": "0 0 0 4px hsl(var(--background))" },
+      base: { "box-shadow": "0 0 0 4px var(--ui-page)" },
     },
     /* shadcn dropzone: dashed boundary darker than --input for 3:1, accent drag
        state and a muted soft fill */
     dropzone: {
       base: {
-        "--ui-dropzone-radius": "var(--radius)",
-        "--ui-dropzone-border": "color-mix(in oklab, hsl(var(--foreground)) 45%, hsl(var(--background)))",
-        "--ui-dropzone-drag-bg": "hsl(var(--accent))",
-        "--ui-dropzone-drag-border": "hsl(var(--primary))",
+        "--ui-dropzone-radius": "var(--ui-radius)",
+        "--ui-dropzone-border": "color-mix(in oklab, var(--ui-page-fg) 45%, var(--ui-page))",
+        "--ui-dropzone-drag-bg": "var(--ui-neutral-soft)",
+        "--ui-dropzone-drag-border": "var(--ui-primary)",
       },
       styles: {
-        soft: { "--ui-dropzone-bg": "hsl(var(--muted) / 0.6)" },
+        soft: { "--ui-dropzone-bg": "color-mix(in oklab, var(--ui-surface-muted) 60%, transparent)" },
         ghost: { "border-width": "1px" },
       },
       sizes: {
@@ -1288,14 +1303,14 @@ export default defineAdapter({
       },
       states: {
         disabled: { opacity: "0.5" },
-        active: { "background-color": "hsl(var(--accent))", "border-color": "hsl(var(--primary))" },
+        active: { "background-color": "var(--ui-neutral-soft)", "border-color": "var(--ui-primary)" },
       },
     },
     "dropzone-title": { base: { "font-weight": "500" } },
     "dropzone-hint": { base: { "font-size": "0.75rem" } },
     /* shadcn: primary selected row and the rounded select */
     "time-picker": {
-      base: { "--ui-time-picker-radius": "calc(var(--radius) - 2px)", "border-radius": "calc(var(--radius) - 2px)" },
+      base: { "--ui-time-picker-radius": "calc(var(--ui-radius) - 2px)", "border-radius": "calc(var(--ui-radius) - 2px)" },
       sizes: {
         sm: { "font-size": "0.875rem" },
         lg: { "font-size": "1rem" },
@@ -1306,13 +1321,13 @@ export default defineAdapter({
     },
     "time-picker-option": {
       states: {
-        active: { "background-color": "hsl(var(--primary))", color: "hsl(var(--primary-foreground))", "font-weight": "600" },
+        active: { "background-color": "var(--ui-primary)", color: "var(--ui-primary-fg)", "font-weight": "600" },
         disabled: { opacity: "0.4", "text-decoration": "line-through" },
       },
     },
     /* the header select and footer take the calendar's radius and rule */
     "calendar-select": {
-      base: { "border-radius": "calc(var(--radius) - 2px)", "box-shadow": "none" },
+      base: { "border-radius": "calc(var(--ui-radius) - 2px)", "box-shadow": "none" },
     },
     "calendar-footer": {
       base: { "margin-block-start": "0.75rem", "padding-block-start": "0.75rem" },
@@ -1329,7 +1344,7 @@ export default defineAdapter({
     },
     "calendar-nav": {
       base: {
-        "border-radius": "calc(var(--radius) - 2px)",
+        "border-radius": "calc(var(--ui-radius) - 2px)",
       },
     },
     "calendar-grid": {
@@ -1341,7 +1356,7 @@ export default defineAdapter({
     },
     "calendar-day": {
       base: {
-        "border-radius": "calc(var(--radius) - 2px)",
+        "border-radius": "calc(var(--ui-radius) - 2px)",
       },
     },
     "rating-star": {
@@ -1381,26 +1396,26 @@ export default defineAdapter({
     },
     "dropzone-icon": {
       base: {
-        color: "hsl(var(--muted-foreground))",
+        color: "var(--ui-muted-fg)",
       },
     },
     "dropzone-input": {
       base: {
-        "border-radius": "var(--radius)",
+        "border-radius": "var(--ui-radius)",
       },
     },
     "dropzone-file": {
       base: {
-        "border-color": "hsl(var(--input))",
-        "border-radius": "calc(var(--radius) - 2px)",
+        "border-color": "var(--ui-input-border)",
+        "border-radius": "calc(var(--ui-radius) - 2px)",
         "box-shadow": "0 1px 2px 0 rgb(0 0 0 / 0.05)",
       },
     },
     resizable: {
-      base: { gap: "0.25rem", "--ui-resizable-radius": "var(--radius)" },
+      base: { gap: "0.25rem", "--ui-resizable-radius": "var(--ui-radius)" },
       styles: {
         outline: {
-          "& > .ui-resizable-panel": { "border-color": "hsl(var(--border))" },
+          "& > .ui-resizable-panel": { "border-color": "var(--ui-border)" },
         },
       },
       sizes: {
@@ -1410,16 +1425,16 @@ export default defineAdapter({
     },
     "resizable-panel": {
       base: {
-        "background-color": "var(--ui-resizable-panel-bg, hsl(var(--card)))",
+        "background-color": "var(--ui-resizable-panel-bg, var(--ui-surface))",
         "box-shadow": "0 1px 2px 0 rgb(0 0 0 / 0.05)",
       },
     },
     "resizable-handle": {
       base: {
-        "--ui-resizable-line-color": "color-mix(in oklab, hsl(var(--foreground)) 70%, hsl(var(--card)))",
-        "--ui-resizable-grip": "hsl(var(--muted-foreground))",
-        "--ui-resizable-active-color": "hsl(var(--ring))",
-        "--ui-resizable-drag-bg": "hsl(var(--accent))",
+        "--ui-resizable-line-color": "color-mix(in oklab, var(--ui-page-fg) 70%, var(--ui-surface))",
+        "--ui-resizable-grip": "var(--ui-muted-fg)",
+        "--ui-resizable-active-color": "var(--ui-ring)",
+        "--ui-resizable-drag-bg": "var(--ui-neutral-soft)",
       },
     },
     /* shadcn primitives that read right on the default structure once the
@@ -1429,12 +1444,12 @@ export default defineAdapter({
     "toast-region": { base: { "--ui-toast-gap": "0.5rem" } },
     dropdown: {},
     /* shadcn Separator: bg-border */
-    separator: { base: { "background-color": "hsl(var(--border))" } },
+    separator: { base: { "background-color": "var(--ui-border)" } },
     /* shadcn Breadcrumb: muted-foreground text-sm list */
     breadcrumb: {
       base: {
         "--ui-breadcrumb-fs": "0.875rem",
-        color: "hsl(var(--muted-foreground))",
+        color: "var(--ui-muted-fg)",
       },
       sizes: {
         sm: { "--ui-breadcrumb-fs": "0.8125rem" },
@@ -1451,10 +1466,10 @@ export default defineAdapter({
     },
     "pagination-item": {
       base: {
-        "border-radius": "calc(var(--radius) - 2px)",
-        "border-color": "hsl(var(--input))",
+        "border-radius": "calc(var(--ui-radius) - 2px)",
+        "border-color": "var(--ui-input-border)",
         "font-size": "0.875rem",
-        "&:hover": { "background-color": "hsl(var(--accent))", color: "hsl(var(--accent-foreground))" },
+        "&:hover": { "background-color": "var(--ui-neutral-soft)", color: "var(--ui-neutral-soft-fg)" },
       },
       states: {
         disabled: { "pointer-events": "none" },
@@ -1467,16 +1482,16 @@ export default defineAdapter({
       base: {
         "--ui-slider-track": "0.375rem",
         "--ui-slider-thumb": "1rem",
-        "--ui-slider-color": "var(--ui-brand, hsl(var(--primary)))",
-        "--ui-slider-track-bg": "color-mix(in oklab, var(--ui-brand, hsl(var(--primary))) 20%, transparent)",
+        "--ui-slider-color": "var(--ui-brand, var(--ui-primary))",
+        "--ui-slider-track-bg": "color-mix(in oklab, var(--ui-brand, var(--ui-primary)) 20%, transparent)",
         "&::-webkit-slider-thumb": {
-          "background-color": "hsl(var(--background))",
-          border: "1px solid color-mix(in oklab, var(--ui-brand, hsl(var(--primary))) 50%, transparent)",
+          "background-color": "var(--ui-page)",
+          border: "1px solid color-mix(in oklab, var(--ui-brand, var(--ui-primary)) 50%, transparent)",
           "box-shadow": "0 1px 2px 0 rgb(0 0 0 / 0.05)",
         },
         "&::-moz-range-thumb": {
-          "background-color": "hsl(var(--background))",
-          border: "1px solid color-mix(in oklab, var(--ui-brand, hsl(var(--primary))) 50%, transparent)",
+          "background-color": "var(--ui-page)",
+          border: "1px solid color-mix(in oklab, var(--ui-brand, var(--ui-primary)) 50%, transparent)",
           "box-shadow": "0 1px 2px 0 rgb(0 0 0 / 0.05)",
         },
       },
@@ -1504,18 +1519,18 @@ export default defineAdapter({
     },
     "input-otp-slot": {
       base: {
-        "border-radius": "calc(var(--radius) - 2px)",
-        "border-color": "hsl(var(--input))",
-        "background-color": "hsl(var(--background))",
+        "border-radius": "calc(var(--ui-radius) - 2px)",
+        "border-color": "var(--ui-input-border)",
+        "background-color": "var(--ui-page)",
         "box-shadow": "0 1px 2px 0 rgb(0 0 0 / 0.05)",
         "&:focus-visible": {
           outline: "0",
-          "border-color": "var(--ui-field-c, var(--ui-brand, hsl(var(--ring))))",
-          "box-shadow": "0 0 0 3px color-mix(in srgb, var(--ui-brand, hsl(var(--ring))) 50%, transparent)",
+          "border-color": "var(--ui-field-c, var(--ui-brand, var(--ui-ring)))",
+          "box-shadow": "0 0 0 3px color-mix(in srgb, var(--ui-brand, var(--ui-ring)) 50%, transparent)",
         },
       },
     },
-    "input-otp-separator": { base: { color: "hsl(var(--muted-foreground))" } },
+    "input-otp-separator": { base: { color: "var(--ui-muted-fg)" } },
     sidebar: {
       base: {
         "--ui-sidebar-bg": "hsl(var(--sidebar-background, var(--background)))",
@@ -1525,27 +1540,27 @@ export default defineAdapter({
       },
       styles: {
         ghost: { "--ui-sidebar-bg": "transparent", "--ui-sidebar-border": "transparent" },
-        soft: { "--ui-sidebar-bg": "hsl(var(--muted))" },
+        soft: { "--ui-sidebar-bg": "var(--ui-surface-muted)" },
       },
       sizes: {
         sm: { "--ui-sidebar-w": "13.5rem", "--ui-sidebar-pad": "0.5rem", "font-size": "0.8125rem" },
         lg: { "--ui-sidebar-w": "19rem", "--ui-sidebar-pad": "1rem", "font-size": "0.9375rem" },
       },
     },
-    "sidebar-inset": { base: { "background-color": "hsl(var(--background))", color: "hsl(var(--foreground))" } },
+    "sidebar-inset": { base: { "background-color": "var(--ui-page)", color: "var(--ui-page-fg)" } },
     "sidebar-header": { base: {} },
     "sidebar-footer": { base: { "border-block-start-color": "hsl(var(--sidebar-border, var(--border)))" } },
     "sidebar-group": { base: {} },
     /* shadcn SidebarGroupLabel reads muted-foreground/foreground mixed toward
        the text colour so it keeps 4.5:1 on the sidebar surface */
-    "sidebar-label": { base: { color: "color-mix(in oklab, hsl(var(--muted-foreground)) 88%, hsl(var(--foreground)))" } },
+    "sidebar-label": { base: { color: "color-mix(in oklab, var(--ui-muted-fg) 88%, var(--ui-page-fg))" } },
     /* Headless consumers (Radix parts, portaled content): the surface and
        navigation parts carry the same skin vars as their anchored siblings;
        the library owns position, visibility and behaviour. */
     "tooltip-surface": {
       base: {
-        "--ui-c": "var(--ui-brand, hsl(var(--primary)))",
-        "--ui-on-c": "var(--ui-brand-fg, hsl(var(--primary-foreground)))",
+        "--ui-c": "var(--ui-brand, var(--ui-primary))",
+        "--ui-on-c": "var(--ui-brand-fg, var(--ui-primary-fg))",
         "--ui-tooltip-fs": "0.75rem",
         "--ui-tooltip-pad-y": "0.375rem",
         "--ui-tooltip-pad-x": "0.75rem",
@@ -1567,10 +1582,10 @@ export default defineAdapter({
     },
     progressbar: {
       base: {
-        "--ui-c-text": "var(--ui-brand, hsl(var(--primary)))",
-        "--ui-progress-track": "color-mix(in oklab, var(--ui-c-text) 20%, hsl(var(--background)))",
+        "--ui-c-text": "var(--ui-brand, var(--ui-primary))",
+        "--ui-progress-track": "color-mix(in oklab, var(--ui-c-text) 20%, var(--ui-page))",
       },
-      intents: { secondary: { "--ui-c-text": "hsl(var(--secondary-foreground))" } },
+      intents: { secondary: { "--ui-c-text": "var(--ui-secondary-fg)" } },
       styles: { outline: {}, ghost: {} },
       sizes: {
         sm: { "--ui-progress-h": "0.375rem" },
@@ -1583,22 +1598,22 @@ export default defineAdapter({
     "navigation-list": {},
     "navigation-item": {},
     "navigation-trigger": {
-      base: { "--ui-navigation-hover": "hsl(var(--accent))", "border-radius": "calc(var(--ui-radius) - 2px)" },
-      states: { disabled: {}, active: { "--ui-navigation-active-bg": "color-mix(in srgb, hsl(var(--accent)) 50%, transparent)" } },
+      base: { "--ui-navigation-hover": "var(--ui-neutral-soft)", "border-radius": "calc(var(--ui-radius) - 2px)" },
+      states: { disabled: {}, active: { "--ui-navigation-active-bg": "color-mix(in srgb, var(--ui-neutral-soft) 50%, transparent)" } },
     },
     "navigation-link": {
-      base: { "--ui-navigation-hover": "hsl(var(--accent))", "border-radius": "calc(var(--ui-radius) - 2px)" },
+      base: { "--ui-navigation-hover": "var(--ui-neutral-soft)", "border-radius": "calc(var(--ui-radius) - 2px)" },
       states: { disabled: {}, active: {} },
     },
     "navigation-content": {
       base: {
-        "background-color": "hsl(var(--popover))",
-        color: "hsl(var(--popover-foreground))",
-        "border-color": "hsl(var(--border))",
+        "background-color": "var(--ui-elevated)",
+        color: "var(--ui-elevated-fg)",
+        "border-color": "var(--ui-border)",
         "border-radius": "calc(var(--ui-radius) - 2px)",
       },
     },
     "navigation-viewport": {},
-    "navigation-indicator": { base: { "background-color": "hsl(var(--popover))", "border-color": "hsl(var(--border))" } },
+    "navigation-indicator": { base: { "background-color": "var(--ui-elevated)", "border-color": "var(--ui-border)" } },
   },
 });
