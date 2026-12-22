@@ -35,6 +35,14 @@ export interface EmittedRules {
   base: Record<string, unknown>;
   /** Goes to addUtilities — emitted on demand per component. */
   utilities: Record<string, CssRuleObject>;
+  /**
+   * Top-level `@media (forced-colors: active)` blocks lifted out of
+   * `utilities`. Emitted through addBase so Tailwind's `important` flag —
+   * which marks only component/utility declarations — cannot turn their
+   * literal `!important` values into `!important !important` (an invalid
+   * value that lightningcss drops).
+   */
+  forced: Record<string, CssRuleObject>;
 }
 
 /** Re-point `ui-<keyframe>` references in declaration values at `replacement`. */
@@ -164,7 +172,16 @@ export function buildRules(
     utilities[sel] = withReducedMotion(utilities[sel]);
   }
 
-  return { base, utilities };
+  const forced: Record<string, CssRuleObject> = {};
+  for (const sel of Object.keys(utilities)) {
+    const rules = utilities[sel];
+    const block = rules?.[FORCED_COLORS];
+    if (!block) continue;
+    forced[sel] = { [FORCED_COLORS]: block };
+    delete rules[FORCED_COLORS];
+  }
+
+  return { base, utilities, forced };
 }
 
 /**
@@ -195,6 +212,8 @@ function scopedTokens(adapter: Adapter, scope: string, dark: DarkStrategy): Reco
   }
   return out;
 }
+
+const FORCED_COLORS = "@media (forced-colors: active)";
 
 const REDUCED_MOTION = "@media (prefers-reduced-motion: reduce)";
 

@@ -394,6 +394,40 @@ describe("ui-stat", () => {
   });
 });
 
+const FORCED_COLORS = "@media (forced-colors: active)";
+
+describe("forced-colors rules", () => {
+  it("lifts forced-colors blocks out of utilities into the base-channel bucket", () => {
+    const { utilities, forced } = buildRules(defaultAdapter, "ui", defaultKeyframes);
+    for (const sel of [".ui-switch", ".ui-rating"]) {
+      expect(forced[sel]?.[FORCED_COLORS], sel).toBeDefined();
+      expect(utilities[sel]?.[FORCED_COLORS], sel).toBeUndefined();
+    }
+    // Literal `!important` values only live in the hoisted blocks — under a
+    // Tailwind `important` build anything left in utilities would emit
+    // `!important !important` and be dropped by lightningcss.
+    expect(JSON.stringify(utilities)).not.toContain("!important");
+  });
+
+  it("hoists adapter-declared forced-colors blocks too", () => {
+    const adapter = defineAdapter({
+      name: "hc",
+      components: {
+        badge: { base: { [FORCED_COLORS]: { "border-width": "2px" } } },
+      },
+    });
+    const { utilities, forced } = buildRules(adapter, "ui", defaultKeyframes);
+    expect(utilities[".ui-badge"]?.[FORCED_COLORS]).toBeUndefined();
+    expect(forced[".ui-badge"]?.[FORCED_COLORS]).toEqual({ "border-width": "2px" });
+  });
+
+  it("keeps forced selectors under a custom prefix", () => {
+    const { forced } = buildRules(defaultAdapter, "uk", defaultKeyframes);
+    expect(forced[".uk-switch"]?.[FORCED_COLORS]).toBeDefined();
+    expect(forced[".ui-switch"]).toBeUndefined();
+  });
+});
+
 describe("ui-steps", () => {
   it("emits the ordered progress markers, connectors, semantic states and orientation", () => {
     const { utilities } = buildRules(defaultAdapter, "ui", defaultKeyframes);
@@ -956,7 +990,7 @@ describe("info and dark intents", () => {
 });
 
 describe("ui-calendar, ui-rating, ui-tree, ui-timeline, ui-dropzone (vocabulary v1.33)", () => {
-  const { utilities } = buildRules(defaultAdapter, "ui", defaultKeyframes);
+  const { utilities, forced } = buildRules(defaultAdapter, "ui", defaultKeyframes);
   /* the rules as plain text, so attribute selectors match without JSON escapes */
   const css = JSON.stringify(utilities).replace(/\\"/g, "\"");
 
@@ -971,7 +1005,7 @@ describe("ui-calendar, ui-rating, ui-tree, ui-timeline, ui-dropzone (vocabulary 
 
   it("emits the rating fill as a gradient clipped to the stars, with a forced-colours fallback", () => {
     expect(JSON.stringify(utilities[".ui-rating"])).toContain("--ui-rating-value");
-    expect(JSON.stringify(utilities[".ui-rating"])).toContain("forced-colors: active");
+    expect(JSON.stringify(forced[".ui-rating"])).toContain("forced-colors: active");
     expect(utilities[".ui-rating-star"]).toMatchObject({ position: "relative", cursor: "pointer" });
   });
 
