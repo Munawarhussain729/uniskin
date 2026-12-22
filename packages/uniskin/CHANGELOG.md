@@ -1,5 +1,55 @@
 # uniskin
 
+## 1.5.0
+
+### Minor Changes
+
+- 0506d86: Add `uniskin add <component>` to the CLI: it prints the component's
+  documented markup (the same snippet the docs site shows, extracted from
+  `docs/vocabulary.md`), with `--list` to enumerate components and `--jsx`
+  to rewrite `class`/`for` for React.
+- eee82f9: Add `uniskin check [paths...]` to the CLI: it scans `class`/`className`
+  attributes for `ui-*` classes that don't exist, modifiers a component can't
+  take (checked against the coverage matrix), and modifiers without a
+  component — exiting non-zero for CI. `--prefix` covers custom prefixes and
+  `--allow` accepts adapter variant classes.
+- 967f13b: Add `uniskin snippets` to the CLI: it writes `.vscode/uniskin.code-snippets`
+  so editors expand `ui-<component>` prefixes into the documented markup;
+  `--stdout` prints the JSON instead for other editors.
+- e2a6291: Add `data-inline` to `ui-input-addon`: placed first or last inside a
+  `ui-input-group`, the addon floats over the field as an icon-inside-the-
+  input marker — no border or fill, `pointer-events: none`, and the edge
+  control's padding and radii adjust to clear it. The whole behaviour is
+  gated behind `@supports selector(:has(*))`: browsers without `:has()`
+  keep the plain joined addon rather than an overlapping icon.
+
+### Patch Changes
+
+- ab63d0d: Strengthen adapter validation: modules whose exports have the adapter
+  shape but malformed fields (non-string `name`, non-record `tokens`,
+  non-object `components`, …) are now rejected with a message naming the
+  field instead of producing half-merged CSS. Path adapters resolving
+  outside the project root now print a one-time warning — loading an
+  adapter executes its code in the build; see SECURITY.md's new "Trust
+  boundary" section.
+- 3a0a308: Emit the `!important` declarations of `@media (forced-colors: active)`
+  rules through the base channel instead of component candidates. When a consumer builds with Tailwind's
+  `important` flag, candidates get every declaration marked `!important` —
+  which doubled the literal `!important` values in the switch's
+  forced-colors block into `!important !important`, an invalid value that
+  lightningcss drops, silently removing the high-contrast fallback. Base
+  output is not marked by the flag, and always emits (the blocks are small);
+  forced-colors declarations keep their `!important` precedence.
+- fd92b3d: Fix the `warnUnsupported` summary line undercounting missing whole
+  components: an absent component now contributes its full documented
+  matrix (base + intents + styles + sizes + states) to the "N modifier
+  combinations fall back" count — the same accounting `checkAdapter`
+  already used — instead of `1`.
+- 81bbf73: Fix `init --dry-run` printing backslash paths in the diff header on Windows
+  (forward slashes now), and drop `shell: true` from the CLI's package-manager
+  spawns — modern Node resolves `.cmd` executables via PATHEXT itself, and the
+  shell turned any future user-influenced argument into an injection sink.
+
 ## 1.4.0
 
 ### Minor Changes
