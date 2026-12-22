@@ -820,6 +820,39 @@ export const defaultAdapter = defineAdapter({
         '&:has(.ui-input[aria-invalid="true"]:not([aria-invalid="false"])) > .ui-input-addon, &:has(.ui-select[aria-invalid="true"]:not([aria-invalid="false"])) > .ui-input-addon': {
           "border-color": "var(--ui-danger-text, var(--ui-danger))",
         },
+        /* `data-inline` floats an addon over the control — the icon-inside-
+           field pattern. Padding the control clear of the icon needs :has(),
+           so the whole block is gated: without it the addon keeps its plain
+           joined look instead of overlapping text. The addon must be a direct
+           child, placed first or last (DOM order picks the edge). */
+        "@supports selector(:has(*))": {
+          [`&:has(> .ui-input-addon[data-inline])`]: { position: "relative" },
+          [`& > .ui-input-addon[data-inline]`]: {
+            position: "absolute",
+            "inset-block": "0",
+            "inset-inline-start": "var(--ui-input-addon-px, 0.75rem)",
+            margin: "auto 0",
+            padding: "0",
+            border: "0",
+            "background-color": "transparent",
+            "z-index": "1",
+            "pointer-events": "none",
+          },
+          [`& > .ui-input-addon[data-inline]:last-child`]: {
+            "inset-inline-start": "auto",
+            "inset-inline-end": "var(--ui-input-addon-px, 0.75rem)",
+          },
+          [`&:has(> .ui-input-addon[data-inline]:first-child) > :nth-child(2)${inputGroupPart}, &:has(> .ui-input-addon[data-inline]:first-child) > :nth-child(2) ${inputGroupPart}`]: {
+            "padding-inline-start": "calc(1em + 2 * var(--ui-input-addon-px, 0.75rem))",
+            "border-start-start-radius": inputGroupRadius,
+            "border-end-start-radius": inputGroupRadius,
+          },
+          [`&:has(> .ui-input-addon[data-inline]:last-child) > :nth-last-child(2)${inputGroupPart}, &:has(> .ui-input-addon[data-inline]:last-child) > :nth-last-child(2) ${inputGroupPart}`]: {
+            "padding-inline-end": "calc(1em + 2 * var(--ui-input-addon-px, 0.75rem))",
+            "border-start-end-radius": inputGroupRadius,
+            "border-end-end-radius": inputGroupRadius,
+          },
+        },
       },
       sizes: inputGroupSizes,
     },

@@ -308,6 +308,21 @@ that logical order. There is exactly one primary control in a group.
   of the contract because its native selector button and layout are
   browser-specific. Keep the DOM shallow: a part nested deeper than one
   wrapper, or inside another `ui-input-group`, is not supported.
+- **Inline icon:** `data-inline` on a `ui-input-addon` floats it over the
+  control — the icon-inside-the-field pattern:
+
+  ```html
+  <div class="ui-input-group">
+    <span class="ui-input-addon" data-inline aria-hidden="true">…icon…</span>
+    <input class="ui-input" type="search" aria-label="Search" />
+  </div>
+  ```
+
+  Place it first or last in the group (DOM order picks the edge); the
+  control's padding and outer radii adjust to clear it. The addon is
+  decorative — `pointer-events: none`, `aria-hidden="true"`. Padding the
+  control needs `:has()`, so where it is unavailable the addon keeps its
+  plain joined look instead of overlapping text.
 - **Geometry:** the group is flex, nowrap and full width. Addons keep their
   content width while the control can shrink (`min-width: 0`). Internal radii
   are removed, outer radii use logical directions, and adjacent borders
