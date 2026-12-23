@@ -1,0 +1,303 @@
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { PNG } from "pngjs";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import type { RenderCase } from "../src/cases.js";
+import { assessReference, compareModes, PIXEL_LIMIT, sameStyle } from "../src/compare.js";
+import { diffPng } from "../src/pixels.js";
+import { type CaptureManifest, type PseudoState, type StateCapture } from "../src/render/capture.js";
+import { runReport, evaluate } from "../src/report.js";
+
+/**
+ * Synthetic captures: the render path is not ready to drive in CI, so these
+ * tests build the manifest + screenshots directly and exercise compare/report.
+ */
+
+const SECTIONS = ["light-ltr", "light-rtl", "dark-ltr", "dark-rtl"];
+const PIXELS = 1000; // 100 × 10 element screenshot
+
+const STYLED: Record<string, string> = {
+  "background-color": "rgb(10, 20, 30)",
+  color: "rgb(255, 255, 255)",
+  "padding-top": "8px",
+  "padding-right": "12px",
+  "padding-bottom": "8px",
+  "padding-left": "12px",
+  "border-top-width": "1px",
+  "border-top-style": "solid",
+  "border-top-color": "rgb(0, 0, 0)",
+};
+
+const UNSTYLED: Record<string, string> = {
+  "background-color": "rgba(0, 0, 0, 0)",
+  color: "rgb(0, 0, 0)",
+  "padding-top": "0px",
+  "padding-right": "0px",
+  "padding-bottom": "0px",
+  "padding-left": "0px",
+  "border-top-width": "0px",
+  "border-top-style": "none",
+};
+
+function cases(): RenderCase[] {
+  const base = { slot: "button", state: "rest" as const, skinClasses: [], props: {} };
+  return [
+    { ...base, id: "button-1", component: "Button", file: "src/Button.tsx", line: 12, desc: "variant=primary" },
+    { ...base, id: "button-2", component: "Button", file: "src/Pages/Home.tsx", line: 40, desc: "variant=ghost" },
+  ];
+}
+
+let dir: string;
+beforeEach(() => {
+  dir = fs.mkdtempSync(path.join(os.tmpdir(), "adopt-compare-"));
+  fs.mkdirSync(path.join(dir, "shots"));
+});
+afterEach(() => {
+  fs.rmSync(dir, { recursive: true, force: true });
+});
+
+function writePng(name: string, rgb: [number, number, number], changed = 0): string {
+  const png = new PNG({ width: 100, height: 10 });
+  for (let i = 0; i < PIXELS; i++) {
+    const c = i < changed ? [rgb[0] ^ 0xff, rgb[1] ^ 0xff, rgb[2] ^ 0xff] : rgb;
+    png.data[i * 4] = c[0]!;
+    png.data[i * 4 + 1] = c[1]!;
+    png.data[i * 4 + 2] = c[2]!;
+    png.data[i * 4 + 3] = 255;
+  }
+  const shot = `shots/${name}.png`;
+  fs.writeFileSync(path.join(dir, shot), PNG.sync.write(png));
+  return shot;
+}
+
+interface Spec {
+  style?: Record<string, string>;
+  fill?: [number, number, number];
+  /** Pixels that differ from the fill. */
+  changed?: number;
+  /** Omit this capture entirely. */
+  omit?: boolean;
+}
+type Tweak = (mode: string, section: string, caseId: string) => Spec | undefined;
+
+function state(
+  mode: string,
+  section: string,
+  caseId: string,
+  pseudo: PseudoState,
+  spec: Spec,
+): StateCapture {
+  const shot = writePng(
+    `${mode}__${section}__${caseId}__${pseudo}`,
+    spec.fill ?? [10, 20, 30],
+    spec.changed ?? 0,
+  );
+  return { styles: { ...(spec.style ?? STYLED) }, outerHTML: "<button></button>", shot };
+}
+
+/** Build a manifest where every mode renders every case in every section. */
+function build(modes: string[], tweak: Tweak = () => undefined, pseudos: PseudoState[] = ["rest", "hover"]): CaptureManifest {
+  const captures: CaptureManifest["captures"] = {};
+  for (const mode of modes) {
+    captures[mode] = {};
+    for (const section of SECTIONS) {
+      captures[mode][section] = {};
+      for (const c of cases()) {
+        const spec = tweak(mode, section, c.id) ?? {};
+        if (spec.omit) continue;
+        const perState: Partial<Record<PseudoState, StateCapture>> = {};
+        for (const p of pseudos) perState[p] = state(mode, section, c.id, p, spec);
+        captures[mode][section][c.id] = perState;
+      }
+    }
+  }
+  return {
+    app: "fixture",
+    modes,
+    sections: SECTIONS,
+    themeClass: null,
+    cases: cases(),
+    stubs: [],
+    notes: [],
+    captures,
+  };
+}
+
+const log = (): { io: { log: (m: string) => void; error: (m: string) => void }; out: string[]; err: string[] } => {
+  const out: string[] = [];
+  const err: string[] = [];
+  return { io: { log: (m) => out.push(m), error: (m) => err.push(m) }, out, err };
+};
+
+describe("style comparison", () => {
+  it("treats colours within the tiny tolerance as equal", () => {
+    expect(sameStyle("background-color", "rgb(10, 20, 30)", "rgb(11, 21, 31)")).toBe(true);
+    expect(sameStyle("background-color", "rgb(10, 20, 30)", "rgb(40, 20, 30)")).toBe(false);
+    expect(sameStyle("background-color", "rgba(0, 0, 0, 0.5)", "rgba(0, 0, 0, 0.52)")).toBe(false);
+  });
+
+  it("does not loosen non-colour properties", () => {
+    expect(sameStyle("padding-top", "8px", "8.5px")).toBe(false);
+  });
+});
+
+describe("pixel comparison", () => {
+  it("reports size mismatches as a full difference", () => {
+    const a = new PNG({ width: 2, height: 2 });
+    const b = new PNG({ width: 3, height: 2 });
+    const r = diffPng(PNG.sync.write(a), PNG.sync.write(b));
+    expect(r.sizeMismatch).toBe(true);
+    expect(r.ratio).toBe(1);
+  });
+});
+
+describe("compareModes", () => {
+  it("matches a skin that renders the same as tw4", () => {
+    const m = build(["tw4", "skin"]);
+    const cmp = compareModes({ manifest: m, outDir: dir, reference: "tw4", candidate: "skin" });
+    expect(cmp.total).toBe(8);
+    expect(cmp.matched).toBe(8);
+    expect(cmp.compared).toBe(8);
+    expect(cmp.rate).toBe(1);
+  });
+
+  it("catches a deliberately broken style and names the property", () => {
+    const m = build(["tw4", "skin"], (mode, section, id) =>
+      mode === "skin" && section === "light-ltr" && id === "button-1"
+        ? { style: { ...STYLED, "background-color": "rgb(255, 0, 0)" }, fill: [255, 0, 0] }
+        : undefined,
+    );
+    const cmp = compareModes({ manifest: m, outDir: dir, reference: "tw4", candidate: "skin" });
+    expect(cmp.matched).toBe(7);
+    const broken = cmp.units.find((u) => u.caseId === "button-1" && u.section === "light-ltr")!;
+    expect(broken.pass).toBe(false);
+    const problems = broken.checks.flatMap((c) => c.problems);
+    expect(problems).toContainEqual(
+      expect.objectContaining({ kind: "style", prop: "background-color", candidate: "rgb(255, 0, 0)" }),
+    );
+  });
+
+  it("fails a unit at or over the pixel limit and passes one under it (4 of 1000 vs 6 of 1000)", () => {
+    const limit = PIXELS * PIXEL_LIMIT; // 5 pixels
+    expect(limit).toBe(5);
+    const m = build(["tw4", "skin"], (mode, section, id) => {
+      if (mode !== "skin" || section !== "dark-rtl") return undefined;
+      return id === "button-1" ? { changed: 4 } : { changed: 6 };
+    });
+    const cmp = compareModes({ manifest: m, outDir: dir, reference: "tw4", candidate: "skin" });
+    const under = cmp.units.find((u) => u.caseId === "button-1" && u.section === "dark-rtl")!;
+    const over = cmp.units.find((u) => u.caseId === "button-2" && u.section === "dark-rtl")!;
+    expect(under.pass).toBe(true);
+    expect(over.pass).toBe(false);
+    expect(over.checks.flatMap((c) => c.problems)).toContainEqual(expect.objectContaining({ kind: "pixel" }));
+  });
+
+  it("treats a capture missing on the candidate side as a failure", () => {
+    const m = build(["tw4", "skin"], (mode, section, id) =>
+      mode === "skin" && section === "light-ltr" && id === "button-2" ? { omit: true } : undefined,
+    );
+    const cmp = compareModes({ manifest: m, outDir: dir, reference: "tw4", candidate: "skin" });
+    const unit = cmp.units.find((u) => u.caseId === "button-2" && u.section === "light-ltr")!;
+    expect(unit.pass).toBe(false);
+    expect(unit.checks.flatMap((c) => c.problems)).toContainEqual({ kind: "missing", side: "candidate" });
+  });
+
+  it("treats a capture missing on the reference side as a failure", () => {
+    const m = build(["tw4", "skin"], (mode, section, id) =>
+      mode === "tw4" && section === "light-ltr" && id === "button-2" ? { omit: true } : undefined,
+    );
+    const cmp = compareModes({ manifest: m, outDir: dir, reference: "tw4", candidate: "skin" });
+    const unit = cmp.units.find((u) => u.caseId === "button-2" && u.section === "light-ltr")!;
+    expect(unit.pass).toBe(false);
+    expect(unit.checks.flatMap((c) => c.problems)).toContainEqual({ kind: "missing", side: "reference" });
+  });
+
+  it("fails a case when only one pseudo state is missing", () => {
+    const m = build(["tw4", "skin"]);
+    delete m.captures.skin!["light-ltr"]!["button-1"]!.hover;
+    const cmp = compareModes({ manifest: m, outDir: dir, reference: "tw4", candidate: "skin" });
+    const unit = cmp.units.find((u) => u.caseId === "button-1" && u.section === "light-ltr")!;
+    expect(unit.pass).toBe(false);
+  });
+
+  it("keeps tw3 vs tw4 differences out of the skin score", () => {
+    const m = build(["tw4", "skin", "tw3"], (mode, section, id) =>
+      mode === "tw3" && id === "button-2" ? { style: { ...STYLED, "padding-top": "10px" } } : undefined,
+    );
+    const skin = compareModes({ manifest: m, outDir: dir, reference: "tw4", candidate: "skin" });
+    const upgrade = compareModes({ manifest: m, outDir: dir, reference: "tw4", candidate: "tw3" });
+    expect(skin.rate).toBe(1);
+    expect(upgrade.matched).toBe(4);
+    expect(upgrade.total).toBe(8);
+  });
+});
+
+describe("assessReference", () => {
+  it("flags an unstyled tw4 reference from an empty stylesheet", () => {
+    const m = build(["tw4"], () => ({ style: UNSTYLED, fill: [255, 255, 255] }));
+    const a = assessReference(m, "tw4", "");
+    expect(a.unstyled).toBe(true);
+    expect(a.reasons.join(" ")).toContain("empty");
+  });
+
+  it("flags a reference whose captures show no styling even with CSS present", () => {
+    const m = build(["tw4"], () => ({ style: UNSTYLED, fill: [255, 255, 255] }));
+    const a = assessReference(m, "tw4", ".ui-button{color:red}");
+    expect(a.unstyled).toBe(true);
+    expect(a.styledShare).toBe(0);
+  });
+
+  it("accepts a styled reference", () => {
+    const m = build(["tw4"]);
+    expect(assessReference(m, "tw4", ".a{color:red}").unstyled).toBe(false);
+  });
+});
+
+describe("runReport", () => {
+  it("writes a self-contained report that shows the broken style and its source", () => {
+    const m = build(["tw4", "skin"], (mode, section, id) =>
+      mode === "skin" && section === "light-ltr" && id === "button-1"
+        ? { style: { ...STYLED, "background-color": "rgb(255, 0, 0)" }, fill: [255, 0, 0] }
+        : undefined,
+    );
+    fs.mkdirSync(path.join(dir, "css"));
+    fs.writeFileSync(path.join(dir, "css", "tw4.css"), ".ui-button{background:#0a141e}");
+    const h = log();
+    const code = runReport({ app: "fixture", manifest: m, outDir: dir, skipped: 2, needsReview: 3 }, h.io);
+    expect(code).toBe(0);
+    expect(h.out.join("\n")).toContain("87.5%");
+    const html = fs.readFileSync(path.join(dir, "report.html"), "utf8");
+    expect(html).toContain("src/Button.tsx:12");
+    expect(html).toContain("background-color");
+    expect(html).toContain("rgb(255, 0, 0)");
+    expect(html).toContain("data:image/png;base64,");
+    expect(html).not.toMatch(/src="shots\//);
+    expect(html).toContain("usages needing review");
+  });
+
+  it("exits non-zero when the tw4 reference looks unstyled", () => {
+    const m = build(["tw4", "skin"], (mode) => (mode === "tw4" ? { style: UNSTYLED, fill: [255, 255, 255] } : undefined));
+    fs.mkdirSync(path.join(dir, "css"));
+    fs.writeFileSync(path.join(dir, "css", "tw4.css"), "");
+    const h = log();
+    expect(runReport({ app: "fixture", manifest: m, outDir: dir, skipped: 0, needsReview: 0 }, h.io)).toBe(1);
+    expect(h.err.join("\n")).toContain("looks unstyled");
+  });
+
+  it("exits non-zero when nothing was compared", () => {
+    const m = build(["tw4", "skin"], (mode) => (mode === "skin" ? { omit: true } : undefined));
+    const r = evaluate({ app: "fixture", manifest: m, outDir: dir, skipped: 0, needsReview: 0 }, ".a{color:red}");
+    expect(r.skin.compared).toBe(0);
+    const h = log();
+    expect(runReport({ app: "fixture", manifest: m, outDir: dir, skipped: 0, needsReview: 0 }, h.io)).toBe(1);
+    expect(h.err.join("\n")).toContain("nothing was compared");
+  });
+
+  it("exits non-zero when the skin mode was not rendered", () => {
+    const m = build(["tw4"]);
+    const h = log();
+    expect(runReport({ app: "fixture", manifest: m, outDir: dir, skipped: 0, needsReview: 0 }, h.io)).toBe(1);
+    expect(h.err.join("\n")).toContain("skin was not rendered");
+  });
+});
