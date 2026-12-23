@@ -265,6 +265,20 @@ function revertSkeleton(rule: CssRuleObject): CssRuleObject {
  * ported component that fallback would inject foreign styling. Emit
  * `revert` for each default declaration our slot does not itself set.
  */
+/**
+ * Conditional at-rules after plain ones, narrowest breakpoint first, as
+ * Tailwind orders its output: `md:items-center` must beat `items-start`
+ * whichever the class string names first.
+ */
+export function atRulesLast(rule: CssRuleObject): CssRuleObject {
+  const width = (key: string) => Number(/(?:min-width:|width >=)\s*([\d.]+)/.exec(key)?.[1] ?? 0);
+  const entries = Object.entries(rule);
+  return Object.fromEntries([
+    ...entries.filter(([k]) => !k.startsWith("@")),
+    ...entries.filter(([k]) => k.startsWith("@")).sort(([a], [b]) => width(a) - width(b)),
+  ]);
+}
+
 function neutralize(def: ComponentDef, vocab: keyof NonNullable<Adapter["components"]>): ComponentDef {
   const dflt = defaultAdapter.components?.[vocab] as ComponentDef | undefined;
   if (!dflt) return def;
@@ -272,7 +286,7 @@ function neutralize(def: ComponentDef, vocab: keyof NonNullable<Adapter["compone
   // theme's intent/style/size modifiers never match a skin class.
   const merged = (reset: CssRuleObject | undefined, ours: CssRuleObject | undefined) => ({
     ...(reset ? revertSkeleton(reset) : {}),
-    ...(ours ? { [PORTED]: ours } : {}),
+    ...(ours ? { [PORTED]: atRulesLast(ours) } : {}),
   });
   const out: ComponentDef = {};
   if (dflt.base || def.base) out.base = merged(dflt.base, def.base);
