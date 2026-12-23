@@ -38,8 +38,6 @@ export interface PseudoCheck {
   problems: Problem[];
   referenceShot: string | null;
   candidateShot: string | null;
-  /** Diff image, only when pixels differ. */
-  diffPng: Buffer | null;
 }
 
 export interface UnitResult {
@@ -133,9 +131,12 @@ export function styleProblems(
   return out;
 }
 
-function readShot(outDir: string, shot: string): Buffer | null {
-  const file = path.join(outDir, shot);
-  return fs.existsSync(file) ? fs.readFileSync(file) : null;
+function shotExists(outDir: string, shot: string): boolean {
+  return fs.existsSync(path.join(outDir, shot));
+}
+
+function readShot(outDir: string, shot: string): Buffer {
+  return fs.readFileSync(path.join(outDir, shot));
 }
 
 function checkPseudo(
@@ -145,20 +146,18 @@ function checkPseudo(
   outDir: string,
 ): PseudoCheck {
   const problems: Problem[] = [];
-  let diff: Buffer | null = null;
   if (!ref) problems.push({ kind: "missing", side: "reference" });
   if (!cand) problems.push({ kind: "missing", side: "candidate" });
   if (ref && cand) {
     problems.push(...styleProblems(ref.styles, cand.styles));
-    const refShot = readShot(outDir, ref.shot);
-    const candShot = readShot(outDir, cand.shot);
-    if (!refShot) problems.push({ kind: "missing", side: "reference" });
-    if (!candShot) problems.push({ kind: "missing", side: "candidate" });
-    if (refShot && candShot) {
-      const px = diffPng(refShot, candShot);
+    if (!shotExists(outDir, ref.shot)) problems.push({ kind: "missing", side: "reference" });
+    if (!shotExists(outDir, cand.shot)) problems.push({ kind: "missing", side: "candidate" });
+    // A check with a style difference already fails, so its pixels are not
+    // decoded: the match result is the same and the report stays fast.
+    if (problems.length === 0) {
+      const px = diffPng(readShot(outDir, ref.shot), readShot(outDir, cand.shot), false);
       if (px.sizeMismatch || px.ratio >= PIXEL_LIMIT) {
         problems.push({ kind: "pixel", ratio: px.ratio, sizeMismatch: px.sizeMismatch });
-        diff = px.diffPng;
       }
     }
   }
@@ -167,7 +166,6 @@ function checkPseudo(
     problems,
     referenceShot: ref?.shot ?? null,
     candidateShot: cand?.shot ?? null,
-    diffPng: diff,
   };
 }
 
@@ -284,21 +282,25 @@ function reasonOf(p: Problem): string {
   }
 }
 
+/** The distinct mismatch reasons of one failing unit, in check order. */
+export function reasonsOfUnit(u: UnitResult): string[] {
+  const reasons = new Set<string>();
+  if (u.captureError !== null) reasons.add("capture error");
+  if (u.absent && u.captureError === null) reasons.add("no capture on either side");
+  for (const c of u.checks) for (const p of c.problems) reasons.add(reasonOf(p));
+  return [...reasons];
+}
+
 /** Failing cases grouped by reason, most frequent first. */
 export function mismatchReasons(units: UnitResult[]): MismatchReason[] {
   const byReason = new Map<string, Set<string>>();
-  const add = (reason: string, caseId: string) => {
-    const set = byReason.get(reason) ?? new Set<string>();
-    set.add(caseId);
-    byReason.set(reason, set);
-  };
   for (const u of units) {
     if (u.pass) continue;
-    const reasons = new Set<string>();
-    if (u.captureError !== null) reasons.add("capture error");
-    if (u.absent && u.captureError === null) reasons.add("no capture on either side");
-    for (const c of u.checks) for (const p of c.problems) reasons.add(reasonOf(p));
-    for (const r of reasons) add(r, u.caseId);
+    for (const r of reasonsOfUnit(u)) {
+      const ids = byReason.get(r) ?? new Set<string>();
+      ids.add(u.caseId);
+      byReason.set(r, ids);
+    }
   }
   return [...byReason]
     .map(([reason, ids]) => ({ reason, cases: ids.size }))

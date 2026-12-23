@@ -17,13 +17,15 @@ Usage:
   adopt generate <app-dir> [--components Button,Input] [--out <file>]
                [--name <adapter-name>] [--css <stylesheet>]
   adopt check <app-dir> [--skin <file>] [--out <dir>] [--css <stylesheet>]
-              [--components Button,Input]
+              [--components Button,Input] [--sample <n>]
 
 scan      Find cva component definitions and their usages; label each
           automatic, needs review or unsupported, with file and line.
 generate  Compile the scanned class lists and write a defineAdapter skin.
 check     Render every used case three ways (the app's Tailwind, Tailwind 4
           and the skin) and report how closely the skin matches.
+          --sample <n> checks only n cases, spread across components and
+          states, and labels the output as a sample.
 `;
 
 function realIo(): Io {
@@ -31,6 +33,16 @@ function realIo(): Io {
     log: (m) => console.log(m),
     error: (m) => console.error(m),
   };
+}
+
+/** `--sample` must be a whole number of cases, at least 1. */
+export function parseSample(value: string | undefined): number | undefined {
+  if (value === undefined) return undefined;
+  const n = Number(value);
+  if (!Number.isInteger(n) || n < 1) {
+    throw new CliError(`--sample must be a whole number of at least 1, got "${value}"`);
+  }
+  return n;
 }
 
 /** Runs the CLI and returns the process exit code. */
@@ -47,6 +59,7 @@ export async function main(argv: string[], io: Io = realIo()): Promise<number> {
         css: { type: "string" },
         skin: { type: "string" },
         report: { type: "string" },
+        sample: { type: "string" },
       },
     });
     const [command, ...rest] = positionals;
@@ -87,6 +100,7 @@ export async function main(argv: string[], io: Io = realIo()): Promise<number> {
           out: values.out,
           skin: values.skin,
           css: values.css,
+          sample: parseSample(values.sample),
         },
         io,
       );

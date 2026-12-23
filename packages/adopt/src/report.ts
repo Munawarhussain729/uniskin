@@ -4,8 +4,10 @@ import {
   assessReference,
   compareModes,
   mismatchReasons,
+  reasonsOfUnit,
   sourcesOf,
   type Comparison,
+  type MatchSummary,
   type MismatchReason,
   type PseudoCheck,
   type RateStat,
@@ -13,27 +15,65 @@ import {
   type UnitResult,
 } from "./compare.js";
 import type { CasesResult } from "./cases.js";
+import type { SourceRef } from "./model.js";
+import { diffPng } from "./pixels.js";
 import type { CaptureManifest } from "./render/capture.js";
 
 /**
  * Scores the skin against the Tailwind 4 reference (and the upgrade from
- * Tailwind 3), writes a self-contained report.html and returns the exit code.
+ * Tailwind 3), writes a self-contained report.html plus summary.json and
+ * returns the exit code.
+ *
+ * The HTML embeds screenshots only for a few failing examples per mismatch
+ * reason, so its size does not grow with the number of cases. Diff images
+ * are computed only for those examples.
  */
+
+/** Failing units shown with screenshots, per mismatch reason. */
+export const EXAMPLES_PER_REASON = 3;
+/** Hard cap on failing units with embedded screenshots, per comparison. */
+export const MAX_EMBEDDED_UNITS = 150;
 
 export interface ReportInput {
   app: string;
   manifest: CaptureManifest;
   /** Output dir holding manifest.json, shots/ and css/. */
   outDir: string;
+  /** Where report.html and summary.json are written. Defaults to outDir. */
+  reportDir?: string;
   /** Usages that produced no cases, with why (from enumerateCases). */
   skipped: CasesResult["skipped"];
   /** Usages the scan labelled "needs review". */
   needsReview: number;
+  /** Set when the run scored a deterministic sample of the cases. */
+  sample?: { size: number; of: number };
 }
 
 export interface ReportIo {
   log: (m: string) => void;
   error: (m: string) => void;
+}
+
+export interface FailingUnit {
+  caseId: string;
+  section: string;
+  component: string | null;
+  reasons: string[];
+  sources: SourceRef[];
+}
+
+export interface ReportJson {
+  app: string;
+  sample: { size: number; of: number } | null;
+  skin: { total: number; matched: number; compared: number; summary: MatchSummary };
+  upgrade: { total: number; matched: number; compared: number; summary: MatchSummary; reasons: MismatchReason[] } | null;
+  reference: ReferenceAssessment;
+  /** Failing skin cases grouped by reason, most frequent first. */
+  reasons: MismatchReason[];
+  skipped: { total: number; wrapper: number; unresolved: number };
+  needsReview: number;
+  problems: string[];
+  failing: FailingUnit[];
 }
 
 export interface ReportResult {
@@ -43,6 +83,7 @@ export interface ReportResult {
   /** Failing skin cases grouped by reason, most frequent first. */
   reasons: MismatchReason[];
   html: string;
+  json: ReportJson;
   /** Zero on success, otherwise the reasons the report cannot be trusted. */
   problems: string[];
 }
@@ -59,12 +100,14 @@ function esc(s: string): string {
     .replace(/"/g, "&quot;");
 }
 
-function dataUri(outDir: string, shot: string | null, extra?: Buffer | null): string | null {
-  if (extra) return `data:image/png;base64,${extra.toString("base64")}`;
+function pngUri(buf: Buffer | null): string | null {
+  return buf ? `data:image/png;base64,${buf.toString("base64")}` : null;
+}
+
+function readShotBuf(outDir: string, shot: string | null): Buffer | null {
   if (!shot) return null;
   const file = path.join(outDir, shot);
-  if (!fs.existsSync(file)) return null;
-  return `data:image/png;base64,${fs.readFileSync(file).toString("base64")}`;
+  return fs.existsSync(file) ? fs.readFileSync(file) : null;
 }
 
 function describeProblem(p: PseudoCheck["problems"][number]): string {
@@ -94,21 +137,54 @@ function skipCounts(skipped: CasesResult["skipped"]): { total: number; wrapper: 
   return { total: skipped.length, wrapper, unresolved };
 }
 
-function renderUnit(u: UnitResult, outDir: string, labels: { ref: string; cand: string }): string {
+function titleOf(u: UnitResult): string {
   const r = u.render;
+  return r ? `${r.component} — ${r.desc}` : u.caseId;
+}
+
+/** Budget for embedded screenshots: a few examples per reason, bounded overall. */
+interface ExampleBudget {
+  units: number;
+  perReason: Map<string, number>;
+}
+
+function claimExample(u: UnitResult, budget: ExampleBudget): boolean {
+  if (budget.units >= MAX_EMBEDDED_UNITS) return false;
+  const reasons = reasonsOfUnit(u);
+  if (reasons.every((r) => (budget.perReason.get(r) ?? 0) >= EXAMPLES_PER_REASON)) return false;
+  for (const r of reasons) budget.perReason.set(r, (budget.perReason.get(r) ?? 0) + 1);
+  budget.units++;
+  return true;
+}
+
+function sourceList(u: UnitResult): string {
   const sources = sourcesOf(u)
     .map((s) => `<li><code>${esc(s.file)}:${s.line}</code></li>`)
     .join("");
-  const where = sources ? `<ul class="sources">${sources}</ul>` : `<p class="meta">unknown source</p>`;
+  return sources ? `<ul class="sources">${sources}</ul>` : `<p class="meta">unknown source</p>`;
+}
+
+function renderCompact(u: UnitResult): string {
+  const reasons = reasonsOfUnit(u).map(esc).join(", ");
+  return `<li>${esc(titleOf(u))} · <span class="meta">${esc(u.section)}</span> · ${sourceList(u)} <span class="meta">${reasons}</span></li>`;
+}
+
+function renderUnit(u: UnitResult, outDir: string, labels: { cand: string }): string {
+  const r = u.render;
   const tags = r?.partial ? ` <span class="tag">partial className</span>` : "";
-  const title = r ? `${esc(r.component)} — ${esc(r.desc)}` : esc(u.caseId);
   const checks = u.checks
     .filter((c) => c.problems.length > 0)
     .map((c) => {
+      const ref = readShotBuf(outDir, c.referenceShot);
+      const cand = readShotBuf(outDir, c.candidateShot);
+      const diff =
+        ref && cand && c.problems.some((p) => p.kind === "pixel" && !p.sizeMismatch)
+          ? diffPng(ref, cand, true).diffPng
+          : null;
       const figures = [
-        ["tw4", dataUri(outDir, c.referenceShot)],
-        [labels.cand, dataUri(outDir, c.candidateShot)],
-        ["diff", dataUri(outDir, null, c.diffPng)],
+        ["tw4", pngUri(ref)],
+        [labels.cand, pngUri(cand)],
+        ["diff", pngUri(diff)],
       ]
         .filter((f): f is [string, string] => f[1] !== null)
         .map(([name, src]) => `<figure><img alt="${esc(name)} ${esc(c.pseudo)}" src="${src}"><figcaption>${esc(name)}</figcaption></figure>`)
@@ -119,7 +195,7 @@ function renderUnit(u: UnitResult, outDir: string, labels: { ref: string; cand: 
   const absent = u.absent ? `<p class="warn">no capture on either side</p>` : "";
   const captureError =
     u.captureError !== null ? `<p class="warn">capture error: ${esc(u.captureError)}</p>` : "";
-  return `<article class="unit"><header><strong>${title}</strong>${tags} <span class="meta">${esc(u.section)}</span>${where}</header>${captureError}${absent}${checks}</article>`;
+  return `<article class="unit"><header><strong>${esc(titleOf(u))}</strong>${tags} <span class="meta">${esc(u.section)}</span>${sourceList(u)}</header>${captureError}${absent}${checks}</article>`;
 }
 
 function reasonsSection(reasons: MismatchReason[]): string {
@@ -135,16 +211,24 @@ function comparisonSection(
   intro: string,
   cmp: Comparison,
   outDir: string,
-  labels: { ref: string; cand: string },
+  labels: { cand: string },
 ): string {
+  const budget: ExampleBudget = { units: 0, perReason: new Map() };
   const failing = cmp.units.filter((u) => !u.pass);
+  const shown = failing.map((u) => (claimExample(u, budget) ? renderUnit(u, outDir, labels) : null));
+  const compact = failing.filter((_, i) => shown[i] === null);
   const body = failing.length
-    ? failing.map((u) => renderUnit(u, outDir, labels)).join("\n")
+    ? [
+        ...shown.filter((h): h is string => h !== null),
+        compact.length
+          ? `<details open><summary>${compact.length} more failing cases (no screenshots)</summary><ul>${compact.map(renderCompact).join("")}</ul></details>`
+          : "",
+      ].join("\n")
     : `<p class="ok">No differences.</p>`;
   const passing = cmp.units.filter((u) => u.pass);
   const passList = passing.length
     ? `<details><summary>${passing.length} matching cases</summary><ul>${passing
-        .map((u) => `<li>${esc(u.render ? `${u.render.component} — ${u.render.desc}` : u.caseId)} · ${esc(u.section)}</li>`)
+        .map((u) => `<li>${esc(titleOf(u))} · ${esc(u.section)}</li>`)
         .join("")}</ul></details>`
     : "";
   return `<section><h2>${esc(heading)}</h2><p class="intro">${esc(intro)}</p>${body}${passList}</section>`;
@@ -190,6 +274,7 @@ export function evaluate(
     : null;
   const reference = assessReference(manifest, REFERENCE, referenceCss, tw3Css);
   const reasons = mismatchReasons(skin.units);
+  const upgradeReasons = upgrade ? mismatchReasons(upgrade.units) : [];
 
   const problems: string[] = [];
   if (!manifest.captures[REFERENCE]) problems.push("the tw4 reference was not rendered");
@@ -201,12 +286,17 @@ export function evaluate(
 
   const { summary } = skin;
   const skips = skipCounts(input.skipped);
+  const sample = input.sample ?? null;
+  const sampleNote = sample
+    ? `<p class="warn">Sample: ${sample.size} of ${sample.of} cases, chosen deterministically across components and states. The rates describe this sample, not the whole app.</p>`
+    : "";
   const html = `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><title>adopt report — ${esc(input.app)}</title>
 <meta name="viewport" content="width=device-width,initial-scale=1"><style>${CSS}</style></head>
 <body><main>
-<h1>adopt report — ${esc(input.app)}</h1>
+<h1>adopt report — ${esc(input.app)}${sample ? " (sample)" : ""}</h1>
 <p class="intro">Skin scored against the Tailwind 4 render. A case matches when its computed styles are equal (colours within a tiny tolerance) and its element screenshot differs on under 0.5% of pixels, in every pseudo state. Rates count case × section units.</p>
+${sampleNote}
 <div class="summary">
 <div class="stat"><b>${pct(summary.complete)}</b><span>complete cases (${summary.complete.matched} of ${summary.complete.total})</span></div>
 <div class="stat"><b>${pct(summary.partial)}</b><span>partial cases (${summary.partial.matched} of ${summary.partial.total})</span></div>
@@ -218,17 +308,41 @@ export function evaluate(
 </div>
 ${problems.length ? `<p class="warn">${problems.map(esc).join("<br>")}</p>` : ""}
 ${reasonsSection(reasons)}
-${comparisonSection("Skin vs Tailwind 4", "Failing cases. Each shows the computed-style differences and the element screenshots.", skin, outDir, { ref: "tw4", cand: "skin" })}
-${upgrade ? comparisonSection("Upgrade: Tailwind 3 vs Tailwind 4", "Differences between the app's own Tailwind 3 render and Tailwind 4. Reported separately; not counted in the skin match rate.", upgrade, outDir, { ref: "tw4", cand: "tw3" }) : ""}
+${comparisonSection("Skin vs Tailwind 4", "Failing cases. Up to a few examples per reason show the computed-style differences and the element screenshots; the rest are listed by name.", skin, outDir, { cand: "skin" })}
+${upgrade ? comparisonSection("Upgrade: Tailwind 3 vs Tailwind 4", "Differences between the app's own Tailwind 3 render and Tailwind 4. Reported separately; not counted in the skin match rate.", upgrade, outDir, { cand: "tw3" }) : ""}
 </main></body></html>
 `;
 
-  return { skin, upgrade, reference, reasons, html, problems };
+  const failing: FailingUnit[] = skin.units
+    .filter((u) => !u.pass)
+    .map((u) => ({
+      caseId: u.caseId,
+      section: u.section,
+      component: u.render?.component ?? null,
+      reasons: reasonsOfUnit(u),
+      sources: sourcesOf(u),
+    }));
+  const json: ReportJson = {
+    app: input.app,
+    sample,
+    skin: { total: skin.total, matched: skin.matched, compared: skin.compared, summary },
+    upgrade: upgrade
+      ? { total: upgrade.total, matched: upgrade.matched, compared: upgrade.compared, summary: upgrade.summary, reasons: upgradeReasons }
+      : null,
+    reference,
+    reasons,
+    skipped: skips,
+    needsReview: input.needsReview,
+    problems,
+    failing,
+  };
+
+  return { skin, upgrade, reference, reasons, html, json, problems };
 }
 
 const TOP_REASONS = 5;
 
-/** Evaluate, write report.html beside the manifest and return the exit code. */
+/** Evaluate, write report.html and summary.json and return the exit code. */
 export function runReport(input: ReportInput, io: ReportIo): number {
   const cssFile = path.join(input.outDir, "css", "tw4.css");
   const css = fs.existsSync(cssFile) ? fs.readFileSync(cssFile, "utf8") : null;
@@ -236,20 +350,27 @@ export function runReport(input: ReportInput, io: ReportIo): number {
   const tw3Css = fs.existsSync(tw3File) ? fs.readFileSync(tw3File, "utf8") : null;
   const result = evaluate(input, css, tw3Css);
 
-  const file = path.join(input.outDir, "report.html");
+  const dir = input.reportDir ?? input.outDir;
+  fs.mkdirSync(dir, { recursive: true });
+  const file = path.join(dir, "report.html");
   fs.writeFileSync(file, result.html);
+  const jsonFile = path.join(dir, "summary.json");
+  fs.writeFileSync(jsonFile, JSON.stringify(result.json, null, 2));
   const { skin, upgrade, reasons } = result;
   const { summary } = skin;
   const skips = skipCounts(input.skipped);
   const lines = [
     "",
+    input.sample
+      ? `SAMPLE: ${input.sample.size} of ${input.sample.of} cases (deterministic; rates describe the sample)`
+      : "",
     "skin vs tw4 (case × section units)",
     `  complete cases   ${tally(summary.complete)}`,
     `  partial cases    ${tally(summary.partial)}`,
     `  combined         ${tally(summary.combined)}`,
     `  usage-weighted   ${pct(summary.weighted)} (${summary.weighted.matched}/${summary.weighted.total} usages)`,
     `skipped ${skips.total} (wrapper ${skips.wrapper}, unresolved ${skips.unresolved}) · needs review ${input.needsReview}`,
-  ];
+  ].filter((l) => l !== "");
   if (upgrade) lines.push(`tw3→tw4 unchanged ${upgrade.matched}/${upgrade.total}`);
   if (reasons.length > 0) {
     lines.push("top mismatch reasons:");
@@ -257,6 +378,7 @@ export function runReport(input: ReportInput, io: ReportIo): number {
   }
   io.log(`\n${lines.join("\n")}`);
   io.log(`wrote ${file}`);
+  io.log(`wrote ${jsonFile}`);
 
   if (result.problems.length > 0) {
     for (const p of result.problems) io.error(`adopt check: ${p}`);
