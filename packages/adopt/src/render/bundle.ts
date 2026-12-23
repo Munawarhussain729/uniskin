@@ -238,7 +238,7 @@ function App() {
         // component adds outside its cva definition stay on the element.
         const replaced = new Set(REPLACED[cs.component]);
         const kept = (el.getAttribute("class") ?? "").split(/\\s+/).filter((k) => k && !replaced.has(k));
-        el.setAttribute("class", [...new Set([...cs.skinClasses, ...kept])].join(" "));
+        el.setAttribute("class", [...new Set([...cs.skinClasses.filter((k) => k.startsWith("ui-")), ...kept])].join(" "));
       }
     }
     document.documentElement.dataset.rendered = "1";
