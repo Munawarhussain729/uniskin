@@ -1,3 +1,4 @@
+import { replacedClasses } from "../src/render/bundle.js";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
@@ -99,5 +100,25 @@ describe("enumerateCases", () => {
     ]);
     const again = enumerateCases(scanApp(fixture));
     expect(JSON.stringify(again)).toBe(JSON.stringify(result));
+  });
+});
+
+describe("replacedClasses", () => {
+  it("covers only what the component's cva definition declares", () => {
+    const replaced = replacedClasses({
+      name: "Input",
+      file: "components/ui/Input.tsx",
+      line: 1,
+      cvaVar: "v",
+      base: ["px-3"],
+      axes: [{ name: "size", values: { sm: ["h-8"] } }],
+      compounds: [{ when: { size: "sm" }, classes: ["text-xs"] }],
+      defaults: {},
+      extras: [{ condition: "props.disabled", classes: ["opacity-50"] }],
+      label: "automatic",
+      notes: [],
+    });
+    expect(replaced.sort()).toEqual(["h-8", "px-3", "text-xs"]);
+    expect(replaced).not.toContain("text-right");
   });
 });

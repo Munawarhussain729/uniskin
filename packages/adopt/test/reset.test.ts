@@ -70,17 +70,17 @@ const stateCases = [
   },
   {
     name: "outline",
-    skin: "ui-button ui-outline",
+    skin: "ui-button ui-variant-outline",
     app: [APP_BASE, APP_COLOR.default, APP_VARIANT.outline, APP_SIZE],
   },
   {
     name: "ghost",
-    skin: "ui-button ui-ghost",
+    skin: "ui-button ui-variant-ghost",
     app: [APP_BASE, APP_COLOR.default, APP_VARIANT.ghost, APP_SIZE, "text-brand"],
   },
   {
     name: "danger with outline",
-    skin: "ui-button ui-danger ui-outline",
+    skin: "ui-button ui-color-danger ui-variant-outline",
     app: [
       APP_BASE,
       APP_COLOR.danger,

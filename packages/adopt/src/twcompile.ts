@@ -1,6 +1,7 @@
 import { createRequire } from "node:module";
 import postcss from "postcss";
 import type { CssRuleObject } from "uniskin/adapter";
+import { appTailwind3 } from "./tw3.js";
 
 /**
  * Compile Tailwind utility candidates with the *target app's own*
@@ -133,8 +134,7 @@ interface TwNode {
   ) => Promise<{ build: (candidates: string[]) => string }>;
 }
 
-/** Compile candidates once and attribute every emitted rule back to its class. */
-export async function compileUtilityClasses(opts: CompileOptions): Promise<CompileOutput> {
+async function buildWithTailwind4(opts: CompileOptions, candidates: string[]): Promise<string> {
   const { compile } = (await import("@tailwindcss/node")) as unknown as TwNode;
   // Resolve Tailwind 4's stylesheet from adopt's own dependency, not from the
   // app root: an app on Tailwind 3 has no `tailwindcss/theme.css`.
@@ -144,8 +144,14 @@ export async function compileUtilityClasses(opts: CompileOptions): Promise<Compi
     `@config ${JSON.stringify(opts.configPath)};\n` +
     `@tailwind utilities;`;
   const { build } = await compile(input, { base: opts.base, onDependency: () => {} });
+  return build(candidates);
+}
+
+/** Compile candidates once and attribute every emitted rule back to its class. */
+export async function compileUtilityClasses(opts: CompileOptions): Promise<CompileOutput> {
   const candidates = [...new Set(opts.candidates)];
-  const css = build(candidates);
+  const tw3 = appTailwind3(opts.base, opts.configPath);
+  const css = tw3 ? await tw3.utilities(candidates) : await buildWithTailwind4(opts, candidates);
   const root = postcss.parse(css, { from: opts.configPath });
 
   const rules = new Map<string, CompiledRule[]>(candidates.map((c) => [c, []]));
@@ -236,7 +242,8 @@ export function insertRule(slot: CssRuleObject, rule: CompiledRule, selector?: s
   }
   const existing = node[sel];
   if (existing && typeof existing === "object") mergeDecls(existing, rule.decls);
-  else node[sel] = rule.decls;
+  // copy: the same compiled rule is inserted into several slots and merged into later
+  else node[sel] = structuredClone(rule.decls);
 }
 
 /** `--tw-*` variable names referenced anywhere in a rule tree. */

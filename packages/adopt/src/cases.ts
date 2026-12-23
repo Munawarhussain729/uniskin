@@ -124,7 +124,6 @@ function skinClasses(
   slot: string,
   props: Record<string, string | number | boolean>,
   className: string[],
-  state: CaseState,
 ): string[] {
   const out = [`ui-${slot}`];
   for (const axis of component.axes) {
@@ -133,9 +132,8 @@ function skinClasses(
     const cls = modifierClass(component, axis.name, value);
     if (cls) out.push(cls);
   }
-  // State slots also emit `.ui-<state>` selectors; carry the class so the
-  // skin render matches what a rewritten component would emit.
-  if (state === "disabled" || state === "loading") out.push(`ui-${state}`);
+  // A rewritten component adds no state class: the skin's state rules match
+  // the native attributes, so none is added here either.
   for (const cls of className) out.push(cls);
   return out;
 }
@@ -302,7 +300,7 @@ export function enumerateCases(scan: ScanResult): CasesResult {
         partial: g.partial,
         props: caseProps,
         state,
-        skinClasses: skinClasses(component, slot, g.props, g.classes, state),
+        skinClasses: skinClasses(component, slot, g.props, g.classes),
         children: CHILD_TEXT[slot],
         childIsElement: caseProps.asChild === true,
         desc: describe(component.name, caseProps),

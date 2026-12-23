@@ -1,69 +1,20 @@
-import {
-  INTENTS,
-  SIZES,
-  STYLES,
-  VOCABULARY,
-  type ComponentName,
-} from "uniskin/adapter";
+import { VOCABULARY, type ComponentName } from "uniskin/adapter";
 import type { ComponentModel } from "./model.js";
 
 /**
- * Map a scanned cva component onto uniskin adapter slots.
- *
- * Axis ownership:
- * - a `color`/`intent` axis owns the intent names (primary, danger, …),
- * - a `variant`/`style`/`look` axis owns the style names (outline, ghost, soft),
- * - a `size` axis owns the size names (sm, lg),
- * - every other axis — and every non-canonical value of an owned axis —
- *   becomes a variant class namespaced by axis (`ui-radius-md`,
- *   `ui-variant-flat`, `ui-color-save`).
- * A value equal to the axis's `defaultVariants` entry emits no class of its
- * own: its styles are gated on "no other value of the axis is selected"
- * (see `conditionSelector`), so they apply exactly when cva would apply them.
- * Two different axis values claiming the same emitted class name is a
- * hard error, never a silent merge.
+ * Naming for a cva component's axis values. Every non-default value is a
+ * `ui-<axis>-<value>` class and every default value is none: the skin
+ * reproduces cva's output, where each applied value's classes sit in the
+ * base rule's cascade in cva order (see `conditionSelector`). Two different
+ * axis values claiming the same class name is a hard error, never a silent
+ * merge.
  */
-
-export type AxisKind = "intent" | "style" | "size" | "variant";
-
-export function axisKind(axisName: string): AxisKind {
-  if (axisName === "color" || axisName === "intent") return "intent";
-  if (axisName === "variant" || axisName === "style" || axisName === "look") return "style";
-  if (axisName === "size") return "size";
-  return "variant";
-}
-
-/** App colour names that are really one of the canonical intents. */
-const INTENT_ALIASES: Record<string, string> = { destructive: "danger" };
-
-/** A component's emitted class modifier for one axis value. */
-export interface SlotTarget {
-  /** Slot group in ComponentDef. */
-  group: "base" | "intents" | "styles" | "sizes" | "states" | "variants";
-  /** Key inside the group ("" for base) — also the `ui-<name>` modifier. */
-  name: string;
-}
 
 export function normalizeModifier(name: string): string {
   return name
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
-}
-
-/** Where one `axis: value` pair lands in the adapter. */
-export function slotFor(component: ComponentModel, axisName: string, value: string): SlotTarget {
-  if (component.defaults[axisName] === value) return { group: "base", name: "" };
-  const kind = axisKind(axisName);
-  const canonical =
-    kind === "intent" ? (INTENT_ALIASES[value] ?? value) : value;
-  if (kind === "intent" && (INTENTS as readonly string[]).includes(canonical))
-    return { group: "intents", name: canonical };
-  if (kind === "style" && (STYLES as readonly string[]).includes(value))
-    return { group: "styles", name: value };
-  if (kind === "size" && (SIZES as readonly string[]).includes(value))
-    return { group: "sizes", name: value };
-  return { group: "variants", name: normalizeModifier(`${axisName}-${value}`) };
 }
 
 export class ClashError extends Error {}
@@ -90,12 +41,15 @@ export function assertNoClashes(
 }
 
 /**
- * The `ui-*` class emitted for an axis value — `.ui-button` itself for
- * the axis default, otherwise the slot's modifier.
+ * The `ui-*` class emitted for an axis value, or "" for the axis default
+ * (which carries no class of its own: its styles are gated on the other
+ * values being absent, see `conditionSelector`). Every name is namespaced
+ * by its axis (`ui-color-primary`, `ui-variant-outline`), so none collides
+ * with the default theme's own vocabulary modifiers.
  */
 export function modifierClass(component: ComponentModel, axisName: string, value: string): string {
-  const t = slotFor(component, axisName, value);
-  return t.group === "base" ? "" : `ui-${t.name}`;
+  if (component.defaults[axisName] === value) return "";
+  return `ui-${normalizeModifier(`${axisName}-${value}`)}`;
 }
 
 /**

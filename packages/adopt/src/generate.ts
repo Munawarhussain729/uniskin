@@ -10,12 +10,14 @@ import {
   assertNoClashes,
   ClashError,
   conditionSelector,
-  slotFor,
+  modifierClass,
+  normalizeModifier,
   vocabularyName,
 } from "./plan.js";
 import { scanApp } from "./scan.js";
 import {
   compileUtilityClasses,
+  type CompiledRule,
   insertRule,
   mergeDecls,
   splitSelectors,
@@ -105,28 +107,58 @@ const STATE_CONTEXTS: Record<string, string> = {
   '&[data-state="on"]': "active",
 };
 
-/** Route a conditional extra (`cond ? "cls" : ""`) to a slot or context. */
-function extraTarget(condition: string): { slot?: string; selector?: string } | null {
-  if (/disabled/i.test(condition)) return { slot: "states.disabled" };
-  if (/loading|busy/i.test(condition)) return { slot: "states.loading" };
-  if (/readonly/i.test(condition)) return { selector: "&:read-only" };
-  if (/invalid|error/i.test(condition)) return { selector: '&[aria-invalid="true"]' };
-  return null;
-}
-
 interface SlotList {
   /** ComponentDef slot path, e.g. `base`, `intents.primary`. */
   key: string;
   /** Extra selector wrap (compound rules, read-only extras). */
   ctx?: string;
-  /** A default value's rule: applies only while no other value is selected. */
-  gated?: boolean;
+  /** The axis values this list applies under (none for the base). */
+  when?: Record<string, string>;
+  /** Selector for `when`, without the wrapping `&:where()`. */
+  cond?: string;
   /** Human label for reports. */
   label: string;
   classes: string[];
 }
 
-/** Class lists per slot for one component — before conflict resolution. */
+/**
+ * Class lists for one component, in cva's application order: the base, then
+ * each axis's values in declaration order, then the conditional extras and
+ * the compound rules. Every list lands in the base rule (or a native state
+ * slot) under a zero-specificity `:where()` condition, so later lists win
+ * exactly where tailwind-merge would keep the later class.
+ */
+/**
+ * Conditions of the later lists whose classes make the app's tailwind-merge
+ * drop `cls` without replacing what it styles (`bg-opacity-10` removing
+ * `bg-primary`, say). Where the later class sets the same properties, the
+ * cascade already resolves it and no condition is needed.
+ */
+function droppedBy(
+  cls: string,
+  list: SlotList,
+  later: SlotList[],
+  merge: TwMerge,
+  rules: Map<string, CompiledRule[]>,
+): string[] {
+  const properties = (c: string) =>
+    (rules.get(c) ?? []).flatMap((r) =>
+      Object.keys(r.decls).map((p) => `${r.atRules.join(" ")}|${r.selector}|${p}`),
+    );
+  const own = properties(cls);
+  const out = new Set<string>();
+  for (const other of later) {
+    const exclusive = Object.entries(other.when ?? {}).some(
+      ([axis, value]) => list.when?.[axis] !== undefined && list.when[axis] !== value,
+    );
+    if (exclusive || !other.cond) continue;
+    if (merge(`${cls} ${other.classes.join(" ")}`).split(" ").includes(cls)) continue;
+    const replaced = new Set(other.classes.flatMap(properties));
+    if (own.some((p) => !replaced.has(p))) out.add(other.cond);
+  }
+  return [...out];
+}
+
 function slotClassLists(component: ComponentModel): {
   lists: SlotList[];
   claims: Map<string, { axis: string; value: string }[]>;
@@ -137,63 +169,34 @@ function slotClassLists(component: ComponentModel): {
   const unmappedExtras: { condition: string; classes: string[] }[] = [];
 
   const base = [...component.base];
-  // A default with other values on its axis applies only while none of them
-  // is selected, so it is gated with `:where()` (zero specificity: the rule
-  // keeps base's specificity and loses to every value's own rule, as in cva).
-  // A single-valued axis needs no gate and folds into base.
-  const gatedDefaults: SlotList[] = [];
-  for (const axis of component.axes) {
-    const dflt = component.defaults[axis.name];
-    if (dflt === undefined) continue;
-    const classes = axis.values[dflt] ?? [];
-    const gate = conditionSelector(component, axis.name, dflt);
-    if (!gate) base.push(...classes);
-    else if (classes.length > 0)
-      gatedDefaults.push({
-        key: "base",
-        ctx: `&:where(${gate})`,
-        gated: true,
-        label: `${axis.name}=${dflt} (default)`,
-        classes: [...classes],
-      });
-  }
   for (const extra of component.extras) {
     if (extra.condition === null) base.push(...extra.classes);
   }
   lists.push({ key: "base", label: "base", classes: base });
-  lists.push(...gatedDefaults);
-
-  for (const extra of component.extras) {
-    if (extra.condition === null || extra.classes.length === 0) continue;
-    const target = extraTarget(extra.condition);
-    if (!target) {
-      unmappedExtras.push({ condition: extra.condition, classes: extra.classes });
-      continue;
-    }
-    if (target.slot) {
-      lists.push({ key: target.slot, label: target.slot, classes: [...extra.classes] });
-    } else {
-      lists.push({
-        key: "base",
-        ctx: target.selector,
-        label: `base ${target.selector}`,
-        classes: [...extra.classes],
-      });
-    }
-  }
 
   for (const axis of component.axes) {
     for (const [value, classes] of Object.entries(axis.values)) {
-      const target = slotFor(component, axis.name, value);
-      if (target.group === "base") continue; // already folded above
-      const name = target.name;
+      const name = normalizeModifier(`${axis.name}-${value}`);
       const list = claims.get(name) ?? [];
       list.push({ axis: axis.name, value });
       claims.set(name, list);
       if (classes.length === 0) continue;
+      const isDefault = component.defaults[axis.name] === value;
+      // A default applies only while no other value of its axis is selected;
+      // a non-default applies when its own class is present.
+      const cond = isDefault
+        ? conditionSelector(component, axis.name, value)
+        : `.${modifierClass(component, axis.name, value)}`;
+      if (cond === "") {
+        lists[0]!.classes.push(...classes);
+        continue;
+      }
       lists.push({
-        key: `${target.group}.${name}`,
-        label: `${axis.name}=${value}`,
+        key: "base",
+        ctx: `&:where(${cond})`,
+        when: { [axis.name]: value },
+        cond,
+        label: `${axis.name}=${value}${isDefault ? " (default)" : ""}`,
         classes: [...classes],
       });
     }
@@ -203,26 +206,24 @@ function slotClassLists(component: ComponentModel): {
   for (const rule of component.compounds) {
     const conditioned = axisOrder.filter((a) => rule.when[a] !== undefined);
     if (conditioned.length === 0 || rule.classes.length === 0) continue;
-    // Scope onto the last conditioned axis whose value has its own slot; a
-    // default value there is expressed as `:not()` of the other values.
-    // With every value default, the compound sits in base, qualified by the
-    // full condition, so it still outranks each value's own rule.
-    const last = [...conditioned]
-      .reverse()
-      .find((a) => slotFor(component, a, rule.when[a]!).group !== "base");
-    const target = last
-      ? slotFor(component, last, rule.when[last]!)
-      : { group: "base" as const, name: "" };
-    const others = conditioned
-      .filter((a) => a !== last)
+    const cond = conditioned
       .map((a) => conditionSelector(component, a, rule.when[a]!))
       .join("");
     lists.push({
-      key: target.group === "base" ? "base" : `${target.group}.${target.name}`,
-      ctx: `&${others}`,
+      key: "base",
+      ctx: `&:where(${cond})`,
+      when: Object.fromEntries(conditioned.map((a) => [a, rule.when[a]!])),
+      cond,
       label: `compound ${conditioned.map((a) => `${a}=${rule.when[a]}`).join("+")}`,
       classes: [...rule.classes],
     });
+  }
+
+  // Conditional classes the component adds itself are its own logic: they
+  // stay on the element after a rewrite, so the skin does not take them over.
+  for (const extra of component.extras) {
+    if (extra.condition !== null && extra.classes.length > 0)
+      unmappedExtras.push({ condition: extra.condition, classes: extra.classes });
   }
 
   return { lists, claims, unmappedExtras };
@@ -237,86 +238,25 @@ function setPath(def: ComponentDef, key: string): CssRuleObject {
   return (rec[name!] ??= {});
 }
 
-/** deepMerge equivalent (override wins per leaf); kept local to avoid public API drift. */
-function deepMerge(base: CssRuleObject, override: CssRuleObject): CssRuleObject {
-  const out: CssRuleObject = { ...base };
-  for (const [key, value] of Object.entries(override)) {
-    const prev = out[key];
-    out[key] =
-      prev && typeof prev === "object" && value && typeof value === "object"
-        ? deepMerge(prev, value)
-        : value;
-  }
-  return out;
-}
-
-/** Declarations a reset may fall back to, in priority order per state. */
-interface ResetLevels {
-  rest: CssRuleObject[];
-  hover: CssRuleObject[];
-}
-
-const NO_LEVELS: ResetLevels = { rest: [], hover: [] };
+/**
+ * Every ported declaration sits under this wrapper. `:not(#_)` matches any
+ * element but carries id specificity, so the app's rules beat the default
+ * theme's hover, focus and attribute rules while keeping their own relative
+ * order. Consumer utilities still win: they are in a later layer.
+ */
+export const PORTED = "&:not(#_)";
 
 /**
- * A rule tree where every inherited declaration is reset. `revert-layer`
+ * A rule tree where every default-theme declaration is reset. `revert-layer`
  * rolls back to the layer below ours (Tailwind's base layer, where preflight
  * lives), not to the browser's user-agent style that plain `revert` reaches
- * past preflight to. A reset takes the first declared value in its levels
- * (slot, then base, then the default colour gate) before falling back to
- * `revert-layer`. Pseudo-elements are separate boxes and inherit none.
+ * past preflight to.
  */
-function revertSkeleton(rule: CssRuleObject, levels: ResetLevels, inHover = false): CssRuleObject {
+function revertSkeleton(rule: CssRuleObject): CssRuleObject {
   const out: CssRuleObject = {};
   for (const [key, value] of Object.entries(rule)) {
-    if (value && typeof value === "object") {
-      const child: ResetLevels = key.includes("::") ? NO_LEVELS : levels;
-      out[key] = revertSkeleton(value, child, inHover || key.includes(":hover"));
-    } else {
-      const chain = inHover ? levels.hover : levels.rest;
-      const found = chain.find((level) => typeof level[key] === "string");
-      out[key] = found ? (found[key] as string) : "revert-layer";
-    }
+    out[key] = value && typeof value === "object" ? revertSkeleton(value) : "revert-layer";
   }
-  return out;
-}
-
-/**
- * The default colour gate's declarations (`&:where(:not(...))` in base, and
- * its `:hover` form under `@media (hover: hover)`), which a ported slot that
- * sets no colour inherits. Keyed by property, first declaration wins.
- */
-function gatedDeclarations(own: CssRuleObject, hover: boolean): CssRuleObject {
-  const out: CssRuleObject = {};
-  // Hover declarations sit in nested @supports blocks that come after the
-  // plain fallback, so the last one wins; rest declarations take the first.
-  const take = (rule: CssRuleObject) => {
-    for (const [prop, value] of Object.entries(rule)) {
-      if (typeof value === "string") {
-        if (hover || out[prop] === undefined) out[prop] = value;
-      } else if (value && typeof value === "object") take(value as CssRuleObject);
-    }
-  };
-  for (const [key, value] of Object.entries(own)) {
-    if (!value || typeof value !== "object") continue;
-    if (!hover && key.startsWith("&:where(")) take(value as CssRuleObject);
-    if (hover && key === "@media (hover: hover)") {
-      for (const [inner, rule] of Object.entries(value as CssRuleObject)) {
-        if (inner.startsWith("&:where(") && rule && typeof rule === "object") take(rule as CssRuleObject);
-        if (rule && typeof rule === "object" && inner.startsWith("@supports")) {
-          for (const [deep, r2] of Object.entries(rule as CssRuleObject)) {
-            if (deep.startsWith("&:where(") && r2 && typeof r2 === "object") take(r2 as CssRuleObject);
-          }
-        }
-      }
-    }
-  }
-  return out;
-}
-
-function topLevelStrings(rule: CssRuleObject | undefined): CssRuleObject {
-  const out: CssRuleObject = {};
-  for (const [key, value] of Object.entries(rule ?? {})) if (typeof value === "string") out[key] = value;
   return out;
 }
 
@@ -328,37 +268,18 @@ function topLevelStrings(rule: CssRuleObject | undefined): CssRuleObject {
 function neutralize(def: ComponentDef, vocab: keyof NonNullable<Adapter["components"]>): ComponentDef {
   const dflt = defaultAdapter.components?.[vocab] as ComponentDef | undefined;
   if (!dflt) return def;
-  const own = def.base ?? {};
-  const ownStrings = topLevelStrings(own);
-  const gatedRest = gatedDeclarations(own, false);
-  const gatedHover = gatedDeclarations(own, true);
+  // Every value's style lives in base or the native state slots; the default
+  // theme's intent/style/size modifiers never match a skin class.
+  const merged = (reset: CssRuleObject | undefined, ours: CssRuleObject | undefined) => ({
+    ...(reset ? revertSkeleton(reset) : {}),
+    ...(ours ? { [PORTED]: ours } : {}),
+  });
   const out: ComponentDef = {};
-  for (const group of ["base", "intents", "styles", "sizes", "states", "variants"] as const) {
-    if (group === "base") {
-      const b = dflt.base;
-      const o = def.base;
-      if (!b && !o) continue;
-      const levels = { rest: [ownStrings], hover: [ownStrings] };
-      out.base = deepMerge(b ? revertSkeleton(b, levels) : {}, o ?? {});
-      continue;
-    }
-    const ours = def[group] as Record<string, CssRuleObject> | undefined;
-    const base = dflt[group] as Record<string, CssRuleObject> | undefined;
-    const names = new Set([...Object.keys(base ?? {}), ...Object.keys(ours ?? {})]);
-    if (names.size === 0) continue;
-    const rec: Record<string, CssRuleObject> = {};
-    for (const n of [...names].sort()) {
-      const b = base?.[n];
-      const o = ours?.[n];
-      // A slot's rest falls back to its own value, then the base's, then the
-      // colour gate's; its hover skips its own rest value, as the app's does.
-      const levels = {
-        rest: [topLevelStrings(o), ownStrings, gatedRest],
-        hover: [ownStrings, gatedHover, gatedRest],
-      };
-      rec[n] = deepMerge(b ? revertSkeleton(b, levels) : {}, o ?? {});
-    }
-    (out as Record<string, unknown>)[group] = rec;
+  if (dflt.base || def.base) out.base = merged(dflt.base, def.base);
+  const names = new Set([...Object.keys(dflt.states ?? {}), ...Object.keys(def.states ?? {})]);
+  for (const n of [...names].sort()) {
+    const key = n as keyof NonNullable<ComponentDef["states"]>;
+    (out.states ??= {})[key] = merged(dflt.states?.[key], def.states?.[key]);
   }
   return out;
 }
@@ -480,7 +401,7 @@ export async function generate(opts: GenerateOptions): Promise<GenerateResult> {
   const components: Record<string, ComponentDef> = {};
   for (const { component, vocab, lists } of kept) {
     const def: ComponentDef = {};
-    for (const list of lists) {
+    for (const [index, list] of lists.entries()) {
       const slot = setPath(def, list.key);
       for (const cls of list.classes) {
         const rules = compiled.rules.get(cls) ?? [];
@@ -492,22 +413,26 @@ export async function generate(opts: GenerateOptions): Promise<GenerateResult> {
           });
           continue;
         }
+        const nots = merge ? droppedBy(cls, list, lists.slice(index + 1), merge, compiled.rules) : [];
+        const ctx =
+          list.ctx || nots.length
+            ? `${list.ctx ?? "&"}${nots.map((c) => `:not(:where(${c}))`).join("")}`
+            : undefined;
         for (const rule of rules) {
           const state =
-            list.key === "base" && rule.atRules.length === 0 && (!list.ctx || list.gated)
+            list.key === "base" && rule.atRules.length === 0
               ? STATE_CONTEXTS[rule.selector]
               : undefined;
           if (state) {
+            // the states slot already implies the state; only the condition is nested
             const stateRule = setPath(def, `states.${state}`);
-            if (list.gated) {
-              // the states slot already implies the state; only the gate is nested
-              mergeDecls((stateRule[list.ctx!] ??= {}) as CssRuleObject, rule.decls);
-            } else mergeDecls(stateRule, rule.decls);
+            if (ctx) mergeDecls((stateRule[ctx] ??= {}) as CssRuleObject, rule.decls);
+            else mergeDecls(stateRule, rule.decls);
             continue;
           }
-          const selector = list.ctx
+          const selector = ctx
             ? splitSelectors(rule.selector)
-                .map((s) => `${list.ctx}${s.replace(/^&/, "")}`)
+                .map((s) => `${ctx}${s.replace(/^&/, "")}`)
                 .join(", ")
             : undefined;
           insertRule(slot, rule, selector);
