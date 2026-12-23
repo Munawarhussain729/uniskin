@@ -106,15 +106,6 @@ const STATE_CONTEXTS: Record<string, string> = {
   '&[data-state="on"]': "active",
 };
 
-/** Route a conditional extra (`cond ? "cls" : ""`) to a slot or context. */
-function extraTarget(condition: string): { slot?: string; selector?: string } | null {
-  if (/disabled/i.test(condition)) return { slot: "states.disabled" };
-  if (/loading|busy/i.test(condition)) return { slot: "states.loading" };
-  if (/readonly/i.test(condition)) return { selector: "&:read-only" };
-  if (/invalid|error/i.test(condition)) return { selector: '&[aria-invalid="true"]' };
-  return null;
-}
-
 interface SlotList {
   /** ComponentDef slot path, e.g. `base`, `intents.primary`. */
   key: string;
@@ -188,23 +179,11 @@ function slotClassLists(component: ComponentModel): {
     });
   }
 
+  // Conditional classes the component adds itself are its own logic: they
+  // stay on the element after a rewrite, so the skin does not take them over.
   for (const extra of component.extras) {
-    if (extra.condition === null || extra.classes.length === 0) continue;
-    const target = extraTarget(extra.condition);
-    if (!target) {
+    if (extra.condition !== null && extra.classes.length > 0)
       unmappedExtras.push({ condition: extra.condition, classes: extra.classes });
-      continue;
-    }
-    if (target.slot) {
-      lists.push({ key: target.slot, label: target.slot, classes: [...extra.classes] });
-    } else {
-      lists.push({
-        key: "base",
-        ctx: target.selector,
-        label: `base ${target.selector}`,
-        classes: [...extra.classes],
-      });
-    }
   }
 
   return { lists, claims, unmappedExtras };
@@ -232,73 +211,25 @@ function deepMerge(base: CssRuleObject, override: CssRuleObject): CssRuleObject 
   return out;
 }
 
-/** Declarations a reset may fall back to, in priority order per state. */
-interface ResetLevels {
-  rest: CssRuleObject[];
-  hover: CssRuleObject[];
-}
-
-const NO_LEVELS: ResetLevels = { rest: [], hover: [] };
+/**
+ * Every ported declaration sits under this wrapper. `:not(#_)` matches any
+ * element but carries id specificity, so the app's rules beat the default
+ * theme's hover, focus and attribute rules while keeping their own relative
+ * order. Consumer utilities still win: they are in a later layer.
+ */
+export const PORTED = "&:not(#_)";
 
 /**
- * A rule tree where every inherited declaration is reset. `revert-layer`
+ * A rule tree where every default-theme declaration is reset. `revert-layer`
  * rolls back to the layer below ours (Tailwind's base layer, where preflight
  * lives), not to the browser's user-agent style that plain `revert` reaches
- * past preflight to. A reset takes the first declared value in its levels
- * (slot, then base, then the default colour gate) before falling back to
- * `revert-layer`. Pseudo-elements are separate boxes and inherit none.
+ * past preflight to.
  */
-function revertSkeleton(rule: CssRuleObject, levels: ResetLevels, inHover = false): CssRuleObject {
+function revertSkeleton(rule: CssRuleObject): CssRuleObject {
   const out: CssRuleObject = {};
   for (const [key, value] of Object.entries(rule)) {
-    if (value && typeof value === "object") {
-      const child: ResetLevels = key.includes("::") ? NO_LEVELS : levels;
-      out[key] = revertSkeleton(value, child, inHover || key.includes(":hover"));
-    } else {
-      const chain = inHover ? levels.hover : levels.rest;
-      const found = chain.find((level) => typeof level[key] === "string");
-      out[key] = found ? (found[key] as string) : "revert-layer";
-    }
+    out[key] = value && typeof value === "object" ? revertSkeleton(value) : "revert-layer";
   }
-  return out;
-}
-
-/**
- * The default colour gate's declarations (`&:where(:not(...))` in base, and
- * its `:hover` form under `@media (hover: hover)`), which a ported slot that
- * sets no colour inherits. Keyed by property, first declaration wins.
- */
-function gatedDeclarations(own: CssRuleObject, hover: boolean): CssRuleObject {
-  const out: CssRuleObject = {};
-  // Hover declarations sit in nested @supports blocks that come after the
-  // plain fallback, so the last one wins; rest declarations take the first.
-  const take = (rule: CssRuleObject) => {
-    for (const [prop, value] of Object.entries(rule)) {
-      if (typeof value === "string") {
-        if (hover || out[prop] === undefined) out[prop] = value;
-      } else if (value && typeof value === "object") take(value as CssRuleObject);
-    }
-  };
-  for (const [key, value] of Object.entries(own)) {
-    if (!value || typeof value !== "object") continue;
-    if (!hover && key.startsWith("&:where(:not(")) take(value as CssRuleObject);
-    if (hover && key === "@media (hover: hover)") {
-      for (const [inner, rule] of Object.entries(value as CssRuleObject)) {
-        if (inner.startsWith("&:where(:not(") && rule && typeof rule === "object") take(rule as CssRuleObject);
-        if (rule && typeof rule === "object" && inner.startsWith("@supports")) {
-          for (const [deep, r2] of Object.entries(rule as CssRuleObject)) {
-            if (deep.startsWith("&:where(:not(") && r2 && typeof r2 === "object") take(r2 as CssRuleObject);
-          }
-        }
-      }
-    }
-  }
-  return out;
-}
-
-function topLevelStrings(rule: CssRuleObject | undefined): CssRuleObject {
-  const out: CssRuleObject = {};
-  for (const [key, value] of Object.entries(rule ?? {})) if (typeof value === "string") out[key] = value;
   return out;
 }
 
@@ -311,38 +242,17 @@ function neutralize(def: ComponentDef, vocab: keyof NonNullable<Adapter["compone
   const dflt = defaultAdapter.components?.[vocab] as ComponentDef | undefined;
   if (!dflt) return def;
   // Every value's style lives in base or the native state slots; the default
-  // theme's intent/style/size/variant modifiers never match a skin class.
-  const own = def.base ?? {};
-  const ownStrings = topLevelStrings(own);
-  const gatedRest = gatedDeclarations(own, false);
-  const gatedHover = gatedDeclarations(own, true);
+  // theme's intent/style/size modifiers never match a skin class.
+  const merged = (reset: CssRuleObject | undefined, ours: CssRuleObject | undefined) => ({
+    ...(reset ? revertSkeleton(reset) : {}),
+    ...(ours ? { [PORTED]: ours } : {}),
+  });
   const out: ComponentDef = {};
-  for (const group of ["base", "states"] as const) {
-    if (group === "base") {
-      const b = dflt.base;
-      const o = def.base;
-      if (!b && !o) continue;
-      const levels = { rest: [ownStrings], hover: [ownStrings] };
-      out.base = deepMerge(b ? revertSkeleton(b, levels) : {}, o ?? {});
-      continue;
-    }
-    const ours = def[group] as Record<string, CssRuleObject> | undefined;
-    const base = dflt[group] as Record<string, CssRuleObject> | undefined;
-    const names = new Set([...Object.keys(base ?? {}), ...Object.keys(ours ?? {})]);
-    if (names.size === 0) continue;
-    const rec: Record<string, CssRuleObject> = {};
-    for (const n of [...names].sort()) {
-      const b = base?.[n];
-      const o = ours?.[n];
-      // A slot's rest falls back to its own value, then the base's, then the
-      // colour gate's; its hover skips its own rest value, as the app's does.
-      const levels = {
-        rest: [topLevelStrings(o), ownStrings, gatedRest],
-        hover: [ownStrings, gatedHover, gatedRest],
-      };
-      rec[n] = deepMerge(b ? revertSkeleton(b, levels) : {}, o ?? {});
-    }
-    (out as Record<string, unknown>)[group] = rec;
+  if (dflt.base || def.base) out.base = merged(dflt.base, def.base);
+  const names = new Set([...Object.keys(dflt.states ?? {}), ...Object.keys(def.states ?? {})]);
+  for (const n of [...names].sort()) {
+    const key = n as keyof NonNullable<ComponentDef["states"]>;
+    (out.states ??= {})[key] = merged(dflt.states?.[key], def.states?.[key]);
   }
   return out;
 }

@@ -344,6 +344,7 @@ async function runJob(
   baseUrl: string,
   job: CaptureJob,
   outDir: string,
+  only: RenderCase[] = job.cases,
 ): Promise<Record<string, CaseCapture>> {
   await page.goto(`${baseUrl}/${job.mode}.html?section=${job.section}&from=${job.from}&to=${job.to}`);
   await page.waitForSelector("html[data-rendered]", { timeout: 30_000 });
@@ -353,7 +354,7 @@ async function runJob(
   await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
 
   const out: Record<string, CaseCapture> = {};
-  for (const c of job.cases) {
+  for (const c of only) {
     try {
       out[c.id] = await captureCell(page, job, c, outDir);
     } catch (e) {
@@ -384,7 +385,21 @@ export async function captureRenders(opts: CaptureOptions): Promise<CaptureManif
           while (next < jobs.length) {
             const job = jobs[next++]!;
             try {
-              results[job.index] = await runJob(page, url, job, opts.outDir);
+              // A loaded machine can time a page or a screenshot out: try
+              // the whole slice, or just the failed cases, once more.
+              let first: Record<string, CaseCapture>;
+              try {
+                first = await runJob(page, url, job, opts.outDir);
+              } catch {
+                await page.close().catch(() => undefined);
+                page = await browser.newPage({ viewport });
+                first = await runJob(page, url, job, opts.outDir);
+              }
+              const failed = job.cases.filter((c) => first[c.id]?.error !== undefined);
+              if (failed.length > 0) {
+                Object.assign(first, await runJob(page, url, job, opts.outDir, failed));
+              }
+              results[job.index] = first;
             } catch (e) {
               // Page-level failure (load, crash): fail the whole slice,
               // replace the page, and keep the run going.

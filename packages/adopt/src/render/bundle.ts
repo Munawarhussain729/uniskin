@@ -148,6 +148,18 @@ function stubSource(names: string[], hasDefault: boolean): string {
   return lines.join("\n");
 }
 
+/** Every class the generated skin takes over; conditional extras stay. */
+export function replacedClasses(c: ComponentModel): string[] {
+  return [
+    ...new Set([
+      ...c.base,
+      ...c.axes.flatMap((a) => Object.values(a.values).flat()),
+      ...c.compounds.flatMap((r) => r.classes),
+      ...c.extras.filter((e) => e.condition === null).flatMap((e) => e.classes),
+    ]),
+  ];
+}
+
 function entrySource(root: string, components: ComponentModel[], themeClass: string | null): string {
   const imports = components
     .map((c, i) => `import * as C${i} from ${JSON.stringify(path.resolve(root, c.file))};`)
@@ -162,6 +174,7 @@ ${imports}
 
 const COMPONENTS = { ${map} };
 const THEME_CLASS = ${JSON.stringify(themeClass ?? "")};
+const REPLACED = ${JSON.stringify(Object.fromEntries(components.map((c) => [c.name, replacedClasses(c)])))};
 const SECTIONS = [
   ["light", "", "ltr"],
   ["light", "", "rtl"],
@@ -220,7 +233,12 @@ function App() {
       for (const cell of document.querySelectorAll("[data-case-id]")) {
         const cs = byId.get(cell.dataset.caseId);
         const el = cell.querySelector(".adopt-target");
-        if (el && cs) el.className = cs.skinClasses.join(" ") + " adopt-target";
+        if (!el || !cs) continue;
+        // Swap only what the skin replaces, as a rewrite would: classes the
+        // component adds outside its cva definition stay on the element.
+        const replaced = new Set(REPLACED[cs.component]);
+        const kept = (el.getAttribute("class") ?? "").split(/\\s+/).filter((k) => k && !replaced.has(k));
+        el.setAttribute("class", [...new Set([...cs.skinClasses, ...kept])].join(" "));
       }
     }
     document.documentElement.dataset.rendered = "1";
