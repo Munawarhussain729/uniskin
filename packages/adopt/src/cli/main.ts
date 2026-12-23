@@ -1,4 +1,5 @@
 import { parseArgs } from "node:util";
+import { runGenerate } from "../commands/generate.js";
 import { runScan } from "../commands/scan.js";
 
 export class CliError extends Error {}
@@ -12,7 +13,8 @@ const HELP = `adopt - port an existing app's Tailwind component styles into a un
 
 Usage:
   adopt scan <app-dir> [--components Button,Input] [--out <file>]
-  adopt generate <app-dir> [--out <file>] [--name <adapter-name>]
+  adopt generate <app-dir> [--components Button,Input] [--out <file>]
+               [--name <adapter-name>] [--css <stylesheet>]
   adopt check <app-dir> [--skin <file>] [--report <file>]
 
 scan      Find cva component definitions and their usages; label each
@@ -40,6 +42,7 @@ export async function main(argv: string[], io: Io = realIo()): Promise<number> {
         components: { type: "string" },
         out: { type: "string" },
         name: { type: "string" },
+        css: { type: "string" },
         skin: { type: "string" },
         report: { type: "string" },
       },
@@ -60,8 +63,21 @@ export async function main(argv: string[], io: Io = realIo()): Promise<number> {
         io,
       );
     }
-    if (command === "generate" || command === "check") {
-      throw new CliError(`"adopt ${command}" is not implemented yet.`);
+    if (command === "generate") {
+      if (rest.length !== 1) throw new CliError("Usage: adopt generate <app-dir>");
+      return await runGenerate(
+        {
+          dir: rest[0]!,
+          components: values.components?.split(",").filter(Boolean),
+          name: values.name,
+          out: values.out,
+          css: values.css,
+        },
+        io,
+      );
+    }
+    if (command === "check") {
+      throw new CliError(`"adopt check" is not implemented yet.`);
     }
     throw new CliError(`Unknown command "${command}".\n\n${HELP}`);
   } catch (e) {

@@ -27,10 +27,23 @@ describe("adopt cli", () => {
     expect(h.out.join("\n")).toContain("adopt scan");
   });
 
-  it.each(["generate", "check"])("%s reports it is not implemented", async (command) => {
+  it("check reports it is not implemented", async () => {
     const h = harness();
-    expect(await main([command], h.io)).toBe(1);
+    expect(await main(["check"], h.io)).toBe(1);
     expect(h.err.join("\n")).toContain("not implemented");
+  });
+
+  it("generate writes a defineAdapter file", async () => {
+    const h = harness();
+    const fixture = new URL("../test/fixtures/sample-app", import.meta.url).pathname;
+    const out = new URL("../test/fixtures/out-skin.mjs", import.meta.url).pathname;
+    expect(await main(["generate", fixture, "--out", out], h.io)).toBe(0);
+    const { readFileSync, rmSync } = await import("node:fs");
+    const code = readFileSync(out, "utf8");
+    expect(code).toContain('import { defineAdapter } from "uniskin"');
+    expect(code).toContain("name: \"sample-app\"");
+    expect(code).toContain("button:");
+    rmSync(out);
   });
 
   it("scan prints labelled items with file and line", async () => {
