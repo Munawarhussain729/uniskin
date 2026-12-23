@@ -10,6 +10,7 @@ import { bundleCases } from "../render/bundle.js";
 import { captureRenders } from "../render/capture.js";
 import { buildStyles } from "../render/styles.js";
 import { scanApp } from "../scan.js";
+import { runReport } from "../report.js";
 
 export interface CheckCommandOptions {
   dir: string;
@@ -156,5 +157,14 @@ export async function runCheck(opts: CheckCommandOptions, io: Io): Promise<numbe
     `\n${cases.length} cases · modes ${modes.join("/")} · ${perMode}\n` +
       `wrote ${path.join(out, "manifest.json")} + screenshots`,
   );
-  return 0;
+  return runReport(
+    {
+      app: path.basename(root),
+      manifest,
+      outDir: out,
+      skipped: skipped.length,
+      needsReview: scan.usages.filter((u) => u.label === "needs review").length,
+    },
+    io,
+  );
 }
