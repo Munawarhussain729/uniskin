@@ -5,29 +5,24 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium, type Browser } from "@playwright/test";
 import { compile } from "@tailwindcss/node";
-import type { Adapter, CssRuleObject } from "uniskin/adapter";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { generate } from "../src/generate.js";
 
 /**
  * A ported element must not pick up browser or default-theme styling for
- * anything the app does not set. The oracle is a plain element with Tailwind
- * preflight plus the skin's own base declarations applied inline (standing in
- * for the app's classes); it must compute exactly like the ported `ui-*` one.
+ * anything the app does not set. Each case compares a ported `ui-*` element
+ * with the same element built from the app's own classes, computed in Chromium.
  */
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const fixture = path.join(here, "fixtures", "sample-app");
 const TIMEOUT = 120_000;
-const RESET = new Set(["revert", "revert-layer"]);
 
 let browser: Browser;
-let adapter: Adapter;
 let sheet: string;
 
 beforeAll(async () => {
   const generated = await generate({ dir: fixture });
-  adapter = generated.adapter;
 
   // The generated skin imports "uniskin", so the file needs it in scope.
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "adopt-reset-"));
@@ -50,52 +45,108 @@ afterAll(async () => {
   await browser?.close();
 });
 
-/** The base declarations the skin sets itself (reset values excluded). */
-function ownDeclarations(rule: CssRuleObject | undefined): Record<string, string> {
-  const out: Record<string, string> = {};
-  for (const [prop, value] of Object.entries(rule ?? {})) {
-    if (typeof value === "string" && !RESET.has(value)) out[prop] = value;
-  }
-  return out;
-}
+/**
+ * Hover states against the app's own classes. The oracle compiles the fixture
+ * Button's class strings (cva output merged with tailwind-merge, as `cn` does)
+ * with the app's Tailwind config, so the reference is the app's real CSS, not
+ * a hand-written copy of it.
+ */
+const APP_BASE = "inline-flex items-center justify-center rounded-md text-sm font-semibold transition-colors disabled:opacity-50 disabled:pointer-events-none";
+const APP_COLOR = {
+  default: "bg-brand text-brand-fg hover:bg-brand/80",
+  danger: "bg-danger text-danger-fg hover:bg-danger/80",
+};
+const APP_VARIANT = {
+  outline: "border border-current bg-transparent",
+  ghost: "bg-transparent text-current",
+};
+const APP_SIZE = "h-10 px-4 py-2";
 
-const cases = [
-  { name: "button", tag: "button", cls: "ui-button", text: "Save" },
-  { name: "input", tag: "input", cls: "ui-input", text: "" },
-] as const;
+const stateCases = [
+  {
+    name: "default",
+    skin: "ui-button",
+    app: [APP_BASE, APP_COLOR.default, APP_SIZE],
+  },
+  {
+    name: "outline",
+    skin: "ui-button ui-outline",
+    app: [APP_BASE, APP_COLOR.default, APP_VARIANT.outline, APP_SIZE],
+  },
+  {
+    name: "ghost",
+    skin: "ui-button ui-ghost",
+    app: [APP_BASE, APP_COLOR.default, APP_VARIANT.ghost, APP_SIZE, "text-brand"],
+  },
+  {
+    name: "danger with outline",
+    skin: "ui-button ui-danger ui-outline",
+    app: [
+      APP_BASE,
+      APP_COLOR.danger,
+      APP_VARIANT.outline,
+      APP_SIZE,
+      "text-danger hover:bg-danger hover:text-danger-fg",
+    ],
+  },
+];
 
-describe("generated skin reset", () => {
-  for (const c of cases) {
-    it(`computes a ${c.name} like preflight plus its own declarations`, async () => {
-      const decls = ownDeclarations(adapter.components?.[c.name]?.base);
-      // Declared up front in the style attribute: setting them after load would
-      // start the skin's own colour transitions in the oracle.
-      const style = Object.entries(decls)
-        .map(([prop, value]) => `${prop}: ${value}`)
-        .join("; ")
-        .replace(/&/g, "&amp;")
-        .replace(/"/g, "&quot;");
+describe("generated skin hover states", () => {
+  let appSheet: string;
+
+  beforeAll(async () => {
+    const globals = fs
+      .readFileSync(path.join(fixture, "app", "globals.css"), "utf8")
+      .replace(/@tailwind [a-z]+;/g, "");
+    const { twMerge } = await import("tailwind-merge");
+    const candidates = [
+      ...new Set(stateCases.flatMap((c) => twMerge(...c.app).split(" "))),
+    ].filter(Boolean);
+    const compiled = await compile(
+      `@import "tailwindcss";\n@config "${path.join(fixture, "tailwind.config.js")}";\n`,
+      { base: path.resolve(here, ".."), onDependency: () => {} },
+    );
+    appSheet = globals + compiled.build(candidates);
+  }, TIMEOUT);
+
+  for (const c of stateCases) {
+    it(`matches the app's classes for ${c.name}, at rest and on hover`, async () => {
+      const { twMerge } = await import("tailwind-merge");
+      const appClass = twMerge(...c.app);
       const page = await browser.newPage();
       try {
         await page.setContent(
           `<!doctype html><html><head><style>${sheet}</style></head><body>` +
-            `<${c.tag} id="ported" class="${c.cls}">${c.text}</${c.tag}>` +
-            `<${c.tag} id="oracle" style="${style}">${c.text}</${c.tag}></body></html>`,
+            `<button id="ported" class="${c.skin}" style="display:block;margin:40px">Save</button>` +
+            `<button id="app" class="${appClass}" style="display:block;margin:40px">Save</button>` +
+            `</body></html>`,
         );
-        const computed = await page.evaluate(() => {
-          const read = (el: Element) => {
-            const s = getComputedStyle(el);
+        await page.addStyleTag({ content: "*,*::before,*::after{transition:none!important}" });
+        await page.addStyleTag({ content: appSheet });
+        const read = (id: string) =>
+          page.evaluate((sel) => {
+            const s = getComputedStyle(document.getElementById(sel)!);
             return Object.fromEntries(Array.from(s, (p) => [p, s.getPropertyValue(p)]));
-          };
-          return {
-            ported: read(document.getElementById("ported")!),
-            oracle: read(document.getElementById("oracle")!),
-          };
-        });
-        const mismatches = Object.keys(computed.oracle).filter(
-          (p) => computed.ported[p] !== computed.oracle[p],
-        );
-        expect(mismatches.map((p) => `${p}: ${computed.oracle[p]} != ${computed.ported[p]}`)).toEqual([]);
+          }, id);
+        const results: Record<string, { ported: Record<string, string>; app: Record<string, string> }> = {};
+        for (const state of ["rest", "hover"] as const) {
+          if (state === "hover") {
+            await page.hover("#ported");
+            const ported = await read("ported");
+            await page.hover("#app");
+            results.hover = { ported, app: await read("app") };
+          } else {
+            await page.mouse.move(0, 0);
+            results.rest = { ported: await read("ported"), app: await read("app") };
+          }
+        }
+        for (const state of ["rest", "hover"] as const) {
+          const { ported, app } = results[state]!;
+          const mismatches = Object.keys(app).filter((p) => ported[p] !== app[p]);
+          expect(
+            mismatches.map((p) => `${state} ${p}: app ${app[p]} != ported ${ported[p]}`),
+          ).toEqual([]);
+        }
       } finally {
         await page.close();
       }
