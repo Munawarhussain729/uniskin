@@ -1,6 +1,7 @@
 import { parseArgs } from "node:util";
 import { runCheck } from "../commands/check.js";
 import { runGenerate } from "../commands/generate.js";
+import { runRewrite } from "../commands/rewrite.js";
 import { runScan } from "../commands/scan.js";
 
 export class CliError extends Error {}
@@ -18,6 +19,7 @@ Usage:
                [--name <adapter-name>] [--css <stylesheet>]
   adopt check <app-dir> [--skin <file>] [--out <dir>] [--css <stylesheet>]
               [--components Button,Input] [--sample <n>]
+  adopt rewrite <app-dir> [--components Button,Input] [--dry-run]
 
 scan      Find cva component definitions and their usages; label each
           automatic, needs review or unsupported, with file and line.
@@ -26,6 +28,8 @@ check     Render every used case three ways (the app's Tailwind, Tailwind 4
           and the skin) and report how closely the skin matches.
           --sample <n> checks only n cases, spread across components and
           states, and labels the output as a sample.
+rewrite   Make cva components emit the skin's ui-* classes in their own
+          source. Needs a clean git worktree; --dry-run prints the diff only.
 `;
 
 function realIo(): Io {
@@ -60,6 +64,7 @@ export async function main(argv: string[], io: Io = realIo()): Promise<number> {
         skin: { type: "string" },
         report: { type: "string" },
         sample: { type: "string" },
+        "dry-run": { type: "boolean" },
       },
     });
     const [command, ...rest] = positionals;
@@ -101,6 +106,17 @@ export async function main(argv: string[], io: Io = realIo()): Promise<number> {
           skin: values.skin,
           css: values.css,
           sample: parseSample(values.sample),
+        },
+        io,
+      );
+    }
+    if (command === "rewrite") {
+      if (rest.length !== 1) throw new CliError("Usage: adopt rewrite <app-dir>");
+      return await runRewrite(
+        {
+          dir: rest[0]!,
+          components: values.components?.split(",").filter(Boolean),
+          dryRun: values["dry-run"],
         },
         io,
       );
