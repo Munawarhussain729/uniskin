@@ -232,6 +232,59 @@ describe("generate", () => {
     expect(JSON.stringify(button.base ?? {})).not.toContain("0.9");
   }, TIMEOUT);
 
+  it("scopes a compound whose last condition is the default value", async () => {
+    const scan: ScanResult = {
+      root: fixture,
+      usages: [],
+      items: [],
+      components: [
+        {
+          name: "Button",
+          file: "components/ui/Button.tsx",
+          line: 1,
+          cvaVar: "v",
+          base: [],
+          axes: [
+            { name: "color", values: { default: ["opacity-90"], danger: ["opacity-40"] } },
+            { name: "size", values: { default: ["h-10"], sm: ["h-8"] } },
+          ],
+          compounds: [
+            // last conditioned value is a styled one: scoped as before
+            { when: { color: "danger", size: "sm" }, classes: ["shadow-md"] },
+            // last conditioned value is the default: scoped onto the other axis
+            { when: { color: "danger", size: "default" }, classes: ["rounded-none"] },
+            // every conditioned value is the default: scoped onto base
+            { when: { size: "default" }, classes: ["underline"] },
+          ],
+          defaults: { color: "default", size: "default" },
+          extras: [],
+          label: "automatic",
+          notes: [],
+        } satisfies ComponentModel,
+      ],
+    };
+    const { adapter, report } = await generate({ dir: fixture, scan });
+    const button = slot(adapter.components?.button, "button");
+    expect(report.uncompiled).toEqual([]);
+
+    // {color: danger, size: sm}: sizes.sm, qualified by the colour class
+    expect(
+      (button.sizes?.sm?.["&.ui-danger"] as Record<string, unknown> | undefined)?.["box-shadow"],
+    ).toBeTruthy();
+    // {color: danger, size: default}: intents.danger, size default as :not(sm)
+    expect(
+      (button.intents?.danger?.["&:not(.ui-sm)"] as Record<string, unknown> | undefined)?.[
+        "border-radius"
+      ],
+    ).toBe("0");
+    // {size: default}: base, qualified by :not(sm) so it only applies at default size
+    expect(
+      (button.base?.["&:not(.ui-sm)"] as Record<string, unknown> | undefined)?.[
+        "text-decoration-line"
+      ],
+    ).toBe("underline");
+  }, TIMEOUT);
+
   it("fails loudly on cross-axis modifier clashes", async () => {
     const scan: ScanResult = {
       root: fixture,

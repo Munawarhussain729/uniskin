@@ -202,16 +202,23 @@ function slotClassLists(component: ComponentModel): {
   const axisOrder = component.axes.map((a) => a.name);
   for (const rule of component.compounds) {
     const conditioned = axisOrder.filter((a) => rule.when[a] !== undefined);
-    const last = conditioned[conditioned.length - 1];
-    if (last === undefined || rule.classes.length === 0) continue;
-    const target = slotFor(component, last, rule.when[last]!);
-    if (target.group === "base") continue; // cannot scope a compound onto base itself
+    if (conditioned.length === 0 || rule.classes.length === 0) continue;
+    // Scope onto the last conditioned axis whose value has its own slot; a
+    // default value there is expressed as `:not()` of the other values.
+    // With every value default, the compound sits in base, qualified by the
+    // full condition, so it still outranks each value's own rule.
+    const last = [...conditioned]
+      .reverse()
+      .find((a) => slotFor(component, a, rule.when[a]!).group !== "base");
+    const target = last
+      ? slotFor(component, last, rule.when[last]!)
+      : { group: "base" as const, name: "" };
     const others = conditioned
       .filter((a) => a !== last)
       .map((a) => conditionSelector(component, a, rule.when[a]!))
       .join("");
     lists.push({
-      key: `${target.group}.${target.name}`,
+      key: target.group === "base" ? "base" : `${target.group}.${target.name}`,
       ctx: `&${others}`,
       label: `compound ${conditioned.map((a) => `${a}=${rule.when[a]}`).join("+")}`,
       classes: [...rule.classes],
