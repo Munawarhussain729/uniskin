@@ -88,9 +88,12 @@ export interface ReportResult {
   problems: string[];
 }
 
-const REFERENCE = "tw4";
 const CANDIDATE = "skin";
-const UPGRADE = "tw3";
+
+/** The app as it looks today (tw3) when rendered, else its Tailwind 4 build. */
+function referenceMode(manifest: ReportInput["manifest"]): "tw3" | "tw4" {
+  return manifest.captures.tw3 ? "tw3" : "tw4";
+}
 
 function esc(s: string): string {
   return s
@@ -110,16 +113,16 @@ function readShotBuf(outDir: string, shot: string | null): Buffer | null {
   return fs.existsSync(file) ? fs.readFileSync(file) : null;
 }
 
-function describeProblem(p: PseudoCheck["problems"][number]): string {
+function describeProblem(p: PseudoCheck["problems"][number], ref = "reference"): string {
   switch (p.kind) {
     case "style":
-      return `<li><code>${esc(p.prop)}</code>: tw4 <code>${esc(p.reference || "—")}</code> → skin <code>${esc(p.candidate || "—")}</code></li>`;
+      return `<li><code>${esc(p.prop)}</code>: ${ref} <code>${esc(p.reference || "—")}</code> → skin <code>${esc(p.candidate || "—")}</code></li>`;
     case "pixel":
       return p.sizeMismatch
         ? `<li>screenshot size differs</li>`
         : `<li>${(p.ratio * 100).toFixed(2)}% of element pixels differ</li>`;
     case "missing":
-      return `<li>capture missing on the ${p.side === "reference" ? "tw4 reference" : "compared"} side</li>`;
+      return `<li>capture missing on the ${p.side === "reference" ? "reference" : "compared"} side</li>`;
   }
 }
 
@@ -182,14 +185,14 @@ function renderUnit(u: UnitResult, outDir: string, labels: { cand: string }): st
           ? diffPng(ref, cand, true).diffPng
           : null;
       const figures = [
-        ["tw4", pngUri(ref)],
+        ["reference", pngUri(ref)],
         [labels.cand, pngUri(cand)],
         ["diff", pngUri(diff)],
       ]
         .filter((f): f is [string, string] => f[1] !== null)
         .map(([name, src]) => `<figure><img alt="${esc(name)} ${esc(c.pseudo)}" src="${src}"><figcaption>${esc(name)}</figcaption></figure>`)
         .join("");
-      return `<div class="check"><h4>${esc(c.pseudo)}</h4><ul>${c.problems.map(describeProblem).join("")}</ul><div class="shots">${figures}</div></div>`;
+      return `<div class="check"><h4>${esc(c.pseudo)}</h4><ul>${c.problems.map((p) => describeProblem(p)).join("")}</ul><div class="shots">${figures}</div></div>`;
     })
     .join("");
   const absent = u.absent ? `<p class="warn">no capture on either side</p>` : "";
@@ -203,7 +206,7 @@ function reasonsSection(reasons: MismatchReason[]): string {
   const rows = reasons
     .map((r) => `<tr><td><code>${esc(r.reason)}</code></td><td>${r.cases}</td></tr>`)
     .join("");
-  return `<section><h2>Top mismatch reasons (skin vs tw4)</h2><p class="intro">Failing cases, counted once per reason.</p><table class="reasons"><thead><tr><th>Reason</th><th>Cases</th></tr></thead><tbody>${rows}</tbody></table></section>`;
+  return `<section><h2>Top mismatch reasons</h2><p class="intro">Failing cases, counted once per reason.</p><table class="reasons"><thead><tr><th>Reason</th><th>Cases</th></tr></thead><tbody>${rows}</tbody></table></section>`;
 }
 
 function comparisonSection(
@@ -263,6 +266,8 @@ export function evaluate(
   tw3Css: string | null = null,
 ): ReportResult {
   const { manifest, outDir } = input;
+  const REFERENCE = referenceMode(manifest);
+  const UPGRADE = REFERENCE === "tw3" ? "tw4" : "tw3";
   const skin = compareModes({
     manifest,
     outDir,
@@ -277,10 +282,10 @@ export function evaluate(
   const upgradeReasons = upgrade ? mismatchReasons(upgrade.units) : [];
 
   const problems: string[] = [];
-  if (!manifest.captures[REFERENCE]) problems.push("the tw4 reference was not rendered");
+  if (!manifest.captures[REFERENCE]) problems.push(`the ${REFERENCE} reference was not rendered`);
   if (!manifest.captures[CANDIDATE]) problems.push("the skin was not rendered, so there is nothing to score");
   if (reference.unstyled) {
-    problems.push(`the tw4 reference looks unstyled: ${reference.reasons.join("; ")}`);
+    problems.push(`the ${REFERENCE} reference looks unstyled: ${reference.reasons.join("; ")}`);
   }
   if (skin.compared === 0) problems.push("nothing was compared: no case has captures on both sides");
 
@@ -295,7 +300,7 @@ export function evaluate(
 <meta name="viewport" content="width=device-width,initial-scale=1"><style>${CSS}</style></head>
 <body><main>
 <h1>adopt report — ${esc(input.app)}${sample ? " (sample)" : ""}</h1>
-<p class="intro">Skin scored against the Tailwind 4 render. A case matches when its computed styles are equal (colours within a tiny tolerance) and its element screenshot differs on under 0.5% of pixels, in every pseudo state. Rates count case × section units.</p>
+<p class="intro">Skin scored against the ${REFERENCE === "tw3" ? "app as it is today (Tailwind 3)" : "Tailwind 4 render"}. A case matches when its computed styles are equal (colours within a tiny tolerance) and its element screenshot differs on under 0.5% of pixels, in every pseudo state. Rates count case × section units.</p>
 ${sampleNote}
 <div class="summary">
 <div class="stat"><b>${pct(summary.complete)}</b><span>complete cases (${summary.complete.matched} of ${summary.complete.total})</span></div>
@@ -308,8 +313,8 @@ ${sampleNote}
 </div>
 ${problems.length ? `<p class="warn">${problems.map(esc).join("<br>")}</p>` : ""}
 ${reasonsSection(reasons)}
-${comparisonSection("Skin vs Tailwind 4", "Failing cases. Up to a few examples per reason show the computed-style differences and the element screenshots; the rest are listed by name.", skin, outDir, { cand: "skin" })}
-${upgrade ? comparisonSection("Upgrade: Tailwind 3 vs Tailwind 4", "Differences between the app's own Tailwind 3 render and Tailwind 4. Reported separately; not counted in the skin match rate.", upgrade, outDir, { cand: "tw3" }) : ""}
+${comparisonSection(REFERENCE === "tw3" ? "Skin vs the app today" : "Skin vs Tailwind 4", "Failing cases. Up to a few examples per reason show the computed-style differences and the element screenshots; the rest are listed by name.", skin, outDir, { cand: "skin" })}
+${upgrade ? comparisonSection("Upgrade: Tailwind 3 vs Tailwind 4", "Differences between the app's own Tailwind 3 render and a plain Tailwind 4 build. Reported separately; not counted in the skin match rate.", upgrade, outDir, { cand: UPGRADE }) : ""}
 </main></body></html>
 `;
 
@@ -344,7 +349,7 @@ const TOP_REASONS = 5;
 
 /** Evaluate, write report.html and summary.json and return the exit code. */
 export function runReport(input: ReportInput, io: ReportIo): number {
-  const cssFile = path.join(input.outDir, "css", "tw4.css");
+  const cssFile = path.join(input.outDir, "css", `${referenceMode(input.manifest)}.css`);
   const css = fs.existsSync(cssFile) ? fs.readFileSync(cssFile, "utf8") : null;
   const tw3File = path.join(input.outDir, "css", "tw3.css");
   const tw3Css = fs.existsSync(tw3File) ? fs.readFileSync(tw3File, "utf8") : null;
@@ -364,7 +369,7 @@ export function runReport(input: ReportInput, io: ReportIo): number {
     input.sample
       ? `SAMPLE: ${input.sample.size} of ${input.sample.of} cases (deterministic; rates describe the sample)`
       : "",
-    "skin vs tw4 (case × section units)",
+    `skin vs ${referenceMode(input.manifest)} (case × section units)`,
     `  complete cases   ${tally(summary.complete)}`,
     `  partial cases    ${tally(summary.partial)}`,
     `  combined         ${tally(summary.combined)}`,

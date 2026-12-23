@@ -1,7 +1,8 @@
 import { writeFileSync } from "node:fs";
 import path from "node:path";
 import type { Io } from "../cli/main.js";
-import { generate } from "../generate.js";
+import { findTailwindConfig, generate } from "../generate.js";
+import { appCompatCss } from "../render/styles.js";
 
 export interface GenerateCommandOptions {
   dir: string;
@@ -23,6 +24,14 @@ export async function runGenerate(opts: GenerateCommandOptions, io: Io): Promise
   const out = path.resolve(opts.out ?? `uniskin-${report.adapter}.mjs`);
   writeFileSync(out, code);
 
+  // A Tailwind 3 app keeps its own styles, as built today, when it moves to
+  // Tailwind 4: this file replaces its old entry stylesheet's content.
+  const root = path.resolve(opts.dir);
+  const config = findTailwindConfig(root);
+  const compat = config ? await appCompatCss(root, config, opts.css) : null;
+  const compatFile = out.replace(/\.mjs$/, "") + ".compat.css";
+  if (compat) writeFileSync(compatFile, compat);
+
   for (const c of report.components) io.log(`  ${c.component} → .ui-${c.slot}`);
   for (const s of report.skippedComponents)
     io.log(`  skipped ${s.name}: ${s.reason}`);
@@ -43,5 +52,6 @@ export async function runGenerate(opts: GenerateCommandOptions, io: Io): Promise
       (report.keyframes.length ? ` · keyframes ${report.keyframes.join(", ")}` : ""),
   );
   io.log(`wrote ${out}`);
+  if (compat) io.log(`wrote ${compatFile} (import it after "tailwindcss", in place of the old stylesheet)`);
   return 0;
 }

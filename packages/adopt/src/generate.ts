@@ -17,6 +17,7 @@ import {
 import { scanApp } from "./scan.js";
 import {
   compileUtilityClasses,
+  type CompiledRule,
   insertRule,
   mergeDecls,
   splitSelectors,
@@ -111,6 +112,10 @@ interface SlotList {
   key: string;
   /** Extra selector wrap (compound rules, read-only extras). */
   ctx?: string;
+  /** The axis values this list applies under (none for the base). */
+  when?: Record<string, string>;
+  /** Selector for `when`, without the wrapping `&:where()`. */
+  cond?: string;
   /** Human label for reports. */
   label: string;
   classes: string[];
@@ -123,6 +128,37 @@ interface SlotList {
  * slot) under a zero-specificity `:where()` condition, so later lists win
  * exactly where tailwind-merge would keep the later class.
  */
+/**
+ * Conditions of the later lists whose classes make the app's tailwind-merge
+ * drop `cls` without replacing what it styles (`bg-opacity-10` removing
+ * `bg-primary`, say). Where the later class sets the same properties, the
+ * cascade already resolves it and no condition is needed.
+ */
+function droppedBy(
+  cls: string,
+  list: SlotList,
+  later: SlotList[],
+  merge: TwMerge,
+  rules: Map<string, CompiledRule[]>,
+): string[] {
+  const properties = (c: string) =>
+    (rules.get(c) ?? []).flatMap((r) =>
+      Object.keys(r.decls).map((p) => `${r.atRules.join(" ")}|${r.selector}|${p}`),
+    );
+  const own = properties(cls);
+  const out = new Set<string>();
+  for (const other of later) {
+    const exclusive = Object.entries(other.when ?? {}).some(
+      ([axis, value]) => list.when?.[axis] !== undefined && list.when[axis] !== value,
+    );
+    if (exclusive || !other.cond) continue;
+    if (merge(`${cls} ${other.classes.join(" ")}`).split(" ").includes(cls)) continue;
+    const replaced = new Set(other.classes.flatMap(properties));
+    if (own.some((p) => !replaced.has(p))) out.add(other.cond);
+  }
+  return [...out];
+}
+
 function slotClassLists(component: ComponentModel): {
   lists: SlotList[];
   claims: Map<string, { axis: string; value: string }[]>;
@@ -158,6 +194,8 @@ function slotClassLists(component: ComponentModel): {
       lists.push({
         key: "base",
         ctx: `&:where(${cond})`,
+        when: { [axis.name]: value },
+        cond,
         label: `${axis.name}=${value}${isDefault ? " (default)" : ""}`,
         classes: [...classes],
       });
@@ -174,6 +212,8 @@ function slotClassLists(component: ComponentModel): {
     lists.push({
       key: "base",
       ctx: `&:where(${cond})`,
+      when: Object.fromEntries(conditioned.map((a) => [a, rule.when[a]!])),
+      cond,
       label: `compound ${conditioned.map((a) => `${a}=${rule.when[a]}`).join("+")}`,
       classes: [...rule.classes],
     });
@@ -196,19 +236,6 @@ function setPath(def: ComponentDef, key: string): CssRuleObject {
     group
   ] ??= {};
   return (rec[name!] ??= {});
-}
-
-/** deepMerge equivalent (override wins per leaf); kept local to avoid public API drift. */
-function deepMerge(base: CssRuleObject, override: CssRuleObject): CssRuleObject {
-  const out: CssRuleObject = { ...base };
-  for (const [key, value] of Object.entries(override)) {
-    const prev = out[key];
-    out[key] =
-      prev && typeof prev === "object" && value && typeof value === "object"
-        ? deepMerge(prev, value)
-        : value;
-  }
-  return out;
 }
 
 /**
@@ -374,7 +401,7 @@ export async function generate(opts: GenerateOptions): Promise<GenerateResult> {
   const components: Record<string, ComponentDef> = {};
   for (const { component, vocab, lists } of kept) {
     const def: ComponentDef = {};
-    for (const list of lists) {
+    for (const [index, list] of lists.entries()) {
       const slot = setPath(def, list.key);
       for (const cls of list.classes) {
         const rules = compiled.rules.get(cls) ?? [];
@@ -386,6 +413,11 @@ export async function generate(opts: GenerateOptions): Promise<GenerateResult> {
           });
           continue;
         }
+        const nots = merge ? droppedBy(cls, list, lists.slice(index + 1), merge, compiled.rules) : [];
+        const ctx =
+          list.ctx || nots.length
+            ? `${list.ctx ?? "&"}${nots.map((c) => `:not(:where(${c}))`).join("")}`
+            : undefined;
         for (const rule of rules) {
           const state =
             list.key === "base" && rule.atRules.length === 0
@@ -394,13 +426,13 @@ export async function generate(opts: GenerateOptions): Promise<GenerateResult> {
           if (state) {
             // the states slot already implies the state; only the condition is nested
             const stateRule = setPath(def, `states.${state}`);
-            if (list.ctx) mergeDecls((stateRule[list.ctx] ??= {}) as CssRuleObject, rule.decls);
+            if (ctx) mergeDecls((stateRule[ctx] ??= {}) as CssRuleObject, rule.decls);
             else mergeDecls(stateRule, rule.decls);
             continue;
           }
-          const selector = list.ctx
+          const selector = ctx
             ? splitSelectors(rule.selector)
-                .map((s) => `${list.ctx}${s.replace(/^&/, "")}`)
+                .map((s) => `${ctx}${s.replace(/^&/, "")}`)
                 .join(", ")
             : undefined;
           insertRule(slot, rule, selector);

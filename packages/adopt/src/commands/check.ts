@@ -58,11 +58,20 @@ export function sampleCases(cases: RenderCase[], size: number): RenderCase[] {
   return cases.filter((c) => chosen.has(c.id));
 }
 
-function htmlShell(mode: string, extraCss: string[]): string {
+function htmlShell(mode: string, extraCss: string[], skinHasBase: boolean): string {
   const links = [
     `<link rel="stylesheet" href="/page.css">`,
-    `<link rel="stylesheet" href="/base.css">`,
-    `<link rel="stylesheet" href="/${mode}.css">`,
+    // A skin sheet built from a Tailwind 3 app already carries its styles.
+    // Tailwind 3 renders exactly what the app ships: its entry build, then the
+    // other stylesheets in the order the app imports them.
+    ...(mode === "tw3"
+      ? ["tw3", "others"]
+      : mode === "skin" && skinHasBase
+        ? ["skin"]
+        : ["base", mode]
+    ).map(
+      (name) => `<link rel="stylesheet" href="/${name}.css">`,
+    ),
     ...extraCss.map((f) => `<link rel="stylesheet" href="/${path.basename(f)}">`),
   ];
   return `<!doctype html>
@@ -160,6 +169,7 @@ export async function runCheck(opts: CheckCommandOptions, io: Io): Promise<numbe
 
   fs.mkdirSync(cssDir, { recursive: true });
   fs.writeFileSync(path.join(cssDir, "base.css"), styles.base);
+  fs.writeFileSync(path.join(cssDir, "others.css"), styles.others);
   fs.writeFileSync(path.join(cssDir, "tw4.css"), styles.tw4);
   if (styles.skin !== null) fs.writeFileSync(path.join(cssDir, "skin.css"), styles.skin);
   if (styles.tw3 !== null) fs.writeFileSync(path.join(cssDir, "tw3.css"), styles.tw3);
@@ -183,7 +193,7 @@ export async function runCheck(opts: CheckCommandOptions, io: Io): Promise<numbe
   for (const mode of modes) {
     fs.writeFileSync(
       path.join(buildDir, `${mode}.html`),
-      htmlShell(mode, bundle.extraCss),
+      htmlShell(mode, bundle.extraCss, styles.skinHasBase),
     );
   }
 

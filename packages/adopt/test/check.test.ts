@@ -50,8 +50,11 @@ describe("check", () => {
     const skin = read("css/skin.css");
     expect(skin).toContain(".ui-button");
 
-    // Every mode links the same app CSS, so differences isolate the skin.
-    for (const mode of ["tw3", "tw4", "skin"]) {
+    // The reference is what the app ships: its Tailwind 3 build, then the
+    // stylesheets imported beside the entry, with no Tailwind 4 build mixed in.
+    expect(read("page/tw3.html")).not.toContain('href="/base.css"');
+    expect(read("page/tw3.html")).toContain('href="/others.css"');
+    for (const mode of ["tw4", "skin"]) {
       expect(read(`page/${mode}.html`)).toContain('href="/base.css"');
     }
 
