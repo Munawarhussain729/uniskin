@@ -16,6 +16,26 @@ export interface CssVars {
 
 const CANDIDATE_NAMES = /(^|\/)(globals?|theme|variables|tokens|styles?)\.[s]?css$/;
 
+/**
+ * Stylesheets under `root` whose filenames look like a global/theme entry
+ * (`globals.css`, `theme.scss`, `styles.css`, …), sorted for determinism.
+ * With `cssFile`, resolves just that file relative to `root`.
+ */
+export function candidateStylesheets(root: string, cssFile?: string): string[] {
+  if (cssFile) return [path.resolve(root, cssFile)];
+  const files: string[] = [];
+  const walk = (dir: string) => {
+    for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+      if (e.name.startsWith(".") || e.name === "node_modules") continue;
+      const p = path.join(dir, e.name);
+      if (e.isDirectory()) walk(p);
+      else if (CANDIDATE_NAMES.test(p.slice(root.length))) files.push(p);
+    }
+  };
+  walk(root);
+  return files.sort();
+}
+
 /** Strip `//` and `/* * /` comments so block scanning sees clean braces. */
 function stripComments(src: string): string {
   return src
@@ -56,21 +76,7 @@ function varsIn(source: string): { light: Record<string, string>; dark: Record<s
 
 /** Explicit `--css` file, or the first stylesheet under root holding `:root` vars. */
 export function extractCssVars(root: string, cssFile?: string): CssVars | null {
-  const files: string[] = [];
-  if (cssFile) {
-    files.push(path.resolve(root, cssFile));
-  } else {
-    const walk = (dir: string) => {
-      for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
-        if (e.name.startsWith(".") || e.name === "node_modules") continue;
-        const p = path.join(dir, e.name);
-        if (e.isDirectory()) walk(p);
-        else if (CANDIDATE_NAMES.test(p.slice(root.length))) files.push(p);
-      }
-    };
-    walk(root);
-    files.sort();
-  }
+  const files = candidateStylesheets(root, cssFile);
   for (const file of files) {
     if (!fs.existsSync(file)) continue;
     const { light, dark } = varsIn(fs.readFileSync(file, "utf8"));

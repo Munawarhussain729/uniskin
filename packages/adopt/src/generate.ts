@@ -57,7 +57,7 @@ const CONFIG_NAMES = [
   "tailwind.config.cjs",
 ];
 
-function findTailwindConfig(root: string): string | null {
+export function findTailwindConfig(root: string): string | null {
   for (const name of CONFIG_NAMES) {
     const p = path.join(root, name);
     if (fs.existsSync(p)) return p;

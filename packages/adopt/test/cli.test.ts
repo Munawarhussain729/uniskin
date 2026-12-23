@@ -27,10 +27,10 @@ describe("adopt cli", () => {
     expect(h.out.join("\n")).toContain("adopt scan");
   });
 
-  it("check reports it is not implemented", async () => {
+  it("check requires an app dir", async () => {
     const h = harness();
     expect(await main(["check"], h.io)).toBe(1);
-    expect(h.err.join("\n")).toContain("not implemented");
+    expect(h.err.join("\n")).toContain("Usage: adopt check");
   });
 
   it("generate writes a defineAdapter file", async () => {
