@@ -1,0 +1,74 @@
+# adopt
+
+Ports an existing React app's `cva` component styles into a uniskin skin, so the
+app keeps its look while its components use `ui-*` classes. Private and
+experimental: not published, and outside the 1.x stability promise.
+
+Build first (`pnpm -r build`), then run `node packages/adopt/dist/cli/bin.js`.
+
+## Commands
+
+| Command | What it does |
+| --- | --- |
+| `scan <app>` | Lists `cva` components and their usages, labelled automatic, needs review or unsupported. |
+| `generate <app> --out skin.mjs` | Writes the skin. For a Tailwind 3 app it also writes `skin.compat.css`. |
+| `check <app> --out <dir>` | Renders every used case and reports how closely the skin matches the app as it is today. `--sample <n>` checks a subset. |
+| `rewrite <app>` | Makes the components emit `ui-*` classes. Needs a clean git worktree; `--dry-run` prints the diff. |
+
+`--components Button,Input` limits any command to those components.
+
+## Moving a Tailwind 3 app
+
+The order matters: `generate` and `check` read the app's installed Tailwind 3,
+so run them before upgrading.
+
+1. Commit the app, then run `generate` and `check`. Read `report.html`.
+2. Run `rewrite --dry-run`, review the diff, then run `rewrite`.
+3. Upgrade to Tailwind 4 and add `uniskin`.
+4. Replace the content of the Tailwind entry stylesheet (move it to a `.css`
+   file first if it is SCSS):
+
+   ```css
+   @import "tailwindcss";
+   @config "./tailwind.config.ts";
+   @plugin "uniskin" {
+     adapter: ./skin.mjs;
+   }
+   @import "./skin.compat.css";
+   ```
+
+   Keep importing the app's other stylesheets as before, after this one.
+
+   The `adapter` path is relative to this stylesheet. Any other stylesheet that
+   uses `@apply` needs `@reference` pointing at this one as its first line.
+   Point PostCSS at `@tailwindcss/postcss`.
+   If the config has `darkMode: ["class"]`, change it to `darkMode: "class"`;
+   Tailwind 4's types reject the first form.
+5. Build the app and look at it.
+
+`skin.compat.css` is the app's stylesheet as Tailwind 3 built it, without
+utilities, plus Tailwind 3's default palette. It keeps the font, border colour,
+control resets and theme variables that a direct Tailwind 4 build would change.
+
+## Reading the report
+
+A case is one component, props and `className` in one theme and direction. It
+matches when computed styles are equal and under 0.5% of its pixels differ, at
+rest, on hover and on keyboard focus.
+
+## Limits
+
+- Only `cva` components whose names are in the uniskin vocabulary are ported.
+  MUI, CSS modules and styled-components are reported as unsupported.
+- Skin class names follow the component's own axes (`ui-color-danger`,
+  `ui-variant-outline`), not uniskin's `ui-danger` and `ui-outline`, so another
+  adapter cannot be swapped in without renaming.
+- Classes built at runtime are flagged, not guessed. Usages with a dynamic
+  `className` are checked without it.
+- Classes a component adds outside `cva` stay in the component.
+- A component with unconditional classes outside `cva`, or with non-literal
+  class strings, is skipped by `rewrite` with a reason.
+- Classes that compile differently under Tailwind 4 stay as written at usage
+  sites. For example `border-700` does nothing in Tailwind 3 and is a 700px
+  border in Tailwind 4, and `bg-opacity-*` no longer exists. Search for these
+  before upgrading.
