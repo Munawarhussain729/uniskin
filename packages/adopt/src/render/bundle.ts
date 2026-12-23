@@ -183,6 +183,12 @@ class CellBoundary extends React.Component {
   }
 }
 
+// Element creation happens in the render of the child, so an unknown or
+// broken component type is caught by CellBoundary instead of the whole page.
+function Target({ Comp, props, kids }) {
+  return <Comp {...props}>{kids}</Comp>;
+}
+
 function Cell({ c }) {
   const Comp = COMPONENTS[c.component];
   const props = { ...c.props };
@@ -194,10 +200,18 @@ function Cell({ c }) {
   return (
     <div className="adopt-cell" data-case-id={c.id} data-case-state={c.state}>
       <div className="adopt-cell-label">{c.id} {c.desc}</div>
-      <CellBoundary><Comp {...props}>{kids}</Comp></CellBoundary>
+      <CellBoundary><Target Comp={Comp} props={props} kids={kids} /></CellBoundary>
     </div>
   );
 }
+
+// Each capture job loads one section and one slice of cases (query params),
+// so a page never holds the whole matrix. No params renders everything.
+const QUERY = new URLSearchParams(location.search);
+const ONLY_SECTION = QUERY.get("section");
+const CASE_FROM = Number(QUERY.get("from") ?? 0);
+const CASE_TO = Number(QUERY.get("to") ?? CASES.length);
+const PAGE_CASES = CASES.slice(CASE_FROM, CASE_TO);
 
 function App() {
   React.useEffect(() => {
@@ -211,11 +225,11 @@ function App() {
     }
     document.documentElement.dataset.rendered = "1";
   }, []);
-  return SECTIONS.map(([theme, cls, dir]) => (
+  return SECTIONS.filter(([theme, , dir]) => !ONLY_SECTION || theme + "-" + dir === ONLY_SECTION).map(([theme, cls, dir]) => (
     <section key={theme + dir} className={["adopt-section", cls, THEME_CLASS].filter(Boolean).join(" ")} dir={dir} data-section={theme + "-" + dir}>
       <h2 className="adopt-section-label">{theme} · {dir}</h2>
       <div className="adopt-grid">
-        {CASES.map((c) => <Cell key={c.id} c={c} />)}
+        {PAGE_CASES.map((c) => <Cell key={c.id} c={c} />)}
       </div>
     </section>
   ));
