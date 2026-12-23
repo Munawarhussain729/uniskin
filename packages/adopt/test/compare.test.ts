@@ -4,7 +4,7 @@ import path from "node:path";
 import { PNG } from "pngjs";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { RenderCase } from "../src/cases.js";
-import { assessReference, compareModes, PIXEL_LIMIT, sameStyle } from "../src/compare.js";
+import { assessReference, compareModes, cssDefines, PIXEL_LIMIT, sameStyle } from "../src/compare.js";
 import { diffPng } from "../src/pixels.js";
 import { type CaptureManifest, type PseudoState, type StateCapture } from "../src/render/capture.js";
 import { runReport, evaluate } from "../src/report.js";
@@ -78,6 +78,8 @@ interface Spec {
   changed?: number;
   /** Omit this capture entirely. */
   omit?: boolean;
+  /** Class tokens on the rendered element. */
+  classes?: string[];
 }
 type Tweak = (mode: string, section: string, caseId: string) => Spec | undefined;
 
@@ -93,7 +95,8 @@ function state(
     spec.fill ?? [10, 20, 30],
     spec.changed ?? 0,
   );
-  return { styles: { ...(spec.style ?? STYLED) }, outerHTML: "<button></button>", shot };
+  const cls = spec.classes?.length ? ` class="${spec.classes.join(" ")}"` : "";
+  return { styles: { ...(spec.style ?? STYLED) }, outerHTML: `<button${cls}></button>`, shot };
 }
 
 /** Build a manifest where every mode renders every case in every section. */
@@ -139,6 +142,85 @@ describe("style comparison", () => {
 
   it("does not loosen non-colour properties", () => {
     expect(sameStyle("padding-top", "8px", "8.5px")).toBe(false);
+  });
+});
+
+// Browser-default button: no app CSS, but it still has border and padding.
+const BROWSER_DEFAULT_BUTTON: Record<string, string> = {
+  "background-color": "rgb(239, 239, 239)",
+  color: "rgb(0, 0, 0)",
+  "padding-top": "1px",
+  "padding-right": "6px",
+  "padding-bottom": "1px",
+  "padding-left": "6px",
+  "border-top-width": "2px",
+  "border-top-style": "outset",
+  "border-top-color": "rgb(118, 118, 118)",
+};
+const USED_CLASSES = ["px-4", "py-2", "bg-blue-600", "hover:bg-blue-700", "w-1/2", "rounded-md"];
+const TW3_CSS = [
+  ".px-4{padding-left:1rem;padding-right:1rem}",
+  ".py-2{padding-top:.5rem;padding-bottom:.5rem}",
+  ".bg-blue-600{background-color:#2563eb}",
+  ".hover\\:bg-blue-700:hover{background-color:#1d4ed8}",
+  ".w-1\\/2{width:50%}",
+  ".rounded-md{border-radius:.375rem}",
+].join("\n");
+// A few KB of rules, none of them component utilities.
+const UNRELATED_CSS = [
+  "*,::before,::after{box-sizing:border-box;border:0 solid}",
+  ...Array.from({ length: 120 }, (_, i) => `.prose-section-${i} h${(i % 6) + 1}{margin-top:${i}px;color:#333}`),
+].join("\n");
+
+describe("css-based reference check", () => {
+  it("flags a reference whose stylesheet has rules but none for the utilities the cases use", () => {
+    const m = build(["tw4", "skin"], (mode) =>
+      mode === "tw4"
+        ? { style: BROWSER_DEFAULT_BUTTON, fill: [239, 239, 239], classes: USED_CLASSES }
+        : undefined,
+    );
+    // Browser-default styling passes the styled-share check on its own.
+    const styledOnly = assessReference(m, "tw4", UNRELATED_CSS);
+    expect(styledOnly.styledShare).toBe(1);
+    const a = assessReference(m, "tw4", UNRELATED_CSS, TW3_CSS);
+    expect(a.unstyled).toBe(true);
+    expect(a.reasons.join(" ")).toContain("defines 0 of the 6 utility classes");
+  });
+
+  it("flags the same reference when tw3 is not available", () => {
+    const m = build(["tw4"], (mode) =>
+      mode === "tw4" ? { style: BROWSER_DEFAULT_BUTTON, fill: [239, 239, 239], classes: USED_CLASSES } : undefined,
+    );
+    const a = assessReference(m, "tw4", UNRELATED_CSS);
+    expect(a.unstyled).toBe(true);
+    expect(a.reasons.join(" ")).toContain("none of the 6");
+  });
+
+  it("accepts a reference whose stylesheet defines the utilities", () => {
+    const m = build(["tw4"], (mode) =>
+      mode === "tw4" ? { style: BROWSER_DEFAULT_BUTTON, fill: [239, 239, 239], classes: USED_CLASSES } : undefined,
+    );
+    expect(assessReference(m, "tw4", TW3_CSS, TW3_CSS).unstyled).toBe(false);
+  });
+
+  it("matches escaped selectors the way Tailwind writes them", () => {
+    expect(cssDefines(TW3_CSS, "hover:bg-blue-700")).toBe(true);
+    expect(cssDefines(TW3_CSS, "w-1/2")).toBe(true);
+    expect(cssDefines(".\\31 0{width:2.5rem}", "10")).toBe(true);
+    expect(cssDefines(".px-40{padding:10rem}", "px-4")).toBe(false);
+    expect(cssDefines(".px-4x{}", "px-4")).toBe(false);
+  });
+
+  it("exits non-zero for that reference through the report", () => {
+    const m = build(["tw4", "skin"], (mode) =>
+      mode === "tw4" ? { style: BROWSER_DEFAULT_BUTTON, fill: [239, 239, 239], classes: USED_CLASSES } : undefined,
+    );
+    fs.mkdirSync(path.join(dir, "css"));
+    fs.writeFileSync(path.join(dir, "css", "tw4.css"), UNRELATED_CSS);
+    fs.writeFileSync(path.join(dir, "css", "tw3.css"), TW3_CSS);
+    const h = log();
+    expect(runReport({ app: "fixture", manifest: m, outDir: dir, skipped: 0, needsReview: 0 }, h.io)).toBe(1);
+    expect(h.err.join("\n")).toContain("looks unstyled");
   });
 });
 
