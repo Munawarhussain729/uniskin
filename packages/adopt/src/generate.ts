@@ -198,19 +198,6 @@ function setPath(def: ComponentDef, key: string): CssRuleObject {
   return (rec[name!] ??= {});
 }
 
-/** deepMerge equivalent (override wins per leaf); kept local to avoid public API drift. */
-function deepMerge(base: CssRuleObject, override: CssRuleObject): CssRuleObject {
-  const out: CssRuleObject = { ...base };
-  for (const [key, value] of Object.entries(override)) {
-    const prev = out[key];
-    out[key] =
-      prev && typeof prev === "object" && value && typeof value === "object"
-        ? deepMerge(prev, value)
-        : value;
-  }
-  return out;
-}
-
 /**
  * Every ported declaration sits under this wrapper. `:not(#_)` matches any
  * element but carries id specificity, so the app's rules beat the default
