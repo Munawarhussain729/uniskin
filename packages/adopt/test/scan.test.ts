@@ -109,3 +109,85 @@ describe("scan", () => {
     expect(filtered.usages.length).toBeGreaterThan(0);
   });
 });
+
+describe("scan: partially static className and wrappers", () => {
+  const partialRoot = path.join(
+    path.dirname(fileURLToPath(import.meta.url)),
+    "fixtures",
+    "partial-app",
+  );
+  const partial = scanApp(partialRoot);
+  const at = (file: string, line: number) =>
+    partial.usages.find((u) => u.file === file && u.line === line)!;
+
+  it("keeps the static classes of a dynamic className and marks it needs review", () => {
+    const u = at("app/page.tsx", 15);
+    expect(u.label).toBe("needs review");
+    expect(u.className).toBeNull();
+    // literal branches of cn() args and the ternary are unioned, never combined
+    expect(u.classNamePartial).toEqual({
+      classes: ["mt-1", "ring-2", "font-bold", "font-normal"],
+      unknownParts: 0,
+    });
+    // notes still name className so existing consumers keep skipping it
+    expect(u.notes).toContain('prop "className" is dynamic');
+  });
+
+  it("counts unreadable parts without dropping the static ones", () => {
+    expect(at("app/page.tsx", 16).classNamePartial).toEqual({
+      classes: ["mt-2"],
+      unknownParts: 1,
+    });
+    // helper call and identifier outside the file are unknown
+    expect(at("app/page.tsx", 17).classNamePartial).toEqual({
+      classes: ["mt-3"],
+      unknownParts: 1,
+    });
+    // computed object key is unknown; `"shadow-sm": cond` key is static
+    expect(at("app/page.tsx", 18).classNamePartial).toEqual({
+      classes: ["mt-4", "shadow-sm"],
+      unknownParts: 1,
+    });
+    // `undefined` branch is not a class and not readable as one
+    expect(at("app/page.tsx", 19).classNamePartial).toEqual({
+      classes: ["mt-5"],
+      unknownParts: 1,
+    });
+    expect(at("app/page.tsx", 21).classNamePartial).toEqual({
+      classes: ["mt-7", "mt-8"],
+      unknownParts: 0,
+    });
+  });
+
+  it("leaves classNamePartial null for literal or absent className", () => {
+    expect(at("app/page.tsx", 22)).toMatchObject({
+      label: "automatic",
+      className: ["mt-9"],
+      classNamePartial: null,
+    });
+    expect(result.usages.every((u) => u.classNamePartial === null)).toBe(true);
+  });
+
+  it("reports wrappers that forward their own props", () => {
+    const shell = at("components/Shell.tsx", 6);
+    expect(shell.wrapper).toBe(true);
+    expect(shell.notes).toContain("wrapper: forwards spread props");
+    expect(shell.notes).not.toContain("spread attributes");
+
+    // rest element of the props parameter is forwarded too
+    expect(at("components/Shell.tsx", 10).wrapper).toBe(true);
+  });
+
+  it("does not call a spread of a destructured value a wrapper", () => {
+    const picked = at("components/Shell.tsx", 14);
+    expect(picked.wrapper).toBe(false);
+    expect(picked.notes).toContain("spread attributes");
+    expect(result.usages.every((u) => !u.wrapper)).toBe(true);
+  });
+
+  it("shows the static className in the scan report row", () => {
+    const row = partial.items.find((i) => i.file === "app/page.tsx" && i.line === 16)!;
+    expect(row.label).toBe("needs review");
+    expect(row.summary).toContain('static className: "mt-2" (+1 unknown)');
+  });
+});

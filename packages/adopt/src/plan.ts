@@ -17,7 +17,9 @@ import type { ComponentModel } from "./model.js";
  * - every other axis — and every non-canonical value of an owned axis —
  *   becomes a variant class namespaced by axis (`ui-radius-md`,
  *   `ui-variant-flat`, `ui-color-save`).
- * A value equal to the axis's `defaultVariants` entry folds into `base`.
+ * A value equal to the axis's `defaultVariants` entry emits no class of its
+ * own: its styles are gated on "no other value of the axis is selected"
+ * (see `conditionSelector`), so they apply exactly when cva would apply them.
  * Two different axis values claiming the same emitted class name is a
  * hard error, never a silent merge.
  */
