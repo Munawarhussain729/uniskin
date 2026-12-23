@@ -14,6 +14,13 @@ const fixture = path.join(
 
 const TIMEOUT = 60_000;
 
+/** Every selector key in a rule tree, outermost first. */
+function deepKeys(rule: object): string[] {
+  return Object.entries(rule).flatMap(([k, v]) =>
+    v && typeof v === "object" ? [k, ...deepKeys(v)] : [],
+  );
+}
+
 /** Assert-defined accessor for nested adapter slots in tests. */
 function slot<T>(value: T | undefined | null, what: string): T {
   if (value == null) throw new Error(`expected ${what} to be defined`);
@@ -28,9 +35,12 @@ describe("generate", () => {
 
     expect(adapter.name).toBe("sample-app");
 
-    // base: cva base + default axis values
+    // base: cva base only; default axis values are gated on the other values
     expect(button.base?.display).toBe("inline-flex");
-    expect(button.base?.height).toBe("calc(var(--spacing) * 10)"); // size default h-10
+    expect(button.base?.height).toBeUndefined();
+    expect(
+      button.base?.["&:where(:not(.ui-size-small):not(.ui-size-tall))"]?.height,
+    ).toBe("calc(var(--spacing) * 10)"); // size default h-10
 
     // color axis → intents where canonical, ui-color-* otherwise
     expect(button.intents?.danger?.["background-color"]).toBe("hsl(var(--danger) / 1)");
@@ -53,8 +63,11 @@ describe("generate", () => {
     expect(input.variants?.["radius-none"]?.["border-radius"]).toBe("0");
     expect(input.variants?.["size-2xl"]).toBeTruthy();
     expect(input.variants?.["variant-flat"]).toBeTruthy();
-    // Input's default variant (boxed) folds into base
-    expect(input.base?.["border-width"]).toBe("1px");
+    // Input's default variant (boxed) is gated on the other variants
+    expect(input.base?.["border-width"]).toBeUndefined();
+    expect(
+      input.base?.["&:where(:not(.ui-variant-flat):not(.ui-variant-line))"]?.["border-width"],
+    ).toBe("1px");
   }, TIMEOUT);
 
   it("routes disabled: classes to the states slot and keeps dark class-scoped", async () => {
@@ -151,6 +164,127 @@ describe("generate", () => {
     expect(report.uncompiled).toEqual([
       { component: "Button", slot: "base", className: "totally-not-a-class" },
     ]);
+  }, TIMEOUT);
+
+  it("gates a default axis value so it does not leak into other values", async () => {
+    const { adapter } = await generate({ dir: fixture });
+    const button = slot(adapter.components?.button, "button");
+
+    // size default py-2 applies only while neither other size is selected
+    expect(button.base?.["padding-block"]).toBeUndefined();
+    const sizeDefault = slot(
+      button.base?.["&:where(:not(.ui-size-small):not(.ui-size-tall))"],
+      "gated size default",
+    ) as Record<string, unknown>;
+    expect(sizeDefault["padding-block"]).toBeTruthy();
+
+    // colour default's hover background is gated too, not a plain base :hover rule
+    const colourGate = "&:where(:not(.ui-color-brand):not(.ui-danger):not(.ui-color-plain))";
+    expect(JSON.stringify(button.base?.["&:hover"] ?? {})).not.toContain("--brand");
+    expect(JSON.stringify(button.base?.["@media (hover: hover)"])).toContain(`${colourGate}:hover`);
+  }, TIMEOUT);
+
+  it("gates default states, dark and media variants on the same condition", async () => {
+    const scan: ScanResult = {
+      root: fixture,
+      usages: [],
+      items: [],
+      components: [
+        {
+          name: "Button",
+          file: "components/ui/Button.tsx",
+          line: 1,
+          cvaVar: "v",
+          base: [],
+          axes: [
+            {
+              name: "tone",
+              values: {
+                default: ["opacity-90", "hover:opacity-50", "disabled:opacity-40", "dark:opacity-80", "md:p-4"],
+                other: ["opacity-20"],
+              },
+            },
+          ],
+          compounds: [],
+          defaults: { tone: "default" },
+          extras: [],
+          label: "automatic",
+          notes: [],
+        } satisfies ComponentModel,
+      ],
+    };
+    const { adapter, report } = await generate({ dir: fixture, scan });
+    const button = slot(adapter.components?.button, "button");
+    const gate = "&:where(:not(.ui-tone-other))";
+    expect(report.uncompiled).toEqual([]);
+
+    // the disabled default lives in the states slot, gated on the same condition
+    expect(
+      (button.states?.disabled?.[gate] as Record<string, unknown> | undefined)?.opacity,
+    ).toBe("40%");
+    expect(button.states?.disabled?.opacity).not.toBe("40%");
+    // dark, hover and media variants of the default all carry the gate
+    const keys = deepKeys(button.base ?? {});
+    const dark = keys.filter((k) => k.includes("is(.dark *)"));
+    expect(dark).toHaveLength(1);
+    expect(dark[0]).toContain(gate);
+    expect(keys).toContain(`${gate}:hover`);
+    expect(deepKeys(button.base?.["@media (width >= 48rem)"] ?? {})).toContain(gate);
+    // nothing of the default leaked into the ungated base
+    expect(JSON.stringify(button.base ?? {})).not.toContain("0.9");
+  }, TIMEOUT);
+
+  it("scopes a compound whose last condition is the default value", async () => {
+    const scan: ScanResult = {
+      root: fixture,
+      usages: [],
+      items: [],
+      components: [
+        {
+          name: "Button",
+          file: "components/ui/Button.tsx",
+          line: 1,
+          cvaVar: "v",
+          base: [],
+          axes: [
+            { name: "color", values: { default: ["opacity-90"], danger: ["opacity-40"] } },
+            { name: "size", values: { default: ["h-10"], sm: ["h-8"] } },
+          ],
+          compounds: [
+            // last conditioned value is a styled one: scoped as before
+            { when: { color: "danger", size: "sm" }, classes: ["shadow-md"] },
+            // last conditioned value is the default: scoped onto the other axis
+            { when: { color: "danger", size: "default" }, classes: ["rounded-none"] },
+            // every conditioned value is the default: scoped onto base
+            { when: { size: "default" }, classes: ["underline"] },
+          ],
+          defaults: { color: "default", size: "default" },
+          extras: [],
+          label: "automatic",
+          notes: [],
+        } satisfies ComponentModel,
+      ],
+    };
+    const { adapter, report } = await generate({ dir: fixture, scan });
+    const button = slot(adapter.components?.button, "button");
+    expect(report.uncompiled).toEqual([]);
+
+    // {color: danger, size: sm}: sizes.sm, qualified by the colour class
+    expect(
+      (button.sizes?.sm?.["&.ui-danger"] as Record<string, unknown> | undefined)?.["box-shadow"],
+    ).toBeTruthy();
+    // {color: danger, size: default}: intents.danger, size default as :not(sm)
+    expect(
+      (button.intents?.danger?.["&:not(.ui-sm)"] as Record<string, unknown> | undefined)?.[
+        "border-radius"
+      ],
+    ).toBe("0");
+    // {size: default}: base, qualified by :not(sm) so it only applies at default size
+    expect(
+      (button.base?.["&:not(.ui-sm)"] as Record<string, unknown> | undefined)?.[
+        "text-decoration-line"
+      ],
+    ).toBe("underline");
   }, TIMEOUT);
 
   it("fails loudly on cross-axis modifier clashes", async () => {
