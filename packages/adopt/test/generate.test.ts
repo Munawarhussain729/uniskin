@@ -113,13 +113,15 @@ describe("generate", () => {
     const { adapter } = await generate({ dir: fixture });
     const button = slot(adapter.components?.button, "button");
     // uniskin's default button sets gap/border/cursor the fixture does not
-    expect(button.base?.gap).toBe("revert");
-    expect(button.base?.cursor).toBe("revert");
-    expect(button.base?.["--ui-c"]).toBe("revert");
+    expect(button.base?.gap).toBe("revert-layer");
+    expect(button.base?.cursor).toBe("revert-layer");
+    expect(button.base?.["--ui-c"]).toBe("revert-layer");
     // but what the app does style stays
     expect(button.base?.display).toBe("inline-flex");
-    // the unused lg size still neutralises the default
-    expect(button.sizes?.lg?.["font-size"]).toBe("revert");
+    // the unused lg size falls back to the component's own base font-size, not the default's
+    expect(button.sizes?.lg?.["font-size"]).toBe("var(--text-sm)");
+    // a base state reset falls back to the base's own value only, never the gated colour default
+    expect(button.base?.["&:hover"]?.["background-color"]).toBe("revert-layer");
   }, TIMEOUT);
 
   it("emits no prefers-color-scheme dark tokens under the class strategy", async () => {
