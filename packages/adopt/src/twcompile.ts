@@ -1,3 +1,4 @@
+import { createRequire } from "node:module";
 import postcss from "postcss";
 import type { CssRuleObject } from "uniskin/adapter";
 
@@ -135,8 +136,11 @@ interface TwNode {
 /** Compile candidates once and attribute every emitted rule back to its class. */
 export async function compileUtilityClasses(opts: CompileOptions): Promise<CompileOutput> {
   const { compile } = (await import("@tailwindcss/node")) as unknown as TwNode;
+  // Resolve Tailwind 4's stylesheet from adopt's own dependency, not from the
+  // app root: an app on Tailwind 3 has no `tailwindcss/theme.css`.
+  const themeCss = createRequire(import.meta.url).resolve("tailwindcss/theme.css");
   const input =
-    `@import "tailwindcss/theme.css";\n` +
+    `@import ${JSON.stringify(themeCss)};\n` +
     `@config ${JSON.stringify(opts.configPath)};\n` +
     `@tailwind utilities;`;
   const { build } = await compile(input, { base: opts.base, onDependency: () => {} });
