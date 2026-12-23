@@ -236,7 +236,9 @@ function App() {
         if (!el || !cs) continue;
         // Swap only what the skin replaces, as a rewrite would: classes the
         // component adds outside its cva definition stay on the element.
-        const replaced = new Set(REPLACED[cs.component]);
+        // A class passed in by the usage stays, even when cva declares it too.
+        const passed = new Set(cs.skinClasses.filter((k) => !k.startsWith("ui-")));
+        const replaced = new Set(REPLACED[cs.component].filter((k) => !passed.has(k)));
         const kept = (el.getAttribute("class") ?? "").split(/\\s+/).filter((k) => k && !replaced.has(k));
         el.setAttribute("class", [...new Set([...cs.skinClasses.filter((k) => k.startsWith("ui-")), ...kept])].join(" "));
       }
