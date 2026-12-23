@@ -1,8 +1,9 @@
 import fs from "node:fs";
 import path from "node:path";
 import type { RenderCase } from "./cases.js";
+import type { SourceRef } from "./model.js";
 import { diffPng } from "./pixels.js";
-import { PSEUDO_STATES, type CaptureManifest, type PseudoState, type StateCapture } from "./render/capture.js";
+import { PSEUDO_STATES, type CaptureManifest, type CaseCapture, type PseudoState, type StateCapture } from "./render/capture.js";
 
 /**
  * Scores one render mode (the candidate, e.g. the skin) against another
@@ -49,7 +50,27 @@ export interface UnitResult {
   checks: PseudoCheck[];
   /** True when neither side captured anything for this unit. */
   absent: boolean;
+  /** The recorded render error for this unit, if any. */
+  captureError: string | null;
   pass: boolean;
+}
+
+export interface RateStat {
+  matched: number;
+  total: number;
+  /** matched / total, 0 when total is 0. */
+  rate: number;
+}
+
+export interface MatchSummary {
+  /** Units whose case has no partial className. */
+  complete: RateStat;
+  /** Units whose case has a dynamic className (statically known part only). */
+  partial: RateStat;
+  /** Every unit. */
+  combined: RateStat;
+  /** Every unit weighted by how many usages render to its case. */
+  weighted: RateStat;
 }
 
 export interface Comparison {
@@ -62,6 +83,7 @@ export interface Comparison {
   compared: number;
   /** matched / total, 0 when there are no units. */
   rate: number;
+  summary: MatchSummary;
 }
 
 export interface ReferenceAssessment {
@@ -156,6 +178,10 @@ export interface CompareOptions {
   candidate: string;
 }
 
+function captureErrorOf(unit: CaseCapture | undefined, side: Side): string | null {
+  return unit?.error === undefined ? null : `${side}: ${unit.error}`;
+}
+
 /** Score `candidate` against `reference` for every case × section. */
 export function compareModes(opts: CompareOptions): Comparison {
   const { manifest, outDir, reference, candidate } = opts;
@@ -184,13 +210,16 @@ export function compareModes(opts: CompareOptions): Comparison {
       checks.push(checkPseudo(pseudo, ref, cand, outDir));
     }
     const absent = checks.length === 0;
+    // A case that errored on either side carries no states and always fails.
+    const captureError = captureErrorOf(refUnit, "reference") ?? captureErrorOf(candUnit, "candidate");
     units.push({
       caseId,
       section,
       render: byId.get(caseId) ?? null,
       checks,
       absent,
-      pass: !absent && checks.every((c) => c.problems.length === 0),
+      captureError,
+      pass: !absent && captureError === null && checks.every((c) => c.problems.length === 0),
     });
   }
 
@@ -204,7 +233,82 @@ export function compareModes(opts: CompareOptions): Comparison {
     matched,
     compared,
     rate: units.length === 0 ? 0 : matched / units.length,
+    summary: summarizeMatch(units),
   };
+}
+
+export function isPartial(u: UnitResult): boolean {
+  return u.render?.partial === true;
+}
+
+function usageWeight(u: UnitResult): number {
+  return u.render?.usageCount ?? 1;
+}
+
+function rateOf(units: UnitResult[], weight: (u: UnitResult) => number = () => 1): RateStat {
+  let matched = 0;
+  let total = 0;
+  for (const u of units) {
+    const w = weight(u);
+    total += w;
+    if (u.pass) matched += w;
+  }
+  return { matched, total, rate: total === 0 ? 0 : matched / total };
+}
+
+/** Match rates for complete, partial and all units, plus the usage-weighted rate. */
+export function summarizeMatch(units: UnitResult[]): MatchSummary {
+  return {
+    complete: rateOf(units.filter((u) => !isPartial(u))),
+    partial: rateOf(units.filter(isPartial)),
+    combined: rateOf(units),
+    weighted: rateOf(units, usageWeight),
+  };
+}
+
+export interface MismatchReason {
+  /** A style property, or "pixels differ", "screenshot size", "capture missing (…)", "capture error", "no capture on either side". */
+  reason: string;
+  /** Distinct cases with at least one failing unit for this reason. */
+  cases: number;
+}
+
+function reasonOf(p: Problem): string {
+  switch (p.kind) {
+    case "style":
+      return p.prop;
+    case "pixel":
+      return p.sizeMismatch ? "screenshot size" : "pixels differ";
+    case "missing":
+      return `capture missing (${p.side})`;
+  }
+}
+
+/** Failing cases grouped by reason, most frequent first. */
+export function mismatchReasons(units: UnitResult[]): MismatchReason[] {
+  const byReason = new Map<string, Set<string>>();
+  const add = (reason: string, caseId: string) => {
+    const set = byReason.get(reason) ?? new Set<string>();
+    set.add(caseId);
+    byReason.set(reason, set);
+  };
+  for (const u of units) {
+    if (u.pass) continue;
+    const reasons = new Set<string>();
+    if (u.captureError !== null) reasons.add("capture error");
+    if (u.absent && u.captureError === null) reasons.add("no capture on either side");
+    for (const c of u.checks) for (const p of c.problems) reasons.add(reasonOf(p));
+    for (const r of reasons) add(r, u.caseId);
+  }
+  return [...byReason]
+    .map(([reason, ids]) => ({ reason, cases: ids.size }))
+    .sort((a, b) => b.cases - a.cases || a.reason.localeCompare(b.reason));
+}
+
+/** Every usage source of a unit's case; falls back to the first source. */
+export function sourcesOf(u: UnitResult): SourceRef[] {
+  if (!u.render) return [];
+  return u.render.sources.length > 0 ? u.render.sources : [{ file: u.render.file, line: u.render.line }];
 }
 
 /** Class tokens on the reference captures' elements (rest state), minus our own markers. */

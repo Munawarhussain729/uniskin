@@ -4,7 +4,7 @@ import path from "node:path";
 import { PNG } from "pngjs";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { RenderCase } from "../src/cases.js";
-import { assessReference, compareModes, cssDefines, PIXEL_LIMIT, sameStyle } from "../src/compare.js";
+import { assessReference, compareModes, cssDefines, mismatchReasons, PIXEL_LIMIT, sameStyle, sourcesOf } from "../src/compare.js";
 import { diffPng } from "../src/pixels.js";
 import { type CaptureManifest, type PseudoState, type StateCapture } from "../src/render/capture.js";
 import { runReport, evaluate } from "../src/report.js";
@@ -41,10 +41,26 @@ const UNSTYLED: Record<string, string> = {
 };
 
 function cases(): RenderCase[] {
-  const base = { slot: "button", state: "rest" as const, skinClasses: [], props: {} };
+  const base = { slot: "button", state: "rest" as const, skinClasses: [], props: {}, partial: false, usageCount: 1 };
   return [
-    { ...base, id: "button-1", component: "Button", file: "src/Button.tsx", line: 12, desc: "variant=primary" },
-    { ...base, id: "button-2", component: "Button", file: "src/Pages/Home.tsx", line: 40, desc: "variant=ghost" },
+    {
+      ...base,
+      id: "button-1",
+      component: "Button",
+      file: "src/Button.tsx",
+      line: 12,
+      sources: [{ file: "src/Button.tsx", line: 12 }],
+      desc: "variant=primary",
+    },
+    {
+      ...base,
+      id: "button-2",
+      component: "Button",
+      file: "src/Pages/Home.tsx",
+      line: 40,
+      sources: [{ file: "src/Pages/Home.tsx", line: 40 }],
+      desc: "variant=ghost",
+    },
   ];
 }
 
@@ -100,13 +116,18 @@ function state(
 }
 
 /** Build a manifest where every mode renders every case in every section. */
-function build(modes: string[], tweak: Tweak = () => undefined, pseudos: PseudoState[] = ["rest", "hover"]): CaptureManifest {
+function build(
+  modes: string[],
+  tweak: Tweak = () => undefined,
+  pseudos: PseudoState[] = ["rest", "hover"],
+  list: RenderCase[] = cases(),
+): CaptureManifest {
   const captures: CaptureManifest["captures"] = {};
   for (const mode of modes) {
     captures[mode] = {};
     for (const section of SECTIONS) {
       captures[mode][section] = {};
-      for (const c of cases()) {
+      for (const c of list) {
         const spec = tweak(mode, section, c.id) ?? {};
         if (spec.omit) continue;
         const perState: Partial<Record<PseudoState, StateCapture>> = {};
@@ -120,7 +141,7 @@ function build(modes: string[], tweak: Tweak = () => undefined, pseudos: PseudoS
     modes,
     sections: SECTIONS,
     themeClass: null,
-    cases: cases(),
+    cases: list,
     stubs: [],
     notes: [],
     captures,
@@ -219,7 +240,7 @@ describe("css-based reference check", () => {
     fs.writeFileSync(path.join(dir, "css", "tw4.css"), UNRELATED_CSS);
     fs.writeFileSync(path.join(dir, "css", "tw3.css"), TW3_CSS);
     const h = log();
-    expect(runReport({ app: "fixture", manifest: m, outDir: dir, skipped: 0, needsReview: 0 }, h.io)).toBe(1);
+    expect(runReport({ app: "fixture", manifest: m, outDir: dir, skipped: [], needsReview: 0 }, h.io)).toBe(1);
     expect(h.err.join("\n")).toContain("looks unstyled");
   });
 });
@@ -346,7 +367,7 @@ describe("runReport", () => {
     fs.mkdirSync(path.join(dir, "css"));
     fs.writeFileSync(path.join(dir, "css", "tw4.css"), ".ui-button{background:#0a141e}");
     const h = log();
-    const code = runReport({ app: "fixture", manifest: m, outDir: dir, skipped: 2, needsReview: 3 }, h.io);
+    const code = runReport({ app: "fixture", manifest: m, outDir: dir, skipped: [{ kind: "wrapper", component: "Wrap", file: "src/Wrap.tsx", line: 3, reason: "forwards props" }, { kind: "wrapper", component: "Wrap", file: "src/Wrap.tsx", line: 9, reason: "forwards props" }, { kind: "unresolved", component: "Button", file: "src/Dyn.tsx", line: 5, reason: "dynamic className" }], needsReview: 3 }, h.io);
     expect(code).toBe(0);
     expect(h.out.join("\n")).toContain("87.5%");
     const html = fs.readFileSync(path.join(dir, "report.html"), "utf8");
@@ -363,23 +384,157 @@ describe("runReport", () => {
     fs.mkdirSync(path.join(dir, "css"));
     fs.writeFileSync(path.join(dir, "css", "tw4.css"), "");
     const h = log();
-    expect(runReport({ app: "fixture", manifest: m, outDir: dir, skipped: 0, needsReview: 0 }, h.io)).toBe(1);
+    expect(runReport({ app: "fixture", manifest: m, outDir: dir, skipped: [], needsReview: 0 }, h.io)).toBe(1);
     expect(h.err.join("\n")).toContain("looks unstyled");
   });
 
   it("exits non-zero when nothing was compared", () => {
     const m = build(["tw4", "skin"], (mode) => (mode === "skin" ? { omit: true } : undefined));
-    const r = evaluate({ app: "fixture", manifest: m, outDir: dir, skipped: 0, needsReview: 0 }, ".a{color:red}");
+    const r = evaluate({ app: "fixture", manifest: m, outDir: dir, skipped: [], needsReview: 0 }, ".a{color:red}");
     expect(r.skin.compared).toBe(0);
     const h = log();
-    expect(runReport({ app: "fixture", manifest: m, outDir: dir, skipped: 0, needsReview: 0 }, h.io)).toBe(1);
+    expect(runReport({ app: "fixture", manifest: m, outDir: dir, skipped: [], needsReview: 0 }, h.io)).toBe(1);
     expect(h.err.join("\n")).toContain("nothing was compared");
   });
 
   it("exits non-zero when the skin mode was not rendered", () => {
     const m = build(["tw4"]);
     const h = log();
-    expect(runReport({ app: "fixture", manifest: m, outDir: dir, skipped: 0, needsReview: 0 }, h.io)).toBe(1);
+    expect(runReport({ app: "fixture", manifest: m, outDir: dir, skipped: [], needsReview: 0 }, h.io)).toBe(1);
     expect(h.err.join("\n")).toContain("skin was not rendered");
+  });
+});
+
+function caseOf(
+  id: string,
+  opts: { partial: boolean; usageCount: number; sources?: { file: string; line: number }[] },
+): RenderCase {
+  const sources = opts.sources ?? [{ file: `src/${id}.tsx`, line: 1 }];
+  return {
+    slot: "button",
+    state: "rest",
+    skinClasses: [],
+    props: {},
+    id,
+    component: "Button",
+    file: sources[0]!.file,
+    line: sources[0]!.line,
+    sources,
+    usageCount: opts.usageCount,
+    partial: opts.partial,
+    desc: `case ${id}`,
+  };
+}
+
+const RED_BG = { ...STYLED, "background-color": "rgb(255, 0, 0)" };
+
+describe("match summaries", () => {
+  it("splits complete and partial rates and weights each case by its usages", () => {
+    const list = [
+      caseOf("button-1", { partial: false, usageCount: 1 }),
+      caseOf("button-2", { partial: true, usageCount: 3 }),
+      caseOf("button-3", { partial: true, usageCount: 1 }),
+    ];
+    const m = build(
+      ["tw4", "skin"],
+      (mode, _section, id) => (mode === "skin" && id === "button-1" ? { style: RED_BG } : undefined),
+      undefined,
+      list,
+    );
+    const { summary } = compareModes({ manifest: m, outDir: dir, reference: "tw4", candidate: "skin" });
+    expect(summary.complete).toEqual({ matched: 0, total: 4, rate: 0 });
+    expect(summary.partial).toEqual({ matched: 8, total: 8, rate: 1 });
+    expect(summary.combined.rate).toBeCloseTo(8 / 12);
+    // weights 1 + 3 + 1 per section; passing weight 3 + 1 per section
+    expect(summary.weighted).toEqual({ matched: 16, total: 20, rate: 0.8 });
+  });
+});
+
+describe("capture errors", () => {
+  it("counts a case with a recorded capture error as a failure", () => {
+    const m = build(["tw4", "skin"]);
+    for (const section of SECTIONS) m.captures.skin![section]!["button-2"] = { error: "render timed out" };
+    const cmp = compareModes({ manifest: m, outDir: dir, reference: "tw4", candidate: "skin" });
+    const failed = cmp.units.filter((u) => u.caseId === "button-2");
+    expect(failed).toHaveLength(4);
+    for (const u of failed) {
+      expect(u.pass).toBe(false);
+      expect(u.captureError).toBe("candidate: render timed out");
+    }
+    expect(cmp.matched).toBe(4);
+    expect(mismatchReasons(cmp.units)).toContainEqual({ reason: "capture error", cases: 1 });
+  });
+});
+
+describe("mismatch reasons and sources", () => {
+  it("groups failing cases by reason, counting each case once", () => {
+    const m = build(["tw4", "skin"], (mode, _section, id) => {
+      if (mode !== "skin") return undefined;
+      if (id === "button-1") return { style: RED_BG };
+      if (id === "button-2") return { style: { ...STYLED, "background-color": "rgb(255, 0, 0)", "padding-top": "4px" } };
+      return undefined;
+    });
+    const cmp = compareModes({ manifest: m, outDir: dir, reference: "tw4", candidate: "skin" });
+    expect(mismatchReasons(cmp.units)).toEqual([
+      { reason: "background-color", cases: 2 },
+      { reason: "padding-top", cases: 1 },
+    ]);
+  });
+
+  it("lists every usage source of a failing case", () => {
+    const list = [
+      caseOf("button-1", {
+        partial: false,
+        usageCount: 2,
+        sources: [
+          { file: "src/Button.tsx", line: 12 },
+          { file: "src/Pages/Home.tsx", line: 40 },
+        ],
+      }),
+    ];
+    const m = build(["tw4", "skin"], (mode) => (mode === "skin" ? { style: RED_BG } : undefined), undefined, list);
+    const cmp = compareModes({ manifest: m, outDir: dir, reference: "tw4", candidate: "skin" });
+    expect(sourcesOf(cmp.units[0]!)).toEqual([
+      { file: "src/Button.tsx", line: 12 },
+      { file: "src/Pages/Home.tsx", line: 40 },
+    ]);
+  });
+});
+
+describe("report summary", () => {
+  it("prints the rates, skip kinds and top reasons, and lists every source in the HTML", () => {
+    const list = [
+      caseOf("button-1", {
+        partial: false,
+        usageCount: 2,
+        sources: [
+          { file: "src/Button.tsx", line: 12 },
+          { file: "src/Pages/Home.tsx", line: 40 },
+        ],
+      }),
+      caseOf("button-3", { partial: true, usageCount: 1 }),
+    ];
+    const m = build(["tw4", "skin"], (mode, _s, id) => (mode === "skin" && id === "button-1" ? { style: RED_BG } : undefined), undefined, list);
+    fs.mkdirSync(path.join(dir, "css"));
+    fs.writeFileSync(path.join(dir, "css", "tw4.css"), ".ui-button{background:#0a141e}");
+    const skipped = [
+      { kind: "wrapper" as const, component: "Wrap", file: "src/Wrap.tsx", line: 3, reason: "forwards props" },
+      { kind: "wrapper" as const, component: "Wrap", file: "src/Wrap.tsx", line: 9, reason: "forwards props" },
+      { kind: "unresolved" as const, component: "Button", file: "src/Dyn.tsx", line: 5, reason: "dynamic className" },
+    ];
+    const h = log();
+    expect(runReport({ app: "fixture", manifest: m, outDir: dir, skipped, needsReview: 3 }, h.io)).toBe(0);
+    const out = h.out.join("\n");
+    expect(out).toContain("complete cases   0.0% (0/4)");
+    expect(out).toContain("partial cases    100.0% (4/4)");
+    expect(out).toContain("combined         50.0% (4/8)");
+    expect(out).toContain("usage-weighted   ");
+    expect(out).toContain("skipped 3 (wrapper 2, unresolved 1) · needs review 3");
+    expect(out).toContain("background-color: 1 case(s)");
+    const html = fs.readFileSync(path.join(dir, "report.html"), "utf8");
+    expect(html.indexOf("Top mismatch reasons")).toBeLessThan(html.indexOf("Skin vs Tailwind 4"));
+    expect(html).toContain("src/Button.tsx:12");
+    expect(html).toContain("src/Pages/Home.tsx:40");
+    expect(html).toContain("wrapper");
   });
 });

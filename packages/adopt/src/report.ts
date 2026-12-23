@@ -3,11 +3,16 @@ import path from "node:path";
 import {
   assessReference,
   compareModes,
+  mismatchReasons,
+  sourcesOf,
   type Comparison,
+  type MismatchReason,
   type PseudoCheck,
+  type RateStat,
   type ReferenceAssessment,
   type UnitResult,
 } from "./compare.js";
+import type { CasesResult } from "./cases.js";
 import type { CaptureManifest } from "./render/capture.js";
 
 /**
@@ -20,8 +25,8 @@ export interface ReportInput {
   manifest: CaptureManifest;
   /** Output dir holding manifest.json, shots/ and css/. */
   outDir: string;
-  /** Number of case combinations the render could not enumerate. */
-  skipped: number;
+  /** Usages that produced no cases, with why (from enumerateCases). */
+  skipped: CasesResult["skipped"];
   /** Usages the scan labelled "needs review". */
   needsReview: number;
 }
@@ -35,6 +40,8 @@ export interface ReportResult {
   skin: Comparison;
   upgrade: Comparison | null;
   reference: ReferenceAssessment;
+  /** Failing skin cases grouped by reason, most frequent first. */
+  reasons: MismatchReason[];
   html: string;
   /** Zero on success, otherwise the reasons the report cannot be trusted. */
   problems: string[];
@@ -73,9 +80,27 @@ function describeProblem(p: PseudoCheck["problems"][number]): string {
   }
 }
 
+function pct(s: RateStat): string {
+  return s.total === 0 ? "n/a" : `${(s.rate * 100).toFixed(1)}%`;
+}
+
+function tally(s: RateStat): string {
+  return `${pct(s)} (${s.matched}/${s.total})`;
+}
+
+function skipCounts(skipped: CasesResult["skipped"]): { total: number; wrapper: number; unresolved: number } {
+  const wrapper = skipped.filter((s) => s.kind === "wrapper").length;
+  const unresolved = skipped.filter((s) => s.kind === "unresolved").length;
+  return { total: skipped.length, wrapper, unresolved };
+}
+
 function renderUnit(u: UnitResult, outDir: string, labels: { ref: string; cand: string }): string {
   const r = u.render;
-  const where = r ? `${esc(r.file)}:${r.line}` : "unknown source";
+  const sources = sourcesOf(u)
+    .map((s) => `<li><code>${esc(s.file)}:${s.line}</code></li>`)
+    .join("");
+  const where = sources ? `<ul class="sources">${sources}</ul>` : `<p class="meta">unknown source</p>`;
+  const tags = r?.partial ? ` <span class="tag">partial className</span>` : "";
   const title = r ? `${esc(r.component)} — ${esc(r.desc)}` : esc(u.caseId);
   const checks = u.checks
     .filter((c) => c.problems.length > 0)
@@ -92,7 +117,17 @@ function renderUnit(u: UnitResult, outDir: string, labels: { ref: string; cand: 
     })
     .join("");
   const absent = u.absent ? `<p class="warn">no capture on either side</p>` : "";
-  return `<article class="unit"><header><strong>${title}</strong> <span class="meta">${esc(u.section)} · ${where}</span></header>${absent}${checks}</article>`;
+  const captureError =
+    u.captureError !== null ? `<p class="warn">capture error: ${esc(u.captureError)}</p>` : "";
+  return `<article class="unit"><header><strong>${title}</strong>${tags} <span class="meta">${esc(u.section)}</span>${where}</header>${captureError}${absent}${checks}</article>`;
+}
+
+function reasonsSection(reasons: MismatchReason[]): string {
+  if (reasons.length === 0) return `<section><h2>Mismatch reasons</h2><p class="ok">No failing cases.</p></section>`;
+  const rows = reasons
+    .map((r) => `<tr><td><code>${esc(r.reason)}</code></td><td>${r.cases}</td></tr>`)
+    .join("");
+  return `<section><h2>Top mismatch reasons (skin vs tw4)</h2><p class="intro">Failing cases, counted once per reason.</p><table class="reasons"><thead><tr><th>Reason</th><th>Cases</th></tr></thead><tbody>${rows}</tbody></table></section>`;
 }
 
 function comparisonSection(
@@ -131,6 +166,11 @@ ul{margin:4px 0 0;padding-left:20px}code{font:13px ui-monospace,monospace}
 figure{margin:0}figure img{max-width:320px;image-rendering:pixelated;border:1px solid #e2e2dd;background:repeating-conic-gradient(#eee 0 25%,#fff 0 50%) 0 0/12px 12px;display:block}
 figcaption{font-size:12px;color:#6b6b68;margin-top:2px}
 details{margin-top:12px;color:#6b6b68}
+.sources{list-style:none;padding:0;margin:4px 0 0;display:flex;gap:4px 12px;flex-wrap:wrap}
+.tag{font-size:12px;color:#5a3d8a;background:#f0eaf9;border-radius:4px;padding:1px 6px}
+table.reasons{border-collapse:collapse;background:#fff;border:1px solid #e2e2dd;border-radius:10px;min-width:320px}
+table.reasons th,table.reasons td{text-align:left;padding:6px 12px;border-bottom:1px solid #eeeeea}
+table.reasons td:last-child,table.reasons th:last-child{text-align:right;font-variant-numeric:tabular-nums}
 `;
 
 export function evaluate(
@@ -139,11 +179,17 @@ export function evaluate(
   tw3Css: string | null = null,
 ): ReportResult {
   const { manifest, outDir } = input;
-  const skin = compareModes({ manifest, outDir, reference: REFERENCE, candidate: CANDIDATE });
+  const skin = compareModes({
+    manifest,
+    outDir,
+    reference: REFERENCE,
+    candidate: CANDIDATE,
+  });
   const upgrade = manifest.captures[UPGRADE]
     ? compareModes({ manifest, outDir, reference: REFERENCE, candidate: UPGRADE })
     : null;
   const reference = assessReference(manifest, REFERENCE, referenceCss, tw3Css);
+  const reasons = mismatchReasons(skin.units);
 
   const problems: string[] = [];
   if (!manifest.captures[REFERENCE]) problems.push("the tw4 reference was not rendered");
@@ -153,27 +199,34 @@ export function evaluate(
   }
   if (skin.compared === 0) problems.push("nothing was compared: no case has captures on both sides");
 
-  const pct = (skin.rate * 100).toFixed(1);
+  const { summary } = skin;
+  const skips = skipCounts(input.skipped);
   const html = `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><title>adopt report — ${esc(input.app)}</title>
 <meta name="viewport" content="width=device-width,initial-scale=1"><style>${CSS}</style></head>
 <body><main>
 <h1>adopt report — ${esc(input.app)}</h1>
-<p class="intro">Skin scored against the Tailwind 4 render. A case matches when its computed styles are equal (colours within a tiny tolerance) and its element screenshot differs on under 0.5% of pixels, in every pseudo state.</p>
+<p class="intro">Skin scored against the Tailwind 4 render. A case matches when its computed styles are equal (colours within a tiny tolerance) and its element screenshot differs on under 0.5% of pixels, in every pseudo state. Rates count case × section units.</p>
 <div class="summary">
-<div class="stat"><b>${pct}%</b><span>match rate (${skin.matched} of ${skin.total} cases)</span></div>
-<div class="stat"><b>${input.skipped}</b><span>skipped combinations</span></div>
+<div class="stat"><b>${pct(summary.complete)}</b><span>complete cases (${summary.complete.matched} of ${summary.complete.total})</span></div>
+<div class="stat"><b>${pct(summary.partial)}</b><span>partial cases (${summary.partial.matched} of ${summary.partial.total})</span></div>
+<div class="stat"><b>${pct(summary.combined)}</b><span>combined (${summary.combined.matched} of ${summary.combined.total})</span></div>
+<div class="stat"><b>${pct(summary.weighted)}</b><span>usage-weighted (${summary.weighted.matched} of ${summary.weighted.total} usages)</span></div>
+<div class="stat"><b>${skips.total}</b><span>skipped usages (${skips.wrapper} wrapper · ${skips.unresolved} unresolved)</span></div>
 <div class="stat"><b>${input.needsReview}</b><span>usages needing review</span></div>
 <div class="stat"><b>${upgrade ? upgrade.matched : "—"}</b><span>tw3 → tw4 cases unchanged${upgrade ? ` (of ${upgrade.total})` : ""}</span></div>
 </div>
 ${problems.length ? `<p class="warn">${problems.map(esc).join("<br>")}</p>` : ""}
+${reasonsSection(reasons)}
 ${comparisonSection("Skin vs Tailwind 4", "Failing cases. Each shows the computed-style differences and the element screenshots.", skin, outDir, { ref: "tw4", cand: "skin" })}
 ${upgrade ? comparisonSection("Upgrade: Tailwind 3 vs Tailwind 4", "Differences between the app's own Tailwind 3 render and Tailwind 4. Reported separately; not counted in the skin match rate.", upgrade, outDir, { ref: "tw4", cand: "tw3" }) : ""}
 </main></body></html>
 `;
 
-  return { skin, upgrade, reference, html, problems };
+  return { skin, upgrade, reference, reasons, html, problems };
 }
+
+const TOP_REASONS = 5;
 
 /** Evaluate, write report.html beside the manifest and return the exit code. */
 export function runReport(input: ReportInput, io: ReportIo): number {
@@ -185,12 +238,24 @@ export function runReport(input: ReportInput, io: ReportIo): number {
 
   const file = path.join(input.outDir, "report.html");
   fs.writeFileSync(file, result.html);
-  const { skin, upgrade } = result;
-  io.log(
-    `\nskin vs tw4: ${(skin.rate * 100).toFixed(1)}% match (${skin.matched}/${skin.total} cases)` +
-      ` · skipped ${input.skipped} · needs review ${input.needsReview}` +
-      (upgrade ? ` · tw3→tw4 unchanged ${upgrade.matched}/${upgrade.total}` : ""),
-  );
+  const { skin, upgrade, reasons } = result;
+  const { summary } = skin;
+  const skips = skipCounts(input.skipped);
+  const lines = [
+    "",
+    "skin vs tw4 (case × section units)",
+    `  complete cases   ${tally(summary.complete)}`,
+    `  partial cases    ${tally(summary.partial)}`,
+    `  combined         ${tally(summary.combined)}`,
+    `  usage-weighted   ${pct(summary.weighted)} (${summary.weighted.matched}/${summary.weighted.total} usages)`,
+    `skipped ${skips.total} (wrapper ${skips.wrapper}, unresolved ${skips.unresolved}) · needs review ${input.needsReview}`,
+  ];
+  if (upgrade) lines.push(`tw3→tw4 unchanged ${upgrade.matched}/${upgrade.total}`);
+  if (reasons.length > 0) {
+    lines.push("top mismatch reasons:");
+    for (const r of reasons.slice(0, TOP_REASONS)) lines.push(`  ${r.reason}: ${r.cases} case(s)`);
+  }
+  io.log(`\n${lines.join("\n")}`);
   io.log(`wrote ${file}`);
 
   if (result.problems.length > 0) {

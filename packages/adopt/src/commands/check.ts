@@ -162,7 +162,7 @@ export async function runCheck(opts: CheckCommandOptions, io: Io): Promise<numbe
       app: path.basename(root),
       manifest,
       outDir: out,
-      skipped: skipped.length,
+      skipped,
       needsReview: scan.usages.filter((u) => u.label === "needs review").length,
     },
     io,
