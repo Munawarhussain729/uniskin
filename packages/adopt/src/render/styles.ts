@@ -43,6 +43,8 @@ export interface BuiltStyles {
   skin: string | null;
   /** The skin sheet already holds the app's own styles, so `base` is not linked with it. */
   skinHasBase: boolean;
+  /** The app's stylesheets other than its Tailwind entry, imported after it. */
+  others: string;
   themeClass: string | null;
   notes: string[];
 }
@@ -190,9 +192,15 @@ export function defaultThemeClass(root: string): string | null {
  * The app's non-Tailwind stylesheet content — CSS variables and custom
  * rules — for the `tw4`/`skin` pages to share.
  */
-function appBaseCss(root: string, css: string | undefined, notes: string[]): string {
+function appBaseCss(
+  root: string,
+  css: string | undefined,
+  notes: string[],
+  except?: string,
+): string {
   const parts: string[] = [];
   for (const file of candidateStylesheets(root, css)) {
+    if (except !== undefined && path.resolve(file) === path.resolve(except)) continue;
     const text = stylesheetCss(file, root, notes);
     if (text === null) continue;
     parts.push(stripTailwindDirectives(text));
@@ -360,21 +368,13 @@ export async function appCompatCss(
   return compatCss(root, configPath, stylesheetCss(tailwindEntry(root, css), root, []));
 }
 
-export async function buildStyles(opts: BuildStylesOptions): Promise<BuiltStyles> {
-  const root = opts.root;
-  const notes: string[] = [];
-
-  const entryFile = tailwindEntry(root, opts.css);
-  const entryCss = stylesheetCss(entryFile, root, notes);
-  const tw3 = await tw3Css(root, opts.configPath, entryCss, notes);
-
-  // The tw4/skin pages share a base: the app's stylesheet minus `@tailwind`
-  // directives, compiled through Tailwind 4 so `@apply` and `@layer` rules
-  // resolve the way a migrated app's own pipeline would emit them. Tailwind 3
-  // utilities with no TW4 equivalent (`placeholder:text-opacity-60` and kin)
-  // make `@apply` fail — drop just the unknown utility and retry, so one
-  // legacy declaration doesn't take the whole base down with it.
-  const baseRaw = appBaseCss(root, opts.css, notes);
+/** App stylesheets compiled through Tailwind 4, raw when that fails. */
+async function compileBase(
+  baseRaw: string,
+  root: string,
+  configPath: string,
+  notes: string[],
+): Promise<string> {
   let base = baseRaw;
   if (baseRaw.trim()) {
     let src = baseRaw;
@@ -382,7 +382,7 @@ export async function buildStyles(opts: BuildStylesOptions): Promise<BuiltStyles
       try {
         base = await tw4Compile(
           root,
-          `@import "tailwindcss/theme.css";\n@config ${JSON.stringify(opts.configPath)};\n${src}`,
+          `@import "tailwindcss/theme.css";\n@config ${JSON.stringify(configPath)};\n${src}`,
         );
         break;
       } catch (e) {
@@ -412,6 +412,31 @@ export async function buildStyles(opts: BuildStylesOptions): Promise<BuiltStyles
       }
     }
   }
+  return base;
+}
+
+export async function buildStyles(opts: BuildStylesOptions): Promise<BuiltStyles> {
+  const root = opts.root;
+  const notes: string[] = [];
+
+  const entryFile = tailwindEntry(root, opts.css);
+  const entryCss = stylesheetCss(entryFile, root, notes);
+  const tw3 = await tw3Css(root, opts.configPath, entryCss, notes);
+
+  // The tw4/skin pages share a base: the app's stylesheet minus `@tailwind`
+  // directives, compiled through Tailwind 4 so `@apply` and `@layer` rules
+  // resolve the way a migrated app's own pipeline would emit them. Tailwind 3
+  // utilities with no TW4 equivalent (`placeholder:text-opacity-60` and kin)
+  // make `@apply` fail — drop just the unknown utility and retry, so one
+  // legacy declaration doesn't take the whole base down with it.
+  const base = await compileBase(appBaseCss(root, opts.css, notes), root, opts.configPath, notes);
+
+  const others = await compileBase(
+    appBaseCss(root, opts.css, notes, entryFile),
+    root,
+    opts.configPath,
+    notes,
+  );
 
   const sourceScan = `@source ${JSON.stringify(root + "/")};`;
   const tw4 = await tw4Compile(
@@ -433,11 +458,12 @@ export async function buildStyles(opts: BuildStylesOptions): Promise<BuiltStyles
     );
     const compat = await compatCss(root, opts.configPath, entryCss);
     if (compat) {
-      skin += `\n${compat}`;
+      // Only the Tailwind entry is replaced: other stylesheets stay imported.
+      skin += `\n${compat}\n${others}`;
       skinHasBase = true;
     }
   }
 
   const themeClass = defaultThemeClass(root);
-  return { base, tw3, tw4, skin, skinHasBase, themeClass, notes };
+  return { base, tw3, tw4, skin, skinHasBase, others, themeClass, notes };
 }
