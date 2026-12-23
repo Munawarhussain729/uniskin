@@ -12,6 +12,7 @@
   ],
   "scripts": {
     "build": "tsc -p tsconfig.json",
+    "pretest": "playwright install chromium",
     "test": "vitest run",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
@@ -19,6 +20,7 @@
     "node": ">=22"
   },
   "devDependencies": {
+    "@playwright/test": "~1.66.0",
     "@types/node": "^26.6.12"
   },
   "dependencies": {
