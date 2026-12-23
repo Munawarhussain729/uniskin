@@ -44,8 +44,8 @@ describe("scan", () => {
     const auto = result.usages.filter((u) => u.label === "automatic");
     const review = result.usages.filter((u) => u.label === "needs review");
 
-    // literal Button, const-resolved Button, two literal Inputs
-    expect(auto).toHaveLength(4);
+    // two literal Buttons, const-resolved Button, two literal Inputs
+    expect(auto).toHaveLength(5);
     expect(auto[0]).toMatchObject({
       component: "Button",
       file: "app/page.tsx",
@@ -53,19 +53,19 @@ describe("scan", () => {
       className: ["mt-4"],
     });
     // `const chosenColor = "danger"` resolves to its literal
-    const viaConst = result.usages.find((u) => u.line === 13);
+    const viaConst = result.usages.find((u) => u.line === 14);
     expect(viaConst).toMatchObject({ props: { color: ["danger"] }, label: "automatic" });
 
     // ternary literal, dynamic identifier, spread, ternary className
     expect(review).toHaveLength(4);
-    const ternary = result.usages.find((u) => u.line === 10)!;
+    const ternary = result.usages.find((u) => u.line === 11)!;
     expect(ternary.props.color).toEqual(["brand", "danger"]);
     expect(ternary.notes[0]).toContain("literal options");
-    const dynamic = result.usages.find((u) => u.line === 11)!;
+    const dynamic = result.usages.find((u) => u.line === 12)!;
     expect(dynamic.notes).toContain('prop "color" is dynamic');
-    const spread = result.usages.find((u) => u.line === 12)!;
+    const spread = result.usages.find((u) => u.line === 13)!;
     expect(spread.notes).toContain("spread attributes");
-    const cnTernary = result.usages.find((u) => u.line === 15)!;
+    const cnTernary = result.usages.find((u) => u.line === 16)!;
     expect(cnTernary.className).toEqual(["mt-1", "mt-2"]);
   });
 
