@@ -120,8 +120,8 @@ describe("generate", () => {
     expect(button.base?.display).toBe("inline-flex");
     // the unused lg size falls back to the component's own base font-size, not the default's
     expect(button.sizes?.lg?.["font-size"]).toBe("var(--text-sm)");
-    // a state reset takes the component's own base value, so it cannot override it
-    expect(button.base?.["&:hover"]?.["background-color"]).toBe("hsl(var(--brand) / 1)");
+    // a base state reset falls back to the base's own value only, never the gated colour default
+    expect(button.base?.["&:hover"]?.["background-color"]).toBe("revert-layer");
   }, TIMEOUT);
 
   it("emits no prefers-color-scheme dark tokens under the class strategy", async () => {
