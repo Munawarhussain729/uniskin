@@ -133,13 +133,17 @@ figcaption{font-size:12px;color:#6b6b68;margin-top:2px}
 details{margin-top:12px;color:#6b6b68}
 `;
 
-export function evaluate(input: ReportInput, referenceCss: string | null): ReportResult {
+export function evaluate(
+  input: ReportInput,
+  referenceCss: string | null,
+  tw3Css: string | null = null,
+): ReportResult {
   const { manifest, outDir } = input;
   const skin = compareModes({ manifest, outDir, reference: REFERENCE, candidate: CANDIDATE });
   const upgrade = manifest.captures[UPGRADE]
     ? compareModes({ manifest, outDir, reference: REFERENCE, candidate: UPGRADE })
     : null;
-  const reference = assessReference(manifest, REFERENCE, referenceCss);
+  const reference = assessReference(manifest, REFERENCE, referenceCss, tw3Css);
 
   const problems: string[] = [];
   if (!manifest.captures[REFERENCE]) problems.push("the tw4 reference was not rendered");
@@ -175,7 +179,9 @@ ${upgrade ? comparisonSection("Upgrade: Tailwind 3 vs Tailwind 4", "Differences 
 export function runReport(input: ReportInput, io: ReportIo): number {
   const cssFile = path.join(input.outDir, "css", "tw4.css");
   const css = fs.existsSync(cssFile) ? fs.readFileSync(cssFile, "utf8") : null;
-  const result = evaluate(input, css);
+  const tw3File = path.join(input.outDir, "css", "tw3.css");
+  const tw3Css = fs.existsSync(tw3File) ? fs.readFileSync(tw3File, "utf8") : null;
+  const result = evaluate(input, css, tw3Css);
 
   const file = path.join(input.outDir, "report.html");
   fs.writeFileSync(file, result.html);

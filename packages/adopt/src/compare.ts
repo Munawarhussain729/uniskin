@@ -207,6 +207,43 @@ export function compareModes(opts: CompareOptions): Comparison {
   };
 }
 
+/** Class tokens on the reference captures' elements (rest state), minus our own markers. */
+export function classesUsed(manifest: CaptureManifest, mode: string): string[] {
+  const found = new Set<string>();
+  for (const section of manifest.sections) {
+    for (const unit of Object.values(manifest.captures[mode]?.[section] ?? {})) {
+      const html = unit.rest?.outerHTML ?? "";
+      const m = /class="([^"]*)"/.exec(html);
+      if (!m) continue;
+      for (const cls of m[1]!.split(/\s+/)) {
+        if (!cls || cls === "adopt-target" || cls.startsWith("ui-")) continue;
+        found.add(cls);
+      }
+    }
+  }
+  return [...found].sort();
+}
+
+/** CSS-escape a class name the way a stylesheet selector would spell it. */
+export function cssEscape(cls: string): string {
+  let out = "";
+  for (let i = 0; i < cls.length; i++) {
+    const ch = cls[i]!;
+    if (/[A-Za-z0-9_-]/.test(ch) || ch.charCodeAt(0) > 127) {
+      out += i === 0 && /[0-9]/.test(ch) ? `\\3${ch} ` : ch;
+    } else {
+      out += `\\${ch}`;
+    }
+  }
+  return out;
+}
+
+/** Does the stylesheet contain a rule whose selector includes `.cls`? */
+export function cssDefines(css: string, cls: string): boolean {
+  const escaped = cssEscape(cls).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return new RegExp(`\\.${escaped}(?![\\w-])`).test(css);
+}
+
 function isStyled(styles: Record<string, string>): boolean {
   const bg = styles["background-color"] ?? "";
   if (bg && bg !== "transparent" && bg !== "rgba(0, 0, 0, 0)") return true;
@@ -228,12 +265,30 @@ export function assessReference(
   manifest: CaptureManifest,
   reference: string,
   referenceCss: string | null,
+  tw3Css: string | null = null,
 ): ReferenceAssessment {
   const reasons: string[] = [];
   if (referenceCss === null || referenceCss.trim() === "") {
     reasons.push("the reference stylesheet is empty");
   } else if (!/\{[^}]*\}/.test(referenceCss)) {
     reasons.push("the reference stylesheet has no CSS rules");
+  } else {
+    const used = classesUsed(manifest, reference);
+    if (used.length > 0) {
+      const defined = used.filter((c) => cssDefines(referenceCss, c));
+      const expected = tw3Css === null ? [] : used.filter((c) => cssDefines(tw3Css, c));
+      if (expected.length > 0) {
+        const share = defined.filter((c) => expected.includes(c)).length / expected.length;
+        if (share < MIN_STYLED_SHARE) {
+          reasons.push(
+            `the reference stylesheet defines ${defined.length} of the ${used.length} utility classes the cases use, ` +
+              `and misses most of the ${expected.length} that tw3 defines`,
+          );
+        }
+      } else if (defined.length === 0) {
+        reasons.push(`the reference stylesheet defines none of the ${used.length} utility classes the cases use`);
+      }
+    }
   }
 
   const modes = manifest.captures[reference] ?? {};
