@@ -119,6 +119,8 @@ interface SlotList {
   key: string;
   /** Extra selector wrap (compound rules, read-only extras). */
   ctx?: string;
+  /** A default value's rule: applies only while no other value is selected. */
+  gated?: boolean;
   /** Human label for reports. */
   label: string;
   classes: string[];
@@ -135,14 +137,31 @@ function slotClassLists(component: ComponentModel): {
   const unmappedExtras: { condition: string; classes: string[] }[] = [];
 
   const base = [...component.base];
+  // A default with other values on its axis applies only while none of them
+  // is selected, so it is gated with `:where()` (zero specificity: the rule
+  // keeps base's specificity and loses to every value's own rule, as in cva).
+  // A single-valued axis needs no gate and folds into base.
+  const gatedDefaults: SlotList[] = [];
   for (const axis of component.axes) {
     const dflt = component.defaults[axis.name];
-    if (dflt !== undefined) base.push(...(axis.values[dflt] ?? []));
+    if (dflt === undefined) continue;
+    const classes = axis.values[dflt] ?? [];
+    const gate = conditionSelector(component, axis.name, dflt);
+    if (!gate) base.push(...classes);
+    else if (classes.length > 0)
+      gatedDefaults.push({
+        key: "base",
+        ctx: `&:where(${gate})`,
+        gated: true,
+        label: `${axis.name}=${dflt} (default)`,
+        classes: [...classes],
+      });
   }
   for (const extra of component.extras) {
     if (extra.condition === null) base.push(...extra.classes);
   }
   lists.push({ key: "base", label: "base", classes: base });
+  lists.push(...gatedDefaults);
 
   for (const extra of component.extras) {
     if (extra.condition === null || extra.classes.length === 0) continue;
@@ -396,11 +415,15 @@ export async function generate(opts: GenerateOptions): Promise<GenerateResult> {
         }
         for (const rule of rules) {
           const state =
-            list.key === "base" && rule.atRules.length === 0 && !list.ctx
+            list.key === "base" && rule.atRules.length === 0 && (!list.ctx || list.gated)
               ? STATE_CONTEXTS[rule.selector]
               : undefined;
           if (state) {
-            mergeDecls(setPath(def, `states.${state}`), rule.decls);
+            const stateRule = setPath(def, `states.${state}`);
+            if (list.gated) {
+              // the states slot already implies the state; only the gate is nested
+              mergeDecls((stateRule[list.ctx!] ??= {}) as CssRuleObject, rule.decls);
+            } else mergeDecls(stateRule, rule.decls);
             continue;
           }
           const selector = list.ctx
