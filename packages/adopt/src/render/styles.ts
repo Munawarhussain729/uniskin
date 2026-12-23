@@ -229,17 +229,42 @@ async function tw3Css(
   return css;
 }
 
+interface TwSource {
+  base: string;
+  pattern: string;
+  negated: boolean;
+}
+
 interface TwNode {
   compile: (
     css: string,
     opts: { base: string; onDependency: (p: string) => void },
-  ) => Promise<{ build: (candidates: string[]) => string }>;
+  ) => Promise<{ build: (candidates: string[]) => string; sources: TwSource[] }>;
 }
 
-async function tw4Compile(root: string, source: string): Promise<string> {
+interface TwOxide {
+  Scanner: new (opts: { sources: TwSource[] }) => { scan(): string[] };
+}
+
+/**
+ * Compile a stylesheet entry and emit rules for every candidate the
+ * `@source` directives cover — `build()` alone only sees the candidates
+ * it is handed; source scanning is a separate oxide pass (this is what
+ * the `build([])` call missed).
+ */
+async function tw4Compile(
+  root: string,
+  source: string,
+  extraCandidates: string[] = [],
+): Promise<string> {
   const { compile } = (await import("@tailwindcss/node")) as unknown as TwNode;
-  const { build } = await compile(source, { base: root, onDependency: () => {} });
-  return build([]);
+  const { Scanner } = (await import("@tailwindcss/oxide")) as unknown as TwOxide;
+  const { build, sources } = await compile(source, {
+    base: root,
+    onDependency: () => {},
+  });
+  const scanned = sources.length > 0 ? new Scanner({ sources }).scan() : [];
+  return build([...new Set([...scanned, ...extraCandidates])]);
 }
 
 export async function buildStyles(opts: BuildStylesOptions): Promise<BuiltStyles> {
@@ -248,8 +273,52 @@ export async function buildStyles(opts: BuildStylesOptions): Promise<BuiltStyles
 
   const entryFile = candidateStylesheets(root, opts.css)[0];
   const entryCss = entryFile ? stylesheetCss(entryFile, root, notes) : null;
-  const base = appBaseCss(root, opts.css, notes);
   const tw3 = await tw3Css(root, opts.configPath, entryCss, notes);
+
+  // The tw4/skin pages share a base: the app's stylesheet minus `@tailwind`
+  // directives, compiled through Tailwind 4 so `@apply` and `@layer` rules
+  // resolve the way a migrated app's own pipeline would emit them. Tailwind 3
+  // utilities with no TW4 equivalent (`placeholder:text-opacity-60` and kin)
+  // make `@apply` fail — drop just the unknown utility and retry, so one
+  // legacy declaration doesn't take the whole base down with it.
+  const baseRaw = appBaseCss(root, opts.css, notes);
+  let base = baseRaw;
+  if (baseRaw.trim()) {
+    let src = baseRaw;
+    for (let attempt = 0; ; attempt++) {
+      try {
+        base = await tw4Compile(
+          root,
+          `@import "tailwindcss/theme.css";\n@config ${JSON.stringify(opts.configPath)};\n${src}`,
+        );
+        break;
+      } catch (e) {
+        const msg = (e as Error).message;
+        const m = /Cannot apply unknown utility class `([^`]+)`/.exec(msg);
+        let stripped = false;
+        if (m && attempt < 8) {
+          const util = m[1]!.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+          src = src.replace(/@apply\s+[^;}]*;?/g, (decl) => {
+            const tokens = decl.replace(/^@apply/, "").replace(/;$/, "");
+            if (!new RegExp(`(^|\\s)${util}(?=\\s|$)`).test(tokens)) return decl;
+            notes.push(`base stylesheet: dropped @apply of unknown utility ${m[1]}`);
+            stripped = true;
+            const kept = tokens
+              .replace(new RegExp(`(^|\\s)${util}(?=\\s|$)`), " ")
+              .trim();
+            return kept ? `@apply ${kept};` : "";
+          });
+        }
+        if (!stripped) {
+          notes.push(
+            `base stylesheet compile failed, serving raw: ${msg.split("\n")[0]}`,
+          );
+          base = baseRaw;
+          break;
+        }
+      }
+    }
+  }
 
   const sourceScan = `@source ${JSON.stringify(root + "/")};`;
   const tw4 = await tw4Compile(
@@ -260,13 +329,13 @@ export async function buildStyles(opts: BuildStylesOptions): Promise<BuiltStyles
   let skin: string | null = null;
   if (opts.skinPath) {
     const uniskin = createRequire(import.meta.url).resolve("uniskin");
-    const inline = (opts.uiCandidates ?? []).map((c) => `@source inline(${JSON.stringify(c)});`);
     skin = await tw4Compile(
       root,
       `@import "tailwindcss";\n` +
         `@config ${JSON.stringify(opts.configPath)};\n` +
         `@plugin ${JSON.stringify(uniskin)} { adapter: ${JSON.stringify(opts.skinPath)} };\n` +
-        `${sourceScan}\n${inline.join("\n")}`,
+        `${sourceScan}`,
+      opts.uiCandidates ?? [],
     );
   }
 

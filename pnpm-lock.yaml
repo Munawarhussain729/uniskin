@@ -393,6 +393,9 @@ importers:
       '@tailwindcss/node':
         specifier: ^4.3.5
         version: 4.3.5
+      '@tailwindcss/oxide':
+        specifier: ^4.3.5
+        version: 4.3.5
       autoprefixer:
         specifier: ^10.4.27
         version: 10.7.1(postcss@8.5.35)

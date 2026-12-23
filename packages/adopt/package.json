@@ -12,7 +12,7 @@
   ],
   "scripts": {
     "build": "tsc -p tsconfig.json",
-    "test": "vitest run",
+    "test": "(playwright install chromium --only-shell || playwright install chromium) && vitest run",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "engines": {
@@ -29,6 +29,7 @@
   },
   "dependencies": {
     "@tailwindcss/node": "^4.3.5",
+    "@tailwindcss/oxide": "^4.3.5",
     "autoprefixer": "^10.4.27",
     "esbuild": "^0.27.0",
     "playwright": "~1.66.0",
