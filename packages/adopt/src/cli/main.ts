@@ -1,4 +1,5 @@
 import { parseArgs } from "node:util";
+import { runScan } from "../commands/scan.js";
 
 export class CliError extends Error {}
 
@@ -10,7 +11,7 @@ export interface Io {
 const HELP = `adopt - port an existing app's Tailwind component styles into a uniskin skin
 
 Usage:
-  adopt scan <app-dir> [--components Button,Input]
+  adopt scan <app-dir> [--components Button,Input] [--out <file>]
   adopt generate <app-dir> [--out <file>] [--name <adapter-name>]
   adopt check <app-dir> [--skin <file>] [--report <file>]
 
@@ -36,14 +37,30 @@ export async function main(argv: string[], io: Io = realIo()): Promise<number> {
       allowPositionals: true,
       options: {
         help: { type: "boolean", short: "h" },
+        components: { type: "string" },
+        out: { type: "string" },
+        name: { type: "string" },
+        skin: { type: "string" },
+        report: { type: "string" },
       },
     });
-    const [command] = positionals;
+    const [command, ...rest] = positionals;
     if (values.help || !command) {
       io.log(HELP);
       return values.help ? 0 : 1;
     }
-    if (command === "scan" || command === "generate" || command === "check") {
+    if (command === "scan") {
+      if (rest.length !== 1) throw new CliError("Usage: adopt scan <app-dir>");
+      return await runScan(
+        {
+          dir: rest[0]!,
+          components: values.components?.split(",").filter(Boolean),
+          out: values.out,
+        },
+        io,
+      );
+    }
+    if (command === "generate" || command === "check") {
       throw new CliError(`"adopt ${command}" is not implemented yet.`);
     }
     throw new CliError(`Unknown command "${command}".\n\n${HELP}`);

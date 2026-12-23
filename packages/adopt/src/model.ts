@@ -1,0 +1,80 @@
+/** The tri-state label every scanned item gets. */
+export type Label = "automatic" | "needs review" | "unsupported";
+
+export interface SourceRef {
+  /** Path relative to the scanned root. */
+  file: string;
+  /** 1-based line number. */
+  line: number;
+}
+
+/** One labelled row in the scan report. */
+export interface ScanItem extends SourceRef {
+  label: Label;
+  summary: string;
+}
+
+/** A cva compoundVariants entry: classes applied when every axis matches. */
+export interface CompoundRule {
+  when: Record<string, string>;
+  classes: string[];
+}
+
+/**
+ * Literal classes added around the cva call (the `cn()` extras), with the
+ * condition that guards them when they sit inside a conditional.
+ */
+export interface ExtraClasses {
+  /** Condition text (e.g. "props.disabled"), or null when unconditional. */
+  condition: string | null;
+  classes: string[];
+}
+
+/** A cva-styled component found in the scanned app. */
+export interface ComponentModel {
+  /** Exported component name (e.g. "Button"). */
+  name: string;
+  file: string;
+  line: number;
+  /** Local name of the cva variable (e.g. "buttonVariants"). */
+  cvaVar: string;
+  /** cva base class string, split into classes. */
+  base: string[];
+  /** Named variant axes; values map each option to its classes. */
+  axes: { name: string; values: Record<string, string[]> }[];
+  compounds: CompoundRule[];
+  defaults: Record<string, string>;
+  extras: ExtraClasses[];
+  label: Label;
+  notes: string[];
+}
+
+/** One JSX usage of a scanned component. */
+export interface Usage {
+  component: string;
+  file: string;
+  line: number;
+  /**
+   * Resolved literal values per prop; a prop with several literals means an
+   * enumerable dynamic expression (e.g. a ternary of literals).
+   */
+  props: Record<string, string[]>;
+  /** Literal className classes; null when the expression is not fully literal. */
+  className: string[] | null;
+  /**
+   * Prop names that could not be resolved statically and do not affect
+   * styling (event handlers, `value`, …). Style-relevant dynamics live in
+   * `notes` instead and mark the usage needs review.
+   */
+  dynamicProps: string[];
+  label: Label;
+  notes: string[];
+}
+
+export interface ScanResult {
+  root: string;
+  components: ComponentModel[];
+  usages: Usage[];
+  /** Every labelled item (components, usages, unsupported systems), sorted. */
+  items: ScanItem[];
+}
