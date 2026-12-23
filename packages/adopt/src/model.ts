@@ -62,6 +62,23 @@ export interface Usage {
   /** Literal className classes; null when the expression is not fully literal. */
   className: string[] | null;
   /**
+   * Static part of a non-literal `className` (`cn(...)`, template literal,
+   * conditional). `classes` is the union of every class string that can
+   * appear, with branches never combined, so no class set is invented.
+   * `unknownParts` counts sub-expressions that could not be read; when it is
+   * 0, `classes` is exhaustive, otherwise the real className may add more.
+   * Null when className is absent or fully literal (then `className` holds
+   * it). Such usages are always labelled needs review, and their notes still
+   * mention "className".
+   */
+  classNamePartial: { classes: string[]; unknownParts: number } | null;
+  /**
+   * True when every spread attribute forwards a parameter of the enclosing
+   * function (`<Button {...props} />` in a wrapper component), so the usage
+   * says nothing about the wrapper's own call sites. Also noted in `notes`.
+   */
+  wrapper: boolean;
+  /**
    * Prop names that could not be resolved statically and do not affect
    * styling (event handlers, `value`, …). Style-relevant dynamics live in
    * `notes` instead and mark the usage needs review.

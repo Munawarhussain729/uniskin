@@ -196,6 +196,104 @@ function propKey(name: ts.PropertyName): string {
   return name.getText();
 }
 
+/** Helpers whose arguments are class strings (cn/clsx and the common aliases). */
+const CLASS_HELPERS = new Set(["cn", "clsx", "classNames", "classnames", "cx", "twMerge", "twJoin"]);
+
+/** Static part of a non-literal class expression (see {@link Usage.classNamePartial}). */
+interface StaticClassParts {
+  classes: string[];
+  unknownParts: number;
+}
+
+/**
+ * Class strings that can appear in a non-literal class expression: literals
+ * inside helper calls, template literals, array/object entries, and both
+ * branches of conditions. Options are unioned, never combined, so no class
+ * combination is invented. Sub-expressions that cannot be read are counted.
+ */
+function staticClassParts(e: ts.Expression, consts: Map<string, string[]>): StaticClassParts {
+  const classes = new Set<string>();
+  let unknownParts = 0;
+  const add = (s: string) => splitClasses(s).forEach((c) => classes.add(c));
+  const visit = (node: ts.Expression): void => {
+    node = unwrap(node);
+    if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) return add(node.text);
+    if (ts.isTemplateExpression(node)) {
+      add(node.head.text);
+      for (const span of node.templateSpans) {
+        visit(span.expression);
+        add(span.literal.text);
+      }
+      return;
+    }
+    if (ts.isConditionalExpression(node)) {
+      visit(node.whenTrue);
+      visit(node.whenFalse);
+      return;
+    }
+    if (ts.isBinaryExpression(node)) {
+      const op = node.operatorToken.kind;
+      // `cond && "x"`: only the right side is a class; the left is a condition.
+      if (op === ts.SyntaxKind.AmpersandAmpersandToken) return visit(node.right);
+      if (op === ts.SyntaxKind.BarBarToken || op === ts.SyntaxKind.QuestionQuestionToken) {
+        visit(node.left);
+        visit(node.right);
+        return;
+      }
+      unknownParts++;
+      return;
+    }
+    if (ts.isCallExpression(node) && ts.isIdentifier(node.expression)) {
+      if (CLASS_HELPERS.has(node.expression.text)) node.arguments.forEach(visit);
+      else unknownParts++;
+      return;
+    }
+    if (ts.isArrayLiteralExpression(node)) {
+      for (const el of node.elements) {
+        if (ts.isSpreadElement(el)) unknownParts++;
+        else visit(el);
+      }
+      return;
+    }
+    if (ts.isObjectLiteralExpression(node)) {
+      // clsx-style `{ "cls a": condition }`: keys are classes, values are conditions.
+      for (const p of node.properties) {
+        if (ts.isPropertyAssignment(p) && !ts.isComputedPropertyName(p.name)) add(propKey(p.name));
+        else unknownParts++;
+      }
+      return;
+    }
+    if (ts.isIdentifier(node)) {
+      const lits = consts.get(node.text);
+      if (lits) lits.forEach(add);
+      else unknownParts++;
+      return;
+    }
+    unknownParts++;
+  };
+  visit(e);
+  return { classes: [...classes], unknownParts };
+}
+
+/** True when `p` binds the whole props object under `name` (plain param or `...rest`). */
+function isPropsBinding(p: ts.ParameterDeclaration, name: string): boolean {
+  if (ts.isIdentifier(p.name)) return p.name.text === name;
+  if (ts.isObjectBindingPattern(p.name))
+    return p.name.elements.some(
+      (el) => el.dotDotDotToken !== undefined && ts.isIdentifier(el.name) && el.name.text === name,
+    );
+  return false;
+}
+
+/** True when a spread expression forwards a function parameter (a wrapper's props). */
+function forwardsParamProps(expr: ts.Expression): boolean {
+  const e = unwrap(expr);
+  if (!ts.isIdentifier(e)) return false;
+  let cur: ts.Node | undefined = e.parent;
+  while (cur && !ts.isFunctionLike(cur)) cur = cur.parent;
+  return !!cur && ts.isFunctionLike(cur) && cur.parameters.some((p) => isPropsBinding(p, e.text));
+}
+
 interface RawCva {
   varName: string;
   node: ts.CallExpression;
@@ -213,6 +311,10 @@ interface RawUsage {
   /** props resolved to several literal options */
   multiLiteral: string[];
   spread: boolean;
+  /** every spread forwards a function parameter (wrapper component) */
+  forwardsProps: boolean;
+  /** static part of a non-literal className */
+  classNamePartial: StaticClassParts | null;
 }
 
 interface FileInfo {
@@ -387,10 +489,14 @@ function analyzeFile(abs: string, root: string): FileInfo {
           dynamic: [],
           multiLiteral: [],
           spread: false,
+          forwardsProps: false,
+          classNamePartial: null,
         };
+        let allSpreadsForward = true;
         for (const attr of n.attributes.properties) {
           if (ts.isJsxSpreadAttribute(attr)) {
             raw.spread = true;
+            if (!forwardsParamProps(attr.expression)) allSpreadsForward = false;
             continue;
           }
           const name = attr.name.getText(info.sf);
@@ -407,8 +513,15 @@ function analyzeFile(abs: string, root: string): FileInfo {
             if (lits.length > 1) raw.multiLiteral.push(name);
           } else {
             raw.dynamic.push(name);
+            if (
+              name === "className" &&
+              ts.isJsxExpression(attr.initializer) &&
+              attr.initializer.expression
+            )
+              raw.classNamePartial = staticClassParts(attr.initializer.expression, info.consts);
           }
         }
+        raw.forwardsProps = raw.spread && allSpreadsForward;
         if (raw.props.className !== undefined) {
           raw.className = splitClasses(raw.props.className.join(" "));
           delete raw.props.className;
@@ -653,7 +766,8 @@ export function scanApp(rootIn: string, opts: ScanOptions = {}): ScanResult {
         "type",
       ]);
       const notes: string[] = [];
-      if (raw.spread) notes.push("spread attributes");
+      if (raw.spread)
+        notes.push(raw.forwardsProps ? "wrapper: forwards spread props" : "spread attributes");
       for (const name of raw.dynamic)
         if (styleProps.has(name)) notes.push(`prop "${name}" is dynamic`);
       for (const name of raw.multiLiteral)
@@ -668,6 +782,10 @@ export function scanApp(rootIn: string, opts: ScanOptions = {}): ScanResult {
         line: raw.line,
         props: raw.props,
         className: raw.className,
+        classNamePartial: raw.classNamePartial
+          ? { classes: raw.classNamePartial.classes, unknownParts: raw.classNamePartial.unknownParts }
+          : null,
+        wrapper: raw.forwardsProps,
         dynamicProps: raw.dynamic.filter((n) => !styleProps.has(n)),
         label,
         notes,
@@ -695,13 +813,18 @@ export function scanApp(rootIn: string, opts: ScanOptions = {}): ScanResult {
     const props = Object.entries(u.props)
       .map(([k, v]) => `${k}=${v.map((x) => JSON.stringify(x)).join("|")}`)
       .join(" ");
+    const partial = u.classNamePartial
+      ? `static className: ${JSON.stringify(u.classNamePartial.classes.join(" "))}` +
+        (u.classNamePartial.unknownParts ? ` (+${u.classNamePartial.unknownParts} unknown)` : "")
+      : "";
+    const notes = [...u.notes, ...(partial ? [partial] : [])];
     items.push({
       file: u.file,
       line: u.line,
       label: u.label,
       summary:
         `<${u.component}${props ? ` ${props}` : ""}>` +
-        (u.notes.length ? ` — ${u.notes.join("; ")}` : ""),
+        (notes.length ? ` — ${notes.join("; ")}` : ""),
     });
   }
   for (const info of files) {
