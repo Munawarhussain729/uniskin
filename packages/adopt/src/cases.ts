@@ -128,7 +128,8 @@ function skinClasses(
   const out = [`ui-${slot}`];
   for (const axis of component.axes) {
     const value = props[axis.name];
-    if (typeof value !== "string") continue;
+    // cva treats an empty string like an unset prop: the default applies.
+    if (typeof value !== "string" || value === "") continue;
     const cls = modifierClass(component, axis.name, value);
     if (cls) out.push(cls);
   }

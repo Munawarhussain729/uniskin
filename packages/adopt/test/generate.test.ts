@@ -1,3 +1,4 @@
+import { atRulesLast } from "../src/generate.js";
 import type { CssRuleObject } from "uniskin/adapter";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -299,4 +300,19 @@ describe("generate", () => {
     };
     await expect(generate({ dir: fixture, scan })).rejects.toBeInstanceOf(ClashError);
   }, TIMEOUT);
+});
+
+describe("atRulesLast", () => {
+  it("puts breakpoints after plain rules, narrowest first", () => {
+    const out = atRulesLast({
+      "@media (min-width: 1024px)": {},
+      "@media (min-width: 640px)": {},
+      "align-items": "flex-start",
+    });
+    expect(Object.keys(out)).toEqual([
+      "align-items",
+      "@media (min-width: 640px)",
+      "@media (min-width: 1024px)",
+    ]);
+  });
 });
