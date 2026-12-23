@@ -50,6 +50,11 @@ describe("check", () => {
     const skin = read("css/skin.css");
     expect(skin).toContain(".ui-button");
 
+    // Every mode links the same app CSS, so differences isolate the skin.
+    for (const mode of ["tw3", "tw4", "skin"]) {
+      expect(read(`page/${mode}.html`)).toContain('href="/base.css"');
+    }
+
     // Captures stay stable: transitions and animations are off.
     expect(read("page/page.css")).toContain("transition: none");
 
