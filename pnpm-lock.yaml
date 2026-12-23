@@ -388,6 +388,15 @@ importers:
         specifier: workspace:*
         version: link:../uniskin
 
+  packages/adopt:
+    devDependencies:
+      '@types/node':
+        specifier: ^26.6.12
+        version: 26.6.12
+      typescript:
+        specifier: ^5.9.3
+        version: 5.9.3
+
   packages/react:
     devDependencies:
       '@testing-library/dom':
