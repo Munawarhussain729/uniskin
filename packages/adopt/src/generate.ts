@@ -10,7 +10,8 @@ import {
   assertNoClashes,
   ClashError,
   conditionSelector,
-  slotFor,
+  modifierClass,
+  normalizeModifier,
   vocabularyName,
 } from "./plan.js";
 import { scanApp } from "./scan.js";
@@ -119,14 +120,18 @@ interface SlotList {
   key: string;
   /** Extra selector wrap (compound rules, read-only extras). */
   ctx?: string;
-  /** A default value's rule: applies only while no other value is selected. */
-  gated?: boolean;
   /** Human label for reports. */
   label: string;
   classes: string[];
 }
 
-/** Class lists per slot for one component — before conflict resolution. */
+/**
+ * Class lists for one component, in cva's application order: the base, then
+ * each axis's values in declaration order, then the conditional extras and
+ * the compound rules. Every list lands in the base rule (or a native state
+ * slot) under a zero-specificity `:where()` condition, so later lists win
+ * exactly where tailwind-merge would keep the later class.
+ */
 function slotClassLists(component: ComponentModel): {
   lists: SlotList[];
   claims: Map<string, { axis: string; value: string }[]>;
@@ -137,31 +142,51 @@ function slotClassLists(component: ComponentModel): {
   const unmappedExtras: { condition: string; classes: string[] }[] = [];
 
   const base = [...component.base];
-  // A default with other values on its axis applies only while none of them
-  // is selected, so it is gated with `:where()` (zero specificity: the rule
-  // keeps base's specificity and loses to every value's own rule, as in cva).
-  // A single-valued axis needs no gate and folds into base.
-  const gatedDefaults: SlotList[] = [];
-  for (const axis of component.axes) {
-    const dflt = component.defaults[axis.name];
-    if (dflt === undefined) continue;
-    const classes = axis.values[dflt] ?? [];
-    const gate = conditionSelector(component, axis.name, dflt);
-    if (!gate) base.push(...classes);
-    else if (classes.length > 0)
-      gatedDefaults.push({
-        key: "base",
-        ctx: `&:where(${gate})`,
-        gated: true,
-        label: `${axis.name}=${dflt} (default)`,
-        classes: [...classes],
-      });
-  }
   for (const extra of component.extras) {
     if (extra.condition === null) base.push(...extra.classes);
   }
   lists.push({ key: "base", label: "base", classes: base });
-  lists.push(...gatedDefaults);
+
+  for (const axis of component.axes) {
+    for (const [value, classes] of Object.entries(axis.values)) {
+      const name = normalizeModifier(`${axis.name}-${value}`);
+      const list = claims.get(name) ?? [];
+      list.push({ axis: axis.name, value });
+      claims.set(name, list);
+      if (classes.length === 0) continue;
+      const isDefault = component.defaults[axis.name] === value;
+      // A default applies only while no other value of its axis is selected;
+      // a non-default applies when its own class is present.
+      const cond = isDefault
+        ? conditionSelector(component, axis.name, value)
+        : `.${modifierClass(component, axis.name, value)}`;
+      if (cond === "") {
+        lists[0]!.classes.push(...classes);
+        continue;
+      }
+      lists.push({
+        key: "base",
+        ctx: `&:where(${cond})`,
+        label: `${axis.name}=${value}${isDefault ? " (default)" : ""}`,
+        classes: [...classes],
+      });
+    }
+  }
+
+  const axisOrder = component.axes.map((a) => a.name);
+  for (const rule of component.compounds) {
+    const conditioned = axisOrder.filter((a) => rule.when[a] !== undefined);
+    if (conditioned.length === 0 || rule.classes.length === 0) continue;
+    const cond = conditioned
+      .map((a) => conditionSelector(component, a, rule.when[a]!))
+      .join("");
+    lists.push({
+      key: "base",
+      ctx: `&:where(${cond})`,
+      label: `compound ${conditioned.map((a) => `${a}=${rule.when[a]}`).join("+")}`,
+      classes: [...rule.classes],
+    });
+  }
 
   for (const extra of component.extras) {
     if (extra.condition === null || extra.classes.length === 0) continue;
@@ -180,49 +205,6 @@ function slotClassLists(component: ComponentModel): {
         classes: [...extra.classes],
       });
     }
-  }
-
-  for (const axis of component.axes) {
-    for (const [value, classes] of Object.entries(axis.values)) {
-      const target = slotFor(component, axis.name, value);
-      if (target.group === "base") continue; // already folded above
-      const name = target.name;
-      const list = claims.get(name) ?? [];
-      list.push({ axis: axis.name, value });
-      claims.set(name, list);
-      if (classes.length === 0) continue;
-      lists.push({
-        key: `${target.group}.${name}`,
-        label: `${axis.name}=${value}`,
-        classes: [...classes],
-      });
-    }
-  }
-
-  const axisOrder = component.axes.map((a) => a.name);
-  for (const rule of component.compounds) {
-    const conditioned = axisOrder.filter((a) => rule.when[a] !== undefined);
-    if (conditioned.length === 0 || rule.classes.length === 0) continue;
-    // Scope onto the last conditioned axis whose value has its own slot; a
-    // default value there is expressed as `:not()` of the other values.
-    // With every value default, the compound sits in base, qualified by the
-    // full condition, so it still outranks each value's own rule.
-    const last = [...conditioned]
-      .reverse()
-      .find((a) => slotFor(component, a, rule.when[a]!).group !== "base");
-    const target = last
-      ? slotFor(component, last, rule.when[last]!)
-      : { group: "base" as const, name: "" };
-    const others = conditioned
-      .filter((a) => a !== last)
-      .map((a) => conditionSelector(component, a, rule.when[a]!))
-      .join("");
-    lists.push({
-      key: target.group === "base" ? "base" : `${target.group}.${target.name}`,
-      ctx: `&${others}`,
-      label: `compound ${conditioned.map((a) => `${a}=${rule.when[a]}`).join("+")}`,
-      classes: [...rule.classes],
-    });
   }
 
   return { lists, claims, unmappedExtras };
@@ -299,13 +281,13 @@ function gatedDeclarations(own: CssRuleObject, hover: boolean): CssRuleObject {
   };
   for (const [key, value] of Object.entries(own)) {
     if (!value || typeof value !== "object") continue;
-    if (!hover && key.startsWith("&:where(")) take(value as CssRuleObject);
+    if (!hover && key.startsWith("&:where(:not(")) take(value as CssRuleObject);
     if (hover && key === "@media (hover: hover)") {
       for (const [inner, rule] of Object.entries(value as CssRuleObject)) {
-        if (inner.startsWith("&:where(") && rule && typeof rule === "object") take(rule as CssRuleObject);
+        if (inner.startsWith("&:where(:not(") && rule && typeof rule === "object") take(rule as CssRuleObject);
         if (rule && typeof rule === "object" && inner.startsWith("@supports")) {
           for (const [deep, r2] of Object.entries(rule as CssRuleObject)) {
-            if (deep.startsWith("&:where(") && r2 && typeof r2 === "object") take(r2 as CssRuleObject);
+            if (deep.startsWith("&:where(:not(") && r2 && typeof r2 === "object") take(r2 as CssRuleObject);
           }
         }
       }
@@ -328,12 +310,14 @@ function topLevelStrings(rule: CssRuleObject | undefined): CssRuleObject {
 function neutralize(def: ComponentDef, vocab: keyof NonNullable<Adapter["components"]>): ComponentDef {
   const dflt = defaultAdapter.components?.[vocab] as ComponentDef | undefined;
   if (!dflt) return def;
+  // Every value's style lives in base or the native state slots; the default
+  // theme's intent/style/size/variant modifiers never match a skin class.
   const own = def.base ?? {};
   const ownStrings = topLevelStrings(own);
   const gatedRest = gatedDeclarations(own, false);
   const gatedHover = gatedDeclarations(own, true);
   const out: ComponentDef = {};
-  for (const group of ["base", "intents", "styles", "sizes", "states", "variants"] as const) {
+  for (const group of ["base", "states"] as const) {
     if (group === "base") {
       const b = dflt.base;
       const o = def.base;
@@ -494,15 +478,14 @@ export async function generate(opts: GenerateOptions): Promise<GenerateResult> {
         }
         for (const rule of rules) {
           const state =
-            list.key === "base" && rule.atRules.length === 0 && (!list.ctx || list.gated)
+            list.key === "base" && rule.atRules.length === 0
               ? STATE_CONTEXTS[rule.selector]
               : undefined;
           if (state) {
+            // the states slot already implies the state; only the condition is nested
             const stateRule = setPath(def, `states.${state}`);
-            if (list.gated) {
-              // the states slot already implies the state; only the gate is nested
-              mergeDecls((stateRule[list.ctx!] ??= {}) as CssRuleObject, rule.decls);
-            } else mergeDecls(stateRule, rule.decls);
+            if (list.ctx) mergeDecls((stateRule[list.ctx] ??= {}) as CssRuleObject, rule.decls);
+            else mergeDecls(stateRule, rule.decls);
             continue;
           }
           const selector = list.ctx

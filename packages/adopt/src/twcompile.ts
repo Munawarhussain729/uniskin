@@ -236,7 +236,8 @@ export function insertRule(slot: CssRuleObject, rule: CompiledRule, selector?: s
   }
   const existing = node[sel];
   if (existing && typeof existing === "object") mergeDecls(existing, rule.decls);
-  else node[sel] = rule.decls;
+  // copy: the same compiled rule is inserted into several slots and merged into later
+  else node[sel] = structuredClone(rule.decls);
 }
 
 /** `--tw-*` variable names referenced anywhere in a rule tree. */

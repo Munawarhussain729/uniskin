@@ -42,27 +42,20 @@ describe("generate", () => {
       button.base?.["&:where(:not(.ui-size-small):not(.ui-size-tall))"]?.height,
     ).toBe("calc(var(--spacing) * 10)"); // size default h-10
 
-    // color axis → intents where canonical, ui-color-* otherwise
-    expect(button.intents?.danger?.["background-color"]).toBe("hsl(var(--danger) / 1)");
-    expect(button.variants?.["color-brand"]?.["background-color"]).toBe(
-      "hsl(var(--brand) / 1)",
-    );
-    expect(button.variants?.["color-plain"]).toBeTruthy();
+    // every axis value is a zero-specificity rule in base, named by its axis
+    const on = (def: typeof button, cls: string) =>
+      def.base?.[`&:where(.${cls})`] as Record<string, unknown> | undefined;
+    expect(on(button, "ui-color-danger")?.["background-color"]).toBe("hsl(var(--danger) / 1)");
+    expect(on(button, "ui-color-brand")?.["background-color"]).toBe("hsl(var(--brand) / 1)");
+    expect(on(button, "ui-color-plain")).toBeTruthy();
+    expect(on(button, "ui-variant-outline")?.["background-color"]).toBe("transparent");
+    expect(on(button, "ui-size-small")?.height).toBe("calc(var(--spacing) * 8)");
+    expect(on(input, "ui-shadow-md")).toBeTruthy();
+    expect(on(input, "ui-radius-none")?.["border-radius"]).toBe("0");
+    expect(on(input, "ui-variant-flat")).toBeTruthy();
+    // no default-theme intent, style or size slot is emitted
+    expect(Object.keys(button).sort()).toEqual(["base", "states"]);
 
-    // variant axis → styles where canonical
-    expect(button.styles?.outline?.["background-color"]).toBe("transparent");
-    expect(button.styles?.ghost).toBeTruthy();
-
-    // extra size values → ui-size-* variants (ui-sm/ui-lg are the size axis only)
-    expect(button.variants?.["size-small"]?.height).toBe("calc(var(--spacing) * 8)");
-    expect(button.variants?.["size-tall"]).toBeTruthy();
-
-    // shadow/radius axes on Input → namespaced variants
-    expect(input.variants?.["shadow-md"]).toBeTruthy();
-    expect(input.variants?.["radius-pill"]).toBeTruthy();
-    expect(input.variants?.["radius-none"]?.["border-radius"]).toBe("0");
-    expect(input.variants?.["size-2xl"]).toBeTruthy();
-    expect(input.variants?.["variant-flat"]).toBeTruthy();
     // Input's default variant (boxed) is gated on the other variants
     expect(input.base?.["border-width"]).toBeUndefined();
     expect(
@@ -80,25 +73,28 @@ describe("generate", () => {
     expect(button.states?.disabled?.cursor).toBe("not-allowed");
 
     // dark: stays a .dark selector, never a media query
-    const plain = slot(button.variants?.["color-plain"], "color-plain variant");
-    expect(plain["&:is(.dark *)"]).toBeTruthy();
+    expect(deepKeys(button.base ?? {}).some((k) => k.includes("ui-color-plain") && k.includes("is(.dark *)"))).toBe(true);
     expect(JSON.stringify(adapter)).not.toContain("prefers-color-scheme");
   }, TIMEOUT);
 
-  it("nests compound variants under the last conditioned axis", async () => {
+  it("emits compound variants after the axes, on their full condition", async () => {
     const { adapter } = await generate({ dir: fixture });
     const button = slot(adapter.components?.button, "button");
-    const input = slot(adapter.components?.input, "input");
+    const keys = Object.keys(button.base ?? {});
+    const compound = "&:where(.ui-color-danger.ui-variant-outline)";
+    expect(keys).toContain(compound);
+    expect(keys.indexOf(compound)).toBeGreaterThan(keys.indexOf("&:where(.ui-variant-outline)"));
+    // a default condition is the absence of the other values
+    expect(keys).toContain(
+      "&:where(:not(.ui-color-brand):not(.ui-color-danger):not(.ui-color-plain).ui-variant-ghost)",
+    );
+  }, TIMEOUT);
 
-    // {variant: outline, color: danger} → inside styles.outline as &.ui-danger
-    expect(button.styles?.outline?.["&.ui-danger"]).toBeTruthy();
-    // {variant: ghost, color: default} → default value = absence of the other colour classes
-    const ghost = slot(button.styles?.ghost, "ghost style");
-    const key = Object.keys(ghost).find((k) => k.startsWith("&:not("));
-    expect(key).toBe("&:not(.ui-color-brand):not(.ui-danger):not(.ui-color-plain)");
-
-    // Input {variant: flat, color: brand} → inside variants["variant-flat"] as &.ui-color-brand
-    expect(input.variants?.["variant-flat"]?.["&.ui-color-brand"]).toBeTruthy();
+  it("does not leak one rule's classes into another that shares a class", async () => {
+    const { adapter } = await generate({ dir: fixture });
+    const button = slot(adapter.components?.button, "button");
+    const outline = button.base?.["&:where(.ui-variant-outline)"] as Record<string, unknown>;
+    expect(outline.color).toBeUndefined();
   }, TIMEOUT);
 
   it("carries the app's CSS variables into tokens and darkTokens", async () => {
@@ -118,8 +114,6 @@ describe("generate", () => {
     expect(button.base?.["--ui-c"]).toBe("revert-layer");
     // but what the app does style stays
     expect(button.base?.display).toBe("inline-flex");
-    // the unused lg size falls back to the component's own base font-size, not the default's
-    expect(button.sizes?.lg?.["font-size"]).toBe("var(--text-sm)");
     // a base state reset falls back to the base's own value only, never the gated colour default
     expect(button.base?.["&:hover"]?.["background-color"]).toBe("revert-layer");
   }, TIMEOUT);
@@ -179,7 +173,7 @@ describe("generate", () => {
     expect(sizeDefault["padding-block"]).toBeTruthy();
 
     // colour default's hover background is gated too, not a plain base :hover rule
-    const colourGate = "&:where(:not(.ui-color-brand):not(.ui-danger):not(.ui-color-plain))";
+    const colourGate = "&:where(:not(.ui-color-brand):not(.ui-color-danger):not(.ui-color-plain))";
     expect(JSON.stringify(button.base?.["&:hover"] ?? {})).not.toContain("--brand");
     expect(JSON.stringify(button.base?.["@media (hover: hover)"])).toContain(`${colourGate}:hover`);
   }, TIMEOUT);
@@ -269,22 +263,10 @@ describe("generate", () => {
     const button = slot(adapter.components?.button, "button");
     expect(report.uncompiled).toEqual([]);
 
-    // {color: danger, size: sm}: sizes.sm, qualified by the colour class
-    expect(
-      (button.sizes?.sm?.["&.ui-danger"] as Record<string, unknown> | undefined)?.["box-shadow"],
-    ).toBeTruthy();
-    // {color: danger, size: default}: intents.danger, size default as :not(sm)
-    expect(
-      (button.intents?.danger?.["&:not(.ui-sm)"] as Record<string, unknown> | undefined)?.[
-        "border-radius"
-      ],
-    ).toBe("0");
-    // {size: default}: base, qualified by :not(sm) so it only applies at default size
-    expect(
-      (button.base?.["&:not(.ui-sm)"] as Record<string, unknown> | undefined)?.[
-        "text-decoration-line"
-      ],
-    ).toBe("underline");
+    const at = (key: string) => button.base?.[key] as Record<string, unknown> | undefined;
+    expect(at("&:where(.ui-color-danger.ui-size-sm)")?.["box-shadow"]).toBeTruthy();
+    expect(at("&:where(.ui-color-danger:not(.ui-size-sm))")?.["border-radius"]).toBe("0");
+    expect(at("&:where(:not(.ui-size-sm))")?.["text-decoration-line"]).toBe("underline");
   }, TIMEOUT);
 
   it("fails loudly on cross-axis modifier clashes", async () => {
@@ -300,8 +282,8 @@ describe("generate", () => {
           cvaVar: "v",
           base: [],
           axes: [
-            { name: "color", values: { primary: ["bg-brand"] } },
-            { name: "intent", values: { primary: ["bg-danger"] } },
+            { name: "color", values: { "soft-primary": ["bg-brand"] } },
+            { name: "color-soft", values: { primary: ["bg-danger"] } },
           ],
           compounds: [],
           defaults: {},

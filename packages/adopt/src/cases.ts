@@ -133,9 +133,9 @@ function skinClasses(
     const cls = modifierClass(component, axis.name, value);
     if (cls) out.push(cls);
   }
-  // State slots also emit `.ui-<state>` selectors; carry the class so the
-  // skin render matches what a rewritten component would emit.
-  if (state === "disabled" || state === "loading") out.push(`ui-${state}`);
+  // The disabled state's slot also matches `.ui-disabled`; a loading button
+  // is only disabled plus its own spinner, so it carries no state class.
+  if (state === "disabled") out.push("ui-disabled");
   for (const cls of className) out.push(cls);
   return out;
 }
