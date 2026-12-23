@@ -1,4 +1,5 @@
 import { parseArgs } from "node:util";
+import { runCheck } from "../commands/check.js";
 import { runGenerate } from "../commands/generate.js";
 import { runScan } from "../commands/scan.js";
 
@@ -15,7 +16,8 @@ Usage:
   adopt scan <app-dir> [--components Button,Input] [--out <file>]
   adopt generate <app-dir> [--components Button,Input] [--out <file>]
                [--name <adapter-name>] [--css <stylesheet>]
-  adopt check <app-dir> [--skin <file>] [--report <file>]
+  adopt check <app-dir> [--skin <file>] [--out <dir>] [--css <stylesheet>]
+              [--components Button,Input]
 
 scan      Find cva component definitions and their usages; label each
           automatic, needs review or unsupported, with file and line.
@@ -77,7 +79,17 @@ export async function main(argv: string[], io: Io = realIo()): Promise<number> {
       );
     }
     if (command === "check") {
-      throw new CliError(`"adopt check" is not implemented yet.`);
+      if (rest.length !== 1) throw new CliError("Usage: adopt check <app-dir>");
+      return await runCheck(
+        {
+          dir: rest[0]!,
+          components: values.components?.split(",").filter(Boolean),
+          out: values.out,
+          skin: values.skin,
+          css: values.css,
+        },
+        io,
+      );
     }
     throw new CliError(`Unknown command "${command}".\n\n${HELP}`);
   } catch (e) {
