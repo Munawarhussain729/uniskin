@@ -9,7 +9,7 @@ const buttonVariants = cva(
         default: "bg-brand text-brand-fg hover:bg-brand/80",
         brand: "bg-brand text-brand-fg hover:bg-brand/80",
         danger: "bg-danger text-danger-fg hover:bg-danger/80",
-        plain: "border border-edge text-ink bg-paper hover:bg-edge",
+        plain: "border border-edge text-ink bg-paper hover:bg-edge dark:bg-ink dark:text-paper",
       },
       variant: {
         outline: "border border-current bg-transparent",
