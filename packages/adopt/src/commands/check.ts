@@ -58,11 +58,11 @@ export function sampleCases(cases: RenderCase[], size: number): RenderCase[] {
   return cases.filter((c) => chosen.has(c.id));
 }
 
-function htmlShell(mode: string, extraCss: string[]): string {
+function htmlShell(mode: string, extraCss: string[], skinHasBase: boolean): string {
   const links = [
     `<link rel="stylesheet" href="/page.css">`,
-    // The skin sheet already carries the app's own styles; see `compatCss`.
-    ...(mode === "skin" ? ["skin"] : ["base", mode]).map(
+    // A skin sheet built from a Tailwind 3 app already carries its styles.
+    ...(mode === "skin" && skinHasBase ? ["skin"] : ["base", mode]).map(
       (name) => `<link rel="stylesheet" href="/${name}.css">`,
     ),
     ...extraCss.map((f) => `<link rel="stylesheet" href="/${path.basename(f)}">`),
@@ -185,7 +185,7 @@ export async function runCheck(opts: CheckCommandOptions, io: Io): Promise<numbe
   for (const mode of modes) {
     fs.writeFileSync(
       path.join(buildDir, `${mode}.html`),
-      htmlShell(mode, bundle.extraCss),
+      htmlShell(mode, bundle.extraCss, styles.skinHasBase),
     );
   }
 

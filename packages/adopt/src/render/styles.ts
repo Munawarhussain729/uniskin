@@ -41,6 +41,8 @@ export interface BuiltStyles {
   tw3: string | null;
   tw4: string;
   skin: string | null;
+  /** The skin sheet already holds the app's own styles, so `base` is not linked with it. */
+  skinHasBase: boolean;
   themeClass: string | null;
   notes: string[];
 }
@@ -418,6 +420,7 @@ export async function buildStyles(opts: BuildStylesOptions): Promise<BuiltStyles
   );
 
   let skin: string | null = null;
+  let skinHasBase = false;
   if (opts.skinPath) {
     const uniskin = createRequire(import.meta.url).resolve("uniskin");
     skin = await tw4Compile(
@@ -429,9 +432,12 @@ export async function buildStyles(opts: BuildStylesOptions): Promise<BuiltStyles
       opts.uiCandidates ?? [],
     );
     const compat = await compatCss(root, opts.configPath, entryCss);
-    if (compat) skin += `\n${compat}`;
+    if (compat) {
+      skin += `\n${compat}`;
+      skinHasBase = true;
+    }
   }
 
   const themeClass = defaultThemeClass(root);
-  return { base, tw3, tw4, skin, themeClass, notes };
+  return { base, tw3, tw4, skin, skinHasBase, themeClass, notes };
 }
