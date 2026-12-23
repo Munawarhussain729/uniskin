@@ -2,7 +2,7 @@ import fs from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { resolveAdapter } from "uniskin";
-import { enumerateCases } from "../cases.js";
+import { enumerateCases, type RenderCase } from "../cases.js";
 import type { Io } from "../cli/main.js";
 import { findTailwindConfig, generate } from "../generate.js";
 import { vocabularyName } from "../plan.js";
@@ -18,6 +18,44 @@ export interface CheckCommandOptions {
   out?: string;
   skin?: string;
   css?: string;
+  /** Score only a deterministic sample of this many cases. */
+  sample?: number;
+}
+
+function fnv1a(s: string): number {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  return h;
+}
+
+/**
+ * A deterministic sample of `size` cases. Cases are grouped by component and
+ * state; each group is ordered by a hash of the case id, then the groups are
+ * taken in turn (round-robin), so every component and state is represented
+ * before any one of them gets a second case. Output keeps the input order.
+ */
+export function sampleCases(cases: RenderCase[], size: number): RenderCase[] {
+  if (size >= cases.length) return cases;
+  const groups = new Map<string, RenderCase[]>();
+  for (const c of cases) {
+    const key = `${c.component}\u0000${c.state}`;
+    groups.set(key, [...(groups.get(key) ?? []), c]);
+  }
+  const ordered = [...groups.keys()].sort().map((key) =>
+    groups.get(key)!.sort((a, b) => fnv1a(a.id) - fnv1a(b.id) || a.id.localeCompare(b.id)),
+  );
+  const chosen = new Set<string>();
+  for (let round = 0; chosen.size < size; round++) {
+    const picks = ordered.filter((g) => round < g.length).map((g) => g[round]!);
+    if (picks.length === 0) break;
+    for (const c of picks) {
+      if (chosen.size < size) chosen.add(c.id);
+    }
+  }
+  return cases.filter((c) => chosen.has(c.id));
 }
 
 function htmlShell(mode: string, extraCss: string[]): string {
@@ -87,12 +125,23 @@ export async function runCheck(opts: CheckCommandOptions, io: Io): Promise<numbe
     for (const n of gen.report.notes) io.log(`  note: ${n}`);
   }
 
-  const { cases, skipped, notes } = enumerateCases(scan);
+  const enumerated = enumerateCases(scan);
+  const { skipped, notes } = enumerated;
   for (const s of skipped) {
     io.log(`  skipped case ${s.component} at ${s.file}:${s.line}: ${s.reason}`);
   }
-  if (cases.length === 0) {
+  if (enumerated.cases.length === 0) {
     throw new Error("adopt check: no renderable cases — every usage needs review");
+  }
+  const cases = opts.sample ? sampleCases(enumerated.cases, opts.sample) : enumerated.cases;
+  const sample =
+    opts.sample !== undefined && cases.length < enumerated.cases.length
+      ? { size: cases.length, of: enumerated.cases.length }
+      : undefined;
+  if (sample) {
+    io.log(
+      `SAMPLE: ${sample.size} of ${sample.of} cases (deterministic; rates describe the sample)`,
+    );
   }
 
   const configPath = findTailwindConfig(root);
@@ -164,6 +213,7 @@ export async function runCheck(opts: CheckCommandOptions, io: Io): Promise<numbe
       outDir: out,
       skipped,
       needsReview: scan.usages.filter((u) => u.label === "needs review").length,
+      sample,
     },
     io,
   );
