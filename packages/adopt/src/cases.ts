@@ -193,6 +193,11 @@ export function enumerateCases(scan: ScanResult): CasesResult {
     for (const [k, v] of Object.entries(props)) baseProps[k] = coerce(v);
     if (usage.className?.length) baseProps.className = usage.className.join(" ");
     Object.assign(baseProps, CONTENT_PROPS[slot] ?? {});
+    // A file input rejects a programmatic value, and a usage-supplied
+    // `value` already makes it controlled — either way, no filler text.
+    if (baseProps.type === "file" || baseProps.value !== undefined) {
+      delete baseProps.defaultValue;
+    }
     const childIsElement = baseProps.asChild === true;
     const children = CHILD_TEXT[slot];
 

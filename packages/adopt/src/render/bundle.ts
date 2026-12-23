@@ -169,6 +169,20 @@ const SECTIONS = [
   ["dark", "dark", "rtl"],
 ];
 
+// One broken case (e.g. a stubbed import the component calls at render)
+// must not take down the whole page — the cell degrades to an error
+// marker and its captures are simply absent.
+class CellBoundary extends React.Component {
+  constructor(props) { super(props); this.state = { error: null }; }
+  static getDerivedStateFromError(error) { return { error }; }
+  render() {
+    if (this.state.error) {
+      return <div className="adopt-cell-error">{String(this.state.error)}</div>;
+    }
+    return this.props.children;
+  }
+}
+
 function Cell({ c }) {
   const Comp = COMPONENTS[c.component];
   const props = { ...c.props };
@@ -180,7 +194,7 @@ function Cell({ c }) {
   return (
     <div className="adopt-cell" data-case-id={c.id} data-case-state={c.state}>
       <div className="adopt-cell-label">{c.id} {c.desc}</div>
-      <Comp {...props}>{kids}</Comp>
+      <CellBoundary><Comp {...props}>{kids}</Comp></CellBoundary>
     </div>
   );
 }
@@ -211,12 +225,15 @@ createRoot(document.getElementById("root")).render(<App />);
 `;
 }
 
-const PAGE_CSS = `.adopt-section { padding: 12px; }
+const PAGE_CSS = `/* Captures must be stable: no mid-transition or mid-animation values. */
+*, *::before, *::after { transition: none !important; animation: none !important; }
+.adopt-section { padding: 12px; }
 .adopt-section.dark { background: hsl(var(--background, 0 0% 12%)); }
 .adopt-section-label { font: 600 11px/1.4 ui-monospace, monospace; color: #999; margin: 0 0 4px; }
 .adopt-grid { display: flex; flex-wrap: wrap; gap: 6px; }
 .adopt-cell { border: 1px dashed #ccc; padding: 14px 16px; }
 .adopt-cell-label { font: 10px/1.5 ui-monospace, monospace; color: #888; margin-bottom: 8px; white-space: nowrap; }
+.adopt-cell-error { font: 10px/1.5 ui-monospace, monospace; color: #b91c1c; max-width: 340px; white-space: pre-wrap; }
 `;
 
 export async function bundleCases(opts: BundleOptions): Promise<BundleResult> {
@@ -236,6 +253,15 @@ export async function bundleCases(opts: BundleOptions): Promise<BundleResult> {
   const aliases = tsconfigPaths(opts.root);
   const stubbed = new Map<string, { names: Set<string>; hasDefault: boolean }>();
   const stubKey = (importer: string, spec: string) => `${importer}::${spec}`;
+
+  // App-owned specifiers (relative paths, tsconfig aliases) must resolve —
+  // stubbing the app's own code would silently falsify the render.
+  const isAppInternal = (spec: string, importer: string): boolean => {
+    if (spec.startsWith(".")) return !importer.includes("node_modules");
+    return aliases.some((a) =>
+      a.match.endsWith("/*") ? spec.startsWith(a.match.slice(0, -1)) : spec === a.match,
+    );
+  };
 
   const plugin: import("esbuild").Plugin = {
     name: "adopt-render",
@@ -328,10 +354,15 @@ export async function bundleCases(opts: BundleOptions): Promise<BundleResult> {
         }));
       if (unresolved.length === 0) throw e;
       for (const { spec, importer } of unresolved) {
-        const key = stubKey(
-          importer ? path.resolve(opts.buildDir, importer) : "",
-          spec,
-        );
+        const absImporter = importer ? path.resolve(opts.buildDir, importer) : "";
+        if (isAppInternal(spec, absImporter)) {
+          throw new Error(
+            `adopt check: app file "${spec}" imported by ${absImporter} did not ` +
+              `resolve — check the file exists and the app's tsconfig paths are covered`,
+            { cause: e },
+          );
+        }
+        const key = stubKey(absImporter, spec);
         if (!stubbed.has(key)) {
           const { names, hasDefault } = importedNames(spec, key.split("::")[0]!);
           stubbed.set(key, { names: new Set(names), hasDefault });
