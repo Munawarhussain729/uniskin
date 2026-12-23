@@ -2,6 +2,7 @@ import fs from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { candidateStylesheets } from "../cssvars.js";
+import { appTailwind3 } from "../tw3.js";
 
 /**
  * Build the four stylesheets `check` pages link to:
@@ -324,6 +325,39 @@ async function tw4Compile(
   return build([...new Set([...scanned, ...extraCandidates])]);
 }
 
+/**
+ * The app's own stylesheet as its Tailwind 3 builds it, minus utilities, for
+ * the migrated app's base layer. Tailwind 3 flattens `@layer` and resolves
+ * `@apply` by its own rules; handing the source to Tailwind 4 instead would
+ * reorder theme variables. Null without Tailwind 3.
+ */
+async function compatCss(
+  root: string,
+  configPath: string,
+  entryCss: string | null,
+): Promise<string | null> {
+  const tailwind = appTailwind3(root, configPath);
+  if (!tailwind || entryCss === null) return null;
+  const sheet = await tw3Css(
+    root,
+    configPath,
+    entryCss.replace(/@tailwind\s+utilities\s*;/g, ""),
+    [],
+  );
+  if (sheet === null) return null;
+  return `@layer base {\n${tailwind.palette()}\n${sheet}\n}\n`;
+}
+
+/** `compatCss` for the app's discovered (or given) Tailwind entry. */
+export async function appCompatCss(
+  root: string,
+  configPath: string,
+  css?: string,
+): Promise<string | null> {
+  if (!appTailwind3(root, configPath)) return null;
+  return compatCss(root, configPath, stylesheetCss(tailwindEntry(root, css), root, []));
+}
+
 export async function buildStyles(opts: BuildStylesOptions): Promise<BuiltStyles> {
   const root = opts.root;
   const notes: string[] = [];
@@ -394,6 +428,8 @@ export async function buildStyles(opts: BuildStylesOptions): Promise<BuiltStyles
         `${sourceScan}`,
       opts.uiCandidates ?? [],
     );
+    const compat = await compatCss(root, opts.configPath, entryCss);
+    if (compat) skin += `\n${compat}`;
   }
 
   const themeClass = defaultThemeClass(root);

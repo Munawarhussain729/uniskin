@@ -61,8 +61,10 @@ export function sampleCases(cases: RenderCase[], size: number): RenderCase[] {
 function htmlShell(mode: string, extraCss: string[]): string {
   const links = [
     `<link rel="stylesheet" href="/page.css">`,
-    `<link rel="stylesheet" href="/base.css">`,
-    `<link rel="stylesheet" href="/${mode}.css">`,
+    // The skin sheet already carries the app's own styles; see `compatCss`.
+    ...(mode === "skin" ? ["skin"] : ["base", mode]).map(
+      (name) => `<link rel="stylesheet" href="/${name}.css">`,
+    ),
     ...extraCss.map((f) => `<link rel="stylesheet" href="/${path.basename(f)}">`),
   ];
   return `<!doctype html>
