@@ -20,10 +20,10 @@ export interface CheckCommandOptions {
   css?: string;
 }
 
-function htmlShell(mode: string, withBase: boolean, extraCss: string[]): string {
+function htmlShell(mode: string, extraCss: string[]): string {
   const links = [
     `<link rel="stylesheet" href="/page.css">`,
-    ...(withBase ? [`<link rel="stylesheet" href="/base.css">`] : []),
+    `<link rel="stylesheet" href="/base.css">`,
     `<link rel="stylesheet" href="/${mode}.css">`,
     ...extraCss.map((f) => `<link rel="stylesheet" href="/${path.basename(f)}">`),
   ];
@@ -134,7 +134,7 @@ export async function runCheck(opts: CheckCommandOptions, io: Io): Promise<numbe
   for (const mode of modes) {
     fs.writeFileSync(
       path.join(buildDir, `${mode}.html`),
-      htmlShell(mode, mode !== "tw3", bundle.extraCss),
+      htmlShell(mode, bundle.extraCss),
     );
   }
 

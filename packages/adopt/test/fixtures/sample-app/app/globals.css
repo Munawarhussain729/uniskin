@@ -23,3 +23,9 @@
     --field-100: 222 30% 20%;
   }
 }
+
+@layer components {
+  .lifted {
+    @apply shadow-md -translate-y-0.5;
+  }
+}

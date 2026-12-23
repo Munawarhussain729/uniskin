@@ -197,7 +197,39 @@ function appBaseCss(root: string, css: string | undefined, notes: string[]): str
   return parts.join("\n");
 }
 
-/** The app's own Tailwind 3 pipeline output, or null when unavailable. */
+/**
+ * The Tailwind entry stylesheet: `--css` when given, otherwise the first
+ * candidate whose source holds `@tailwind utilities` (plain CSS or SCSS).
+ * Throws when none does — the tw3 baseline needs the app's real entry, and
+ * silently serving an unstyled page is the failure this guards against.
+ */
+function tailwindEntry(root: string, css?: string): string {
+  const hasDirective = (file: string) =>
+    /@tailwind\s+utilities\b/.test(fs.readFileSync(file, "utf8"));
+  if (css) {
+    const file = path.resolve(root, css);
+    if (!fs.existsSync(file) || !hasDirective(file)) {
+      throw new Error(
+        `adopt check: ${css} has no "@tailwind utilities" directive — pass the app's Tailwind entry stylesheet with --css`,
+      );
+    }
+    return file;
+  }
+  const found = candidateStylesheets(root).find((f) => hasDirective(f));
+  if (!found) {
+    throw new Error(
+      `adopt check: no stylesheet under ${root} contains "@tailwind utilities" — pass the app's Tailwind entry with --css`,
+    );
+  }
+  return found;
+}
+
+/**
+ * The app's own Tailwind 3 pipeline output, or null when unavailable.
+ *
+ * Tailwind 3 resolves `content` globs against process.cwd(), so the compile
+ * runs with cwd set to the app root and restores the caller's cwd after.
+ */
 async function tw3Css(
   root: string,
   configPath: string,
@@ -212,44 +244,138 @@ async function tw3Css(
     return null;
   }
   if (entryCss === null) {
-    notes.push("no stylesheet entry found — tw3 mode skipped");
+    notes.push("stylesheet entry could not be compiled — tw3 mode skipped");
     return null;
   }
   const req = createRequire(import.meta.url);
   type PostcssPlugin = (opts?: unknown) => unknown;
-  const plugins: unknown[] = [(req(tw3.path) as PostcssPlugin)(configPath)];
   const ap = resolveAppModule(root, "autoprefixer");
-  if (ap) plugins.push((req(ap.path) as PostcssPlugin)());
-  else notes.push("autoprefixer not resolvable — tw3 built without it");
+  const postcssPath = resolveAppModule(root, "postcss")!.path;
 
-  const postcssMod = req(resolveAppModule(root, "postcss")!.path) as (
-    plugins: unknown[],
-  ) => { process: (css: string, opts: { from: string }) => Promise<{ css: string }> };
-  const { css } = await postcssMod(plugins).process(entryCss, { from: configPath });
-  return css;
+  const launchCwd = process.cwd();
+  process.chdir(root);
+  try {
+    const plugins: unknown[] = [(req(tw3.path) as PostcssPlugin)(configPath)];
+    if (ap) plugins.push((req(ap.path) as PostcssPlugin)());
+    else notes.push("autoprefixer not resolvable — tw3 built without it");
+
+    const postcssMod = req(postcssPath) as (
+      plugins: unknown[],
+    ) => { process: (css: string, opts: { from: string }) => Promise<{ css: string }> };
+    const { css } = await postcssMod(plugins).process(entryCss, { from: configPath });
+    return css;
+  } finally {
+    process.chdir(launchCwd);
+  }
+}
+
+interface TwSource {
+  base: string;
+  pattern: string;
+  negated: boolean;
 }
 
 interface TwNode {
   compile: (
     css: string,
-    opts: { base: string; onDependency: (p: string) => void },
-  ) => Promise<{ build: (candidates: string[]) => string }>;
+    opts: {
+      base: string;
+      onDependency: (p: string) => void;
+      customCssResolver?: (id: string, base: string) => string | undefined;
+    },
+  ) => Promise<{ build: (candidates: string[]) => string; sources: TwSource[] }>;
 }
 
-async function tw4Compile(root: string, source: string): Promise<string> {
+interface TwOxide {
+  Scanner: new (opts: { sources: TwSource[] }) => { scan(): string[] };
+}
+
+/**
+ * `@import "tailwindcss"` and `tailwindcss/*.css` must come from adopt's own
+ * Tailwind 4, never from an app that still has Tailwind 3 installed (its
+ * package has no index.css/theme.css, or worse, a different index.css).
+ */
+const ownRequire = createRequire(import.meta.url);
+function tailwindCssResolver(id: string): string | undefined {
+  if (id === "tailwindcss") return ownRequire.resolve("tailwindcss/index.css");
+  if (id.startsWith("tailwindcss/")) return ownRequire.resolve(id);
+  return undefined;
+}
+
+/**
+ * Compile a stylesheet entry and emit rules for every candidate the
+ * `@source` directives cover — `build()` alone only sees the candidates
+ * it is handed; source scanning is a separate oxide pass (this is what
+ * the `build([])` call missed).
+ */
+async function tw4Compile(
+  root: string,
+  source: string,
+  extraCandidates: string[] = [],
+): Promise<string> {
   const { compile } = (await import("@tailwindcss/node")) as unknown as TwNode;
-  const { build } = await compile(source, { base: root, onDependency: () => {} });
-  return build([]);
+  const { Scanner } = (await import("@tailwindcss/oxide")) as unknown as TwOxide;
+  const { build, sources } = await compile(source, {
+    base: root,
+    onDependency: () => {},
+    customCssResolver: tailwindCssResolver,
+  });
+  const scanned = sources.length > 0 ? new Scanner({ sources }).scan() : [];
+  return build([...new Set([...scanned, ...extraCandidates])]);
 }
 
 export async function buildStyles(opts: BuildStylesOptions): Promise<BuiltStyles> {
   const root = opts.root;
   const notes: string[] = [];
 
-  const entryFile = candidateStylesheets(root, opts.css)[0];
-  const entryCss = entryFile ? stylesheetCss(entryFile, root, notes) : null;
-  const base = appBaseCss(root, opts.css, notes);
+  const entryFile = tailwindEntry(root, opts.css);
+  const entryCss = stylesheetCss(entryFile, root, notes);
   const tw3 = await tw3Css(root, opts.configPath, entryCss, notes);
+
+  // The tw4/skin pages share a base: the app's stylesheet minus `@tailwind`
+  // directives, compiled through Tailwind 4 so `@apply` and `@layer` rules
+  // resolve the way a migrated app's own pipeline would emit them. Tailwind 3
+  // utilities with no TW4 equivalent (`placeholder:text-opacity-60` and kin)
+  // make `@apply` fail — drop just the unknown utility and retry, so one
+  // legacy declaration doesn't take the whole base down with it.
+  const baseRaw = appBaseCss(root, opts.css, notes);
+  let base = baseRaw;
+  if (baseRaw.trim()) {
+    let src = baseRaw;
+    for (let attempt = 0; ; attempt++) {
+      try {
+        base = await tw4Compile(
+          root,
+          `@import "tailwindcss/theme.css";\n@config ${JSON.stringify(opts.configPath)};\n${src}`,
+        );
+        break;
+      } catch (e) {
+        const msg = (e as Error).message;
+        const m = /Cannot apply unknown utility class `([^`]+)`/.exec(msg);
+        let stripped = false;
+        if (m && attempt < 8) {
+          const util = m[1]!.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+          src = src.replace(/@apply\s+[^;}]*;?/g, (decl) => {
+            const tokens = decl.replace(/^@apply/, "").replace(/;$/, "");
+            if (!new RegExp(`(^|\\s)${util}(?=\\s|$)`).test(tokens)) return decl;
+            notes.push(`base stylesheet: dropped @apply of unknown utility ${m[1]}`);
+            stripped = true;
+            const kept = tokens
+              .replace(new RegExp(`(^|\\s)${util}(?=\\s|$)`), " ")
+              .trim();
+            return kept ? `@apply ${kept};` : "";
+          });
+        }
+        if (!stripped) {
+          notes.push(
+            `base stylesheet compile failed, serving raw: ${msg.split("\n")[0]}`,
+          );
+          base = baseRaw;
+          break;
+        }
+      }
+    }
+  }
 
   const sourceScan = `@source ${JSON.stringify(root + "/")};`;
   const tw4 = await tw4Compile(
@@ -260,13 +386,13 @@ export async function buildStyles(opts: BuildStylesOptions): Promise<BuiltStyles
   let skin: string | null = null;
   if (opts.skinPath) {
     const uniskin = createRequire(import.meta.url).resolve("uniskin");
-    const inline = (opts.uiCandidates ?? []).map((c) => `@source inline(${JSON.stringify(c)});`);
     skin = await tw4Compile(
       root,
       `@import "tailwindcss";\n` +
         `@config ${JSON.stringify(opts.configPath)};\n` +
         `@plugin ${JSON.stringify(uniskin)} { adapter: ${JSON.stringify(opts.skinPath)} };\n` +
-        `${sourceScan}\n${inline.join("\n")}`,
+        `${sourceScan}`,
+      opts.uiCandidates ?? [],
     );
   }
 

@@ -7,6 +7,7 @@ export default function Page({ flag, userColor, rest }: any) {
   return (
     <div>
       <Button color="brand" size="tall" className="mt-4" />
+      <Button color="brand" className="lifted" />
       <Button color={flag ? "brand" : "danger"} size="small" />
       <Button color={userColor} />
       <Button {...rest} />

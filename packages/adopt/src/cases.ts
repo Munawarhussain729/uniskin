@@ -1,4 +1,4 @@
-import type { ComponentModel, ScanResult, Usage } from "./model.js";
+import type { ComponentModel, ScanResult, SourceRef, Usage } from "./model.js";
 import { modifierClass, vocabularyName } from "./plan.js";
 
 /**
@@ -19,9 +19,18 @@ export interface RenderCase {
   component: string;
   /** uniskin vocabulary name (`button`), lowercase. */
   slot: string;
-  /** Source of the usage the combo came from. */
+  /** First source the case was rendered from (`sources[0]`). */
   file: string;
   line: number;
+  /** Every usage file:line that renders to this case, sorted. */
+  sources: SourceRef[];
+  /** Number of usages that render to this case (`sources.length`). */
+  usageCount: number;
+  /**
+   * True when a usage's className was dynamic, so the rendered classes are
+   * only the statically known part. The real usage may carry more classes.
+   */
+  partial: boolean;
   /** Resolved props passed verbatim to the real component. */
   props: Record<string, string | number | boolean>;
   /** Which prop-state this case renders ("rest" = none). */
@@ -36,10 +45,23 @@ export interface RenderCase {
   desc: string;
 }
 
+/** Why a usage produced no cases. */
+export type SkipKind = "wrapper" | "unresolved";
+
 export interface CasesResult {
   cases: RenderCase[];
-  /** Combos skipped because an axis prop did not resolve statically. */
-  skipped: { component: string; file: string; line: number; reason: string }[];
+  /**
+   * Usages that produced no cases: `wrapper` when the usage only forwards
+   * its own props (`<Button {...props} />`), `unresolved` when an axis prop
+   * or className did not resolve statically.
+   */
+  skipped: {
+    kind: SkipKind;
+    component: string;
+    file: string;
+    line: number;
+    reason: string;
+  }[];
   notes: string[];
 }
 
@@ -101,7 +123,7 @@ function skinClasses(
   component: ComponentModel,
   slot: string,
   props: Record<string, string | number | boolean>,
-  className: string[] | null,
+  className: string[],
   state: CaseState,
 ): string[] {
   const out = [`ui-${slot}`];
@@ -114,47 +136,101 @@ function skinClasses(
   // State slots also emit `.ui-<state>` selectors; carry the class so the
   // skin render matches what a rewritten component would emit.
   if (state === "disabled" || state === "loading") out.push(`ui-${state}`);
-  for (const cls of className ?? []) out.push(cls);
+  for (const cls of className) out.push(cls);
   return out;
 }
 
-/** Distinct prop combos from one usage (enumerable props expand). */
-function usageCombos(usage: Usage): Record<string, string>[] {
-  return product(usage.props);
+/**
+ * Classes a partial usage renders with. The scan gives a flat union of every
+ * class string a dynamic className can hold, with branches never separated.
+ * With two or more classes, some may be mutually exclusive, and the union
+ * cannot tell which, so none are applied. A single class cannot conflict with
+ * another member of the union, so it is applied.
+ */
+function partialClasses(classes: string[]): string[] {
+  return classes.length === 1 ? [...classes] : [];
+}
+
+/** Number of literal options the scanner recorded for className (0 when none). */
+function classOptionCount(usage: Usage): number {
+  for (const n of usage.notes) {
+    const m = /"className" has (\d+) literal options/.exec(n);
+    if (m) return Number(m[1]);
+  }
+  return 0;
+}
+
+/** Props as the real component receives them for a combo, classes included. */
+function renderProps(
+  slot: string,
+  props: Record<string, string>,
+  classes: string[],
+): Record<string, string | number | boolean> {
+  const base: Record<string, string | number | boolean> = {};
+  for (const [k, v] of Object.entries(props)) base[k] = coerce(v);
+  if (classes.length) base.className = classes.join(" ");
+  Object.assign(base, CONTENT_PROPS[slot] ?? {});
+  // A file input rejects a programmatic value, and a usage-supplied
+  // `value` already makes it controlled — either way, no filler text.
+  if (base.type === "file" || base.value !== undefined) delete base.defaultValue;
+  return base;
+}
+
+/** A distinct rendered combination and every usage that produced it. */
+interface Group {
+  component: ComponentModel;
+  slot: string;
+  /** Raw usage props of the first usage (drives the state expansion). */
+  props: Record<string, string>;
+  classes: string[];
+  partial: boolean;
+  baseProps: Record<string, string | number | boolean>;
+  sources: SourceRef[];
+  usageCount: number;
 }
 
 export function enumerateCases(scan: ScanResult): CasesResult {
   const byName = new Map(scan.components.map((c) => [c.name, c]));
-  const combos = new Map<string, { usage: Usage; props: Record<string, string> }>();
+  const groups = new Map<string, Group>();
   const skipped: CasesResult["skipped"] = [];
   const notes: string[] = [];
 
   for (const usage of scan.usages) {
     const component = byName.get(usage.component);
     if (!component || vocabularyName(component) === null) continue;
+    const slot = vocabularyName(component)!;
 
-    // A usage with an unresolved axis prop or className renders nothing
-    // faithful — `null` className also just means "no className prop", so
-    // distinguish by the scanner's dynamic-prop note.
+    const skip = (kind: SkipKind, reason: string) =>
+      skipped.push({ kind, component: usage.component, file: usage.file, line: usage.line, reason });
+
+    if (usage.wrapper) {
+      skip("wrapper", "forwards its own spread props; its call sites are the real usages");
+      continue;
+    }
     const unresolved = component.axes.find(
       (a) =>
         usage.props[a.name] === undefined &&
         usage.notes.some((n) => n.includes(`"${a.name}"`)),
     );
-    const dynamicClass = usage.notes.some((n) => n.includes('"className"'));
-    if (unresolved || dynamicClass) {
-      skipped.push({
-        component: usage.component,
-        file: usage.file,
-        line: usage.line,
-        reason: unresolved
-          ? `prop "${unresolved.name}" does not resolve statically`
-          : "className does not resolve statically",
-      });
+    if (unresolved) {
+      skip("unresolved", `prop "${unresolved.name}" does not resolve statically`);
+      continue;
+    }
+    // The scanner joins several literal className options into one list, so
+    // their classes would mix mutually exclusive options. Not renderable.
+    // A single option is a conditional class (`cond && "x"`): partial too.
+    const classOptions = classOptionCount(usage);
+    if (classOptions > 1) {
+      skip("unresolved", "className has several literal options");
       continue;
     }
 
-    let expanded = usageCombos(usage);
+    const partial = usage.classNamePartial !== null || classOptions === 1;
+    const classes = partial
+      ? partialClasses(usage.classNamePartial?.classes ?? usage.className ?? [])
+      : (usage.className ?? []);
+
+    let expanded = product(usage.props);
     if (expanded.length > MAX_COMBOS) {
       notes.push(
         `${usage.component} at ${usage.file}:${usage.line} expands to ` +
@@ -162,65 +238,74 @@ export function enumerateCases(scan: ScanResult): CasesResult {
       );
       expanded = expanded.slice(0, MAX_COMBOS);
     }
+
+    // Identical rendered props (after coercion) are one case, however many
+    // usages or raw spellings produce them. A partial usage never joins a
+    // complete one: the partial case means "may carry more classes".
+    const seen = new Set<string>();
     for (const props of expanded) {
-      const key =
-        usage.component +
-        "|" +
-        Object.entries(props)
-          .sort(([a], [b]) => a.localeCompare(b))
-          .map(([k, v]) => `${k}=${v}`)
-          .join("|") +
-        "|" +
-        (usage.className ?? []).join(" ");
-      if (!combos.has(key)) combos.set(key, { usage, props });
+      const baseProps = renderProps(slot, props, classes);
+      const key = JSON.stringify([
+        usage.component,
+        partial,
+        Object.entries(baseProps).sort(([a], [b]) => a.localeCompare(b)),
+      ]);
+      if (seen.has(key)) continue;
+      seen.add(key);
+      let group = groups.get(key);
+      if (!group) {
+        group = { component, slot, props, classes, partial, baseProps, sources: [], usageCount: 0 };
+        groups.set(key, group);
+      }
+      group.sources.push({ file: usage.file, line: usage.line });
+      group.usageCount++;
     }
   }
 
+  const ordered = [...groups.values()];
+  for (const g of ordered) {
+    g.sources.sort((a, b) => a.file.localeCompare(b.file) || a.line - b.line);
+  }
+  ordered.sort(
+    (a, b) =>
+      a.component.name.localeCompare(b.component.name) ||
+      a.sources[0]!.file.localeCompare(b.sources[0]!.file) ||
+      a.sources[0]!.line - b.sources[0]!.line,
+  );
+
   const cases: RenderCase[] = [];
   const counters = new Map<string, number>();
-  for (const { usage, props } of [...combos.values()].sort(
-    (a, b) =>
-      a.usage.component.localeCompare(b.usage.component) ||
-      a.usage.file.localeCompare(b.usage.file) ||
-      a.usage.line - b.usage.line,
-  )) {
-    const component = byName.get(usage.component)!;
-    const slot = vocabularyName(component)!;
+  for (const g of ordered) {
+    const { component, slot } = g;
     const n = (counters.get(slot) ?? 0) + 1;
     counters.set(slot, n);
-
-    const baseProps: Record<string, string | number | boolean> = {};
-    for (const [k, v] of Object.entries(props)) baseProps[k] = coerce(v);
-    if (usage.className?.length) baseProps.className = usage.className.join(" ");
-    Object.assign(baseProps, CONTENT_PROPS[slot] ?? {});
-    const childIsElement = baseProps.asChild === true;
-    const children = CHILD_TEXT[slot];
 
     const states: [CaseState, Record<string, unknown>][] = [["rest", {}]];
     for (const [state, extra] of Object.entries(STATE_PROPS[slot] ?? {})) {
       // If the usage already carries the prop this state sets, rest covers it.
       const key = Object.keys(extra)[0]!;
-      if (props[key] !== undefined) continue;
+      if (g.props[key] !== undefined) continue;
       states.push([state as CaseState, extra]);
     }
 
+    const first = g.sources[0]!;
     for (const [state, extra] of states) {
-      const caseProps = { ...baseProps, ...extra } as Record<
-        string,
-        string | number | boolean
-      >;
+      const caseProps = { ...g.baseProps, ...extra } as Record<string, string | number | boolean>;
       cases.push({
         id: `${slot}-${n}${state === "rest" ? "" : `--${state}`}`,
         component: component.name,
         slot,
-        file: usage.file,
-        line: usage.line,
+        file: first.file,
+        line: first.line,
+        sources: g.sources,
+        usageCount: g.usageCount,
+        partial: g.partial,
         props: caseProps,
         state,
-        skinClasses: skinClasses(component, slot, props, usage.className, state),
-        children,
-        childIsElement,
-        desc: describe(usage.component, caseProps),
+        skinClasses: skinClasses(component, slot, g.props, g.classes, state),
+        children: CHILD_TEXT[slot],
+        childIsElement: caseProps.asChild === true,
+        desc: describe(component.name, caseProps),
       });
     }
   }
