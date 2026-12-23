@@ -224,11 +224,22 @@ function deepMerge(base: CssRuleObject, override: CssRuleObject): CssRuleObject 
   return out;
 }
 
-/** A rule tree where every inherited declaration is reset to `revert`. */
-function revertSkeleton(rule: CssRuleObject): CssRuleObject {
+/**
+ * A rule tree where every inherited declaration is reset. `revert-layer`
+ * rolls back to the layer below ours (Tailwind's base layer, where preflight
+ * lives), not to the browser's user-agent style that plain `revert` reaches
+ * past preflight to. Inside a pseudo-class state the component's own base
+ * value stands in, so the reset cannot override the base it sits on;
+ * pseudo-elements are separate boxes and never inherit it.
+ */
+function revertSkeleton(rule: CssRuleObject, own: CssRuleObject = {}): CssRuleObject {
   const out: CssRuleObject = {};
   for (const [key, value] of Object.entries(rule)) {
-    out[key] = value && typeof value === "object" ? revertSkeleton(value) : "revert";
+    if (value && typeof value === "object") {
+      out[key] = revertSkeleton(value, key.includes("::") ? {} : own);
+    } else {
+      out[key] = typeof own[key] === "string" ? own[key] : "revert-layer";
+    }
   }
   return out;
 }
@@ -241,13 +252,14 @@ function revertSkeleton(rule: CssRuleObject): CssRuleObject {
 function neutralize(def: ComponentDef, vocab: keyof NonNullable<Adapter["components"]>): ComponentDef {
   const dflt = defaultAdapter.components?.[vocab] as ComponentDef | undefined;
   if (!dflt) return def;
+  const own = def.base ?? {};
   const out: ComponentDef = {};
   for (const group of ["base", "intents", "styles", "sizes", "states", "variants"] as const) {
     if (group === "base") {
       const b = dflt.base;
       const o = def.base;
       if (!b && !o) continue;
-      out.base = deepMerge(b ? revertSkeleton(b) : {}, o ?? {});
+      out.base = deepMerge(b ? revertSkeleton(b, own) : {}, o ?? {});
       continue;
     }
     const ours = def[group] as Record<string, CssRuleObject> | undefined;
@@ -258,7 +270,7 @@ function neutralize(def: ComponentDef, vocab: keyof NonNullable<Adapter["compone
     for (const n of [...names].sort()) {
       const b = base?.[n];
       const o = ours?.[n];
-      rec[n] = deepMerge(b ? revertSkeleton(b) : {}, o ?? {});
+      rec[n] = deepMerge(b ? revertSkeleton(b, own) : {}, o ?? {});
     }
     (out as Record<string, unknown>)[group] = rec;
   }
