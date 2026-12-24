@@ -68,7 +68,9 @@ rest, on hover and on keyboard focus.
 - Classes a component adds outside `cva` stay in the component.
 - A component with unconditional classes outside `cva`, or with non-literal
   class strings, is skipped by `rewrite` with a reason.
-- Classes that compile differently under Tailwind 4 stay as written at usage
-  sites. For example `border-700` does nothing in Tailwind 3 and is a 700px
-  border in Tailwind 4, and `bg-opacity-*` no longer exists. Search for these
-  before upgrading.
+- Utilities that compile differently under Tailwind 4 keep their Tailwind 3
+  rule in `skin.compat.css`, so `rounded-full` stays 9999px at usage sites.
+  Utilities that rely on Tailwind's `--tw-*` variables are not pinned; they
+  keep Tailwind 4's output. For example `border-700` does nothing in Tailwind 3
+  and is a 700px border in Tailwind 4, and `bg-opacity-*` no longer exists.
+  Search for these before upgrading.
