@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import http from "node:http";
+import os from "node:os";
 import path from "node:path";
 import type { Page } from "playwright";
 import type { RenderCase } from "../cases.js";
@@ -22,7 +23,8 @@ export type PseudoState = (typeof PSEUDO_STATES)[number];
 
 export const SECTION_IDS = ["light-ltr", "light-rtl", "dark-ltr", "dark-rtl"] as const;
 
-export const DEFAULT_CONCURRENCY = 4;
+/** One core stays free for the server; past 8 pages memory is the limit. */
+export const DEFAULT_CONCURRENCY = Math.max(1, Math.min(8, os.availableParallelism() - 1));
 export const DEFAULT_BATCH_SIZE = 40;
 
 /** Computed-style properties captured per element. */

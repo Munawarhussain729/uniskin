@@ -236,6 +236,27 @@ function tailwindEntry(root: string, css?: string): string {
 }
 
 /**
+ * An app that declares Tailwind 3 but has another version installed would be
+ * scored without its base stylesheet, so every case would differ.
+ */
+function assertInstalledTailwind(root: string): void {
+  const file = path.join(root, "package.json");
+  if (!fs.existsSync(file)) return;
+  const pkg = JSON.parse(fs.readFileSync(file, "utf8")) as {
+    dependencies?: Record<string, string>;
+    devDependencies?: Record<string, string>;
+  };
+  const declared = pkg.dependencies?.tailwindcss ?? pkg.devDependencies?.tailwindcss;
+  if (!declared || !/^[~^]?3\./.test(declared)) return;
+  const installed = resolveAppModule(root, "tailwindcss");
+  const version = installed?.source === "app" ? packageVersionOf(installed.path).version : undefined;
+  if (version?.startsWith("3.")) return;
+  throw new Error(
+    `adopt check: the app declares tailwindcss ${declared} but ${version ?? "none"} is installed — reinstall its dependencies from the lockfile`,
+  );
+}
+
+/**
  * The app's own Tailwind 3 pipeline output, or null when unavailable.
  *
  * Tailwind 3 resolves `content` globs against process.cwd(), so the compile
@@ -419,6 +440,7 @@ export async function buildStyles(opts: BuildStylesOptions): Promise<BuiltStyles
   const root = opts.root;
   const notes: string[] = [];
 
+  assertInstalledTailwind(root);
   const entryFile = tailwindEntry(root, opts.css);
   const entryCss = stylesheetCss(entryFile, root, notes);
   const tw3 = await tw3Css(root, opts.configPath, entryCss, notes);
