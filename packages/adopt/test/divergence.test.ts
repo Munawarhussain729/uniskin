@@ -103,3 +103,16 @@ describe("utilities that compile differently under Tailwind 4", () => {
     expect(compat).not.toContain(".shadow-md");
   }, 120_000);
 });
+
+describe("Tailwind 3 focus borders", () => {
+  it("still outrank a plain border colour class, and nothing else", async () => {
+    const root = tmpApp({
+      "tailwind.config.js": CONFIG,
+      "styles/index.css": `@tailwind base;\n@tailwind utilities;\ninput:focus, .field:focus { border-color: #2563eb; }\n`,
+      "index.html": `<input class="border-brand p-4 focus:border-brand">`,
+    });
+    const compat = await appCompatCss(root, path.join(root, "tailwind.config.js"), "styles/index.css");
+    expect(compat).toContain(":root :where(input:focus):where(.border-brand)");
+    expect(compat).not.toContain(":where(.field:focus)");
+  }, 120_000);
+});

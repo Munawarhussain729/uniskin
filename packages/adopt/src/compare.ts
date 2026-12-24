@@ -103,9 +103,19 @@ function parseRgb(value: string): number[] | null {
   return parts.length === 3 ? [...parts, 1] : parts.slice(0, 4);
 }
 
+/** A shadow list without the layers that paint nothing, which Tailwind 4 adds. */
+function paintedShadows(value: string): string {
+  const layers = value
+    .split(/,(?![^(]*\))/)
+    .map((layer) => layer.trim())
+    .filter((layer) => layer !== "rgba(0, 0, 0, 0) 0px 0px 0px 0px");
+  return layers.join(", ") || "none";
+}
+
 /** Equal, or two rgb colours within the tiny tolerance. */
 export function sameStyle(prop: string, reference: string, candidate: string): boolean {
   if (reference === candidate) return true;
+  if (prop === "box-shadow") return paintedShadows(reference) === paintedShadows(candidate);
   if (!COLOUR_PROP.test(prop)) return false;
   const a = parseRgb(reference);
   const b = parseRgb(candidate);
