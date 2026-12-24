@@ -7,7 +7,7 @@ const field = {
     "var(--ui-field-c, color-mix(in oklab, var(--ui-border) 55%, var(--ui-surface-fg)))",
   "&:hover": {},
   "&:focus-visible": {
-    outline: "2px solid var(--ui-c-text)",
+    outline: "var(--ui-field-focus-ring, 2px solid var(--ui-c-text))",
     "outline-offset": "2px",
     "box-shadow": "none",
     "border-color":

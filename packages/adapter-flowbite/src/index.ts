@@ -171,7 +171,7 @@ const dark = {
 /* Flowbite's focus is ring-4 in a pale blue (about 1.7:1 on white, under
    WCAG 1.4.11's 3:1): the same 4px footprint, solid, after a gap */
 const ring = "0 0 0 2px var(--ui-surface), 0 0 0 4px var(--ui-c-text, var(--ui-ring))";
-const fieldRing = "0 0 0 2px var(--ui-surface), 0 0 0 4px var(--ui-field-c, var(--ui-ring))";
+const fieldRing = "var(--ui-field-focus-ring, 0 0 0 2px var(--ui-surface), 0 0 0 4px var(--ui-field-c, var(--ui-ring)))";
 
 /* Flowbite's gray-300 control border is 1.5:1 on white; controls must reach
    3:1, so they use gray-500 (4.8:1) in light and gray-400 in dark */
