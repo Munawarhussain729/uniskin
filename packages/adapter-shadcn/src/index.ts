@@ -11,7 +11,7 @@ const field = {
   "&:hover": { "border-color": "var(--ui-field-c, var(--ui-input-border))" },
   "&:focus-visible": {
     "border-color": "var(--ui-field-c, var(--ui-brand, var(--ui-ring)))",
-    "box-shadow": "0 0 0 3px color-mix(in srgb, var(--ui-brand, var(--ui-ring)) 50%, transparent)",
+    "box-shadow": "var(--ui-field-focus-ring, 0 0 0 3px color-mix(in srgb, var(--ui-brand, var(--ui-ring)) 50%, transparent))",
   },
 };
 const fieldHeights = {

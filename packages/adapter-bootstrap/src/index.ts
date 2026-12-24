@@ -176,7 +176,7 @@ const lightOnly = {
    same 0.25rem footprint but is solid: a gap in the surface colour, then the
    ring colour. */
 const ring = "0 0 0 0.125rem var(--ui-surface), 0 0 0 0.25rem var(--ui-c-text, var(--ui-ring))";
-const fieldRing = "0 0 0 0.125rem var(--ui-surface), 0 0 0 0.25rem var(--ui-field-c, var(--ui-ring))";
+const fieldRing = "var(--ui-field-focus-ring, 0 0 0 0.125rem var(--ui-surface), 0 0 0 0.25rem var(--ui-field-c, var(--ui-ring)))";
 
 /* Bootstrap's #dee2e6 control border is 1.3:1 on white. Form-control
    boundaries must reach 3:1 (WCAG 1.4.11), so controls use a stronger border

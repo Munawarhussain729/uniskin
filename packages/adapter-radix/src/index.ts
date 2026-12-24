@@ -191,7 +191,7 @@ const dark = {
 /* Radix focus: a 2px outline in the accent, 2px off the edge. Step 8 is
    about 2.4:1 on white, so the ring uses the solid step 9 / 11 */
 const ring = "0 0 0 2px var(--ui-surface), 0 0 0 4px var(--ui-c-text, var(--ui-ring))";
-const fieldRing = "0 0 0 2px var(--ui-surface), 0 0 0 4px var(--ui-field-c, var(--ui-ring))";
+const fieldRing = "var(--ui-field-focus-ring, 0 0 0 2px var(--ui-surface), 0 0 0 4px var(--ui-field-c, var(--ui-ring)))";
 
 /* Radix text fields: inset 1px gray-a7 (about 1.7:1). Controls must reach
    3:1, so the boundary is a 55% mix of the text colour */

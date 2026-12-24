@@ -164,7 +164,7 @@ const fieldBase: CssRuleObject = {
       "var(--ui-field-c, color-mix(in oklab, var(--ui-border) 65%, var(--ui-surface-fg)))",
   },
   "&:focus-visible": {
-    outline: "2px solid var(--ui-ring)",
+    outline: "var(--ui-field-focus-ring, 2px solid var(--ui-ring))",
     "outline-offset": "1px",
     "border-color": "var(--ui-c)",
     "box-shadow": "none",
@@ -221,7 +221,7 @@ const fieldStates: Record<"disabled" | "loading" | "active", CssRuleObject> = {
   loading: { cursor: "progress", animation: "ui-pulse 1.2s ease-in-out infinite" },
   active: {
     "border-color": "var(--ui-c)",
-    "box-shadow": "0 0 0 3px color-mix(in oklab, var(--ui-c) 25%, transparent)",
+    "box-shadow": "var(--ui-field-focus-ring, 0 0 0 3px color-mix(in oklab, var(--ui-c) 25%, transparent))",
   },
 };
 
