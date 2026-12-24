@@ -367,6 +367,9 @@ export async function bundleCases(opts: BundleOptions): Promise<BundleResult> {
         format: "esm",
         platform: "browser",
         jsx: "automatic",
+        // Browsers have no `process`, and one env read at module level would
+        // blank the whole page. The flag skips schema-based env validation.
+        banner: { js: 'globalThis.process ??= { env: { SKIP_ENV_VALIDATION: "1" } };' },
         outfile: entryJs,
         outdir: undefined,
         absWorkingDir: opts.buildDir,
