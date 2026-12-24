@@ -119,3 +119,24 @@ describe("tailwind v4 resolution", () => {
     expect(out.tw4).toMatch(/^\/\*! tailwindcss v4\./);
   }, 120_000);
 });
+
+describe("relative stylesheet imports", () => {
+  it("inlines them into the reference and the shared base", async () => {
+    const root = tmpApp({
+      "tailwind.config.js": CONFIG,
+      "styles/index.css": `@tailwind base;\n@tailwind utilities;\n@import './icons.css';\n.after { color: blue; }\n`,
+      "styles/icons.css": `@import "./deep/more.css";\n.icon { color: red; }\n`,
+      "styles/deep/more.css": `.deep { color: green; }\n`,
+      "index.html": `<div></div>`,
+    });
+    const out = await buildStyles({ ...OPTS(root), css: "styles/index.css" });
+    for (const sheet of [out.tw3!, out.base]) {
+      expect(sheet).toContain(".icon");
+      expect(sheet).toContain(".deep");
+      expect(sheet).not.toContain("@import");
+      // Imported rules come first, as Next's css-loader orders them.
+      expect(sheet.indexOf(".icon")).toBeLessThan(sheet.indexOf(".after"));
+    }
+    expect(out.notes.join("\n")).not.toContain("compile failed");
+  }, 120_000);
+});

@@ -1,10 +1,13 @@
-# adopt
+# @uniskin/adopt
 
 Ports an existing React app's `cva` component styles into a uniskin skin, so the
-app keeps its look while its components use `ui-*` classes. Private and
-experimental: not published, and outside the 1.x stability promise.
+app keeps its look while its components use `ui-*` classes. Experimental: published as 0.x and outside the 1.x stability promise.
 
-Build first (`pnpm -r build`), then run `node packages/adopt/dist/cli/bin.js`.
+```sh
+npm install -D @uniskin/adopt
+npx playwright install chromium   # used by `check`
+npx adopt scan .
+```
 
 ## Commands
 
