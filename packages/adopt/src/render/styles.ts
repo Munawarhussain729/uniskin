@@ -244,7 +244,7 @@ function tailwindEntry(root: string, css?: string): string {
     const file = path.resolve(root, css);
     if (!fs.existsSync(file) || !hasDirective(file)) {
       throw new Error(
-        `adopt check: ${css} has no "@tailwind utilities" directive — pass the app's Tailwind entry stylesheet with --css`,
+        `adopt: ${css} has no "@tailwind utilities" directive — pass the app's Tailwind entry stylesheet with --css`,
       );
     }
     return file;
@@ -252,7 +252,7 @@ function tailwindEntry(root: string, css?: string): string {
   const found = candidateStylesheets(root).find((f) => hasDirective(f));
   if (!found) {
     throw new Error(
-      `adopt check: no stylesheet under ${root} contains "@tailwind utilities" — pass the app's Tailwind entry with --css`,
+      `adopt: no stylesheet under ${root} contains "@tailwind utilities" — pass the app's Tailwind entry with --css`,
     );
   }
   return found;
