@@ -88,6 +88,9 @@ rest, on hover and on keyboard focus.
 - Skin class names follow the component's own axes (`ui-color-danger`,
   `ui-variant-outline`), not uniskin's `ui-danger` and `ui-outline`, so another
   adapter cannot be swapped in without renaming.
+- `generate` resolves conflicting classes as `tailwind-merge` does. If your
+  `cn()` only joins strings, sizes and colours that override the base classes
+  can come out differently; `check` shows which.
 - Classes built at runtime are flagged, not guessed. Usages with a dynamic
   `className` are checked without it.
 - A value read from a const object literal (`styles.key`, `styles["key"]`)

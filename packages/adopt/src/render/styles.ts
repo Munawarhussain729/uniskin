@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import postcss from "postcss";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { candidateStylesheets } from "../cssvars.js";
@@ -243,7 +244,7 @@ function tailwindEntry(root: string, css?: string): string {
     const file = path.resolve(root, css);
     if (!fs.existsSync(file) || !hasDirective(file)) {
       throw new Error(
-        `adopt check: ${css} has no "@tailwind utilities" directive — pass the app's Tailwind entry stylesheet with --css`,
+        `adopt: ${css} has no "@tailwind utilities" directive — pass the app's Tailwind entry stylesheet with --css`,
       );
     }
     return file;
@@ -251,7 +252,7 @@ function tailwindEntry(root: string, css?: string): string {
   const found = candidateStylesheets(root).find((f) => hasDirective(f));
   if (!found) {
     throw new Error(
-      `adopt check: no stylesheet under ${root} contains "@tailwind utilities" — pass the app's Tailwind entry with --css`,
+      `adopt: no stylesheet under ${root} contains "@tailwind utilities" — pass the app's Tailwind entry with --css`,
     );
   }
   return found;
@@ -398,8 +399,14 @@ async function compatCss(
     [],
   );
   if (sheet === null) return null;
-  const pins = await divergentPins(root, configPath, tailwind, await sourceCandidates(root));
-  return `@layer base {\n${tailwind.palette()}\n${sheet}\n}\n${pins}`;
+  const candidates = await sourceCandidates(root);
+  const pins = await divergentPins(root, configPath, tailwind, candidates);
+  const focus = await focusBorders(sheet, tailwind, candidates);
+  const late = pins + focus;
+  return (
+    `@layer base {\n${tailwind.palette()}\n${sheet}\n}\n` +
+    (late ? `@layer utilities {\n${late}}\n` : "")
+  );
 }
 
 /** Every class token in the app's sources, as Tailwind 4 scans them. */
@@ -463,6 +470,37 @@ export async function divergentPins(
     pins.push(text);
   }
   return pins.length > 0 ? `${pins.join("\n")}\n` : "";
+}
+
+/**
+ * In Tailwind 3 a base focus rule such as the forms plugin's
+ * `[type='email']:focus` outranks `.border-gray-300`; under Tailwind 4 any
+ * utility beats the base layer. Restate those borders for elements that carry
+ * a plain border colour class. `:root :where()` weighs one class, so variant
+ * classes (`focus:`, `dark:`) still win as they did.
+ */
+async function focusBorders(
+  sheet: string,
+  tailwind: AppTailwind3,
+  candidates: string[],
+): Promise<string> {
+  if (candidates.length === 0) return "";
+  const { rules } = attributeRules(await tailwind.utilities(candidates), candidates);
+  const colours = candidates.filter((cls) =>
+    rules.get(cls)?.some((r) => r.atRules.length === 0 && r.selector === "&" && "border-color" in r.decls),
+  );
+  if (colours.length === 0) return "";
+  const classes = colours.map((cls) => `.${escapeClassName(cls)}`).join(", ");
+  const out: string[] = [];
+  postcss.parse(sheet).walkRules((rule) => {
+    if (rule.parent?.type !== "root") return;
+    const selectors = rule.selectors.filter((s) => s.includes(":focus") && !/\.[a-zA-Z_-]/.test(s));
+    if (selectors.length === 0) return;
+    rule.walkDecls("border-color", (d) => {
+      out.push(`:root :where(${selectors.join(", ")}):where(${classes}) { border-color: ${d.value}; }\n`);
+    });
+  });
+  return out.join("");
 }
 
 /** `compatCss` for the app's discovered (or given) Tailwind entry. */

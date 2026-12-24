@@ -105,6 +105,12 @@ silently falls back to the default. Built-in adapters are silent; a custom
 adapter gets a one-line summary of what falls back, and `debug: true` (or
 `UNISKIN_DEBUG=1`) lists every slot.
 
+## Porting an existing app (experimental)
+
+[`@uniskin/adopt`](packages/adopt/README.md) reads a React app's `cva`
+components and writes a skin that keeps their current look, then checks the
+result in a browser. It is published as 0.x, outside the 1.x stability promise.
+
 ## Writing your own adapter
 
 ```ts

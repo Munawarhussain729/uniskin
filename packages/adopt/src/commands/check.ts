@@ -124,9 +124,9 @@ export async function runCheck(opts: CheckCommandOptions, io: Io): Promise<numbe
   const skinPath = path.join(skinSrcDir, "skin.mjs");
   if (opts.skin) {
     const src = path.resolve(opts.skin);
-    // validate it loads as an adapter, then place it beside uniskin
-    resolveAdapter(src, { base: path.dirname(src) });
+    // place it beside uniskin, then validate that it loads as an adapter
     fs.copyFileSync(src, skinPath);
+    resolveAdapter(skinPath, { base: skinSrcDir });
   } else {
     const gen = await generate({
       dir: root,

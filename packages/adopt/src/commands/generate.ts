@@ -25,13 +25,19 @@ export async function runGenerate(opts: GenerateCommandOptions, io: Io): Promise
   });
 
   const out = path.resolve(opts.out ?? `uniskin-${report.adapter}.mjs`);
-  writeFileSync(out, code);
 
   // A Tailwind 3 app keeps its own styles, as built today, when it moves to
   // Tailwind 4: this file replaces its old entry stylesheet's content.
   const root = path.resolve(opts.dir);
   const config = findTailwindConfig(root);
-  const compat = config ? await appCompatCss(root, config, opts.css) : null;
+  let compat: string | null = null;
+  try {
+    if (config) compat = await appCompatCss(root, config, opts.css);
+  } catch (e) {
+    io.error(`error: ${(e as Error).message}`);
+    return 1;
+  }
+  writeFileSync(out, code);
   const compatFile = out.replace(/\.mjs$/, "") + ".compat.css";
   if (compat) writeFileSync(compatFile, compat);
 
