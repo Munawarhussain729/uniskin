@@ -152,7 +152,12 @@ export async function compileUtilityClasses(opts: CompileOptions): Promise<Compi
   const candidates = [...new Set(opts.candidates)];
   const tw3 = appTailwind3(opts.base, opts.configPath);
   const css = tw3 ? await tw3.utilities(candidates) : await buildWithTailwind4(opts, candidates);
-  const root = postcss.parse(css, { from: opts.configPath });
+  return attributeRules(css, candidates);
+}
+
+/** Attribute the rules of an emitted stylesheet back to the candidates they style. */
+export function attributeRules(css: string, candidates: string[]): CompileOutput {
+  const root = postcss.parse(css);
 
   const rules = new Map<string, CompiledRule[]>(candidates.map((c) => [c, []]));
   const keyframes: Record<string, CssRuleObject> = {};

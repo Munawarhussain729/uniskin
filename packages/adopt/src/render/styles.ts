@@ -2,7 +2,9 @@ import fs from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { candidateStylesheets } from "../cssvars.js";
-import { appTailwind3 } from "../tw3.js";
+import type { CssRuleObject } from "uniskin/adapter";
+import { attributeRules, type CompiledRule, escapeClassName } from "../twcompile.js";
+import { appTailwind3, type AppTailwind3 } from "../tw3.js";
 
 /**
  * Build the four stylesheets `check` pages link to:
@@ -396,7 +398,71 @@ async function compatCss(
     [],
   );
   if (sheet === null) return null;
-  return `@layer base {\n${tailwind.palette()}\n${sheet}\n}\n`;
+  const pins = await divergentPins(root, configPath, tailwind, await sourceCandidates(root));
+  return `@layer base {\n${tailwind.palette()}\n${sheet}\n}\n${pins}`;
+}
+
+/** Every class token in the app's sources, as Tailwind 4 scans them. */
+async function sourceCandidates(root: string): Promise<string[]> {
+  const { compile } = (await import("@tailwindcss/node")) as unknown as TwNode;
+  const { Scanner } = (await import("@tailwindcss/oxide")) as unknown as TwOxide;
+  const { sources } = await compile(`@import "tailwindcss";\n@source ${JSON.stringify(root + "/")};`, {
+    base: root,
+    onDependency: () => {},
+    customCssResolver: tailwindCssResolver,
+  });
+  return sources.length > 0 ? new Scanner({ sources }).scan() : [];
+}
+
+/** A rule tree as CSS text: nested objects are rules, strings are declarations. */
+function cssText(decls: CssRuleObject): string {
+  return Object.entries(decls)
+    .map(([k, v]) => (typeof v === "string" ? `${k}: ${v};` : `${k} {${cssText(v ?? {})}}`))
+    .join("");
+}
+
+/** One compiled rule of `cls` as standalone CSS, with its at-rule context. */
+function ruleCss(cls: string, rule: CompiledRule): string {
+  let text = `${rule.selector.replace(/&/g, `.${escapeClassName(cls)}`)} {${cssText(rule.decls)}}`;
+  for (const at of [...rule.atRules].reverse()) text = `${at} {${text}}`;
+  return text;
+}
+
+/**
+ * Utilities whose Tailwind 4 output differs from the app's Tailwind 3 output
+ * (`rounded-full` is 9999px in 3 and infinity in 4, say), pinned to the Tailwind
+ * 3 rules. A migrated app still has these classes at usage sites that the
+ * rewrite leaves alone, so the look they had must travel with the stylesheet.
+ * Utilities that depend on Tailwind's `--tw-*` variables are left alone: their
+ * output needs Tailwind's reset, which a pinned rule does not carry.
+ */
+export async function divergentPins(
+  root: string,
+  configPath: string,
+  tailwind: AppTailwind3,
+  candidates: string[],
+): Promise<string> {
+  if (candidates.length === 0) return "";
+  const tw3Css = await tailwind.utilities(candidates);
+  const { compile } = (await import("@tailwindcss/node")) as unknown as TwNode;
+  const { build } = await compile(
+    `@import "tailwindcss";\n@config ${JSON.stringify(configPath)};\n`,
+    { base: root, onDependency: () => {}, customCssResolver: tailwindCssResolver },
+  );
+  const tw4Css = build(candidates);
+  const v3 = attributeRules(tw3Css, candidates).rules;
+  const v4 = attributeRules(tw4Css, candidates).rules;
+  const signature = (rules: CompiledRule[]) =>
+    JSON.stringify(rules.map((r) => [r.atRules, r.selector, r.decls]));
+  const pins: string[] = [];
+  for (const cls of candidates) {
+    const before = v3.get(cls) ?? [];
+    if (before.length === 0 || signature(before) === signature(v4.get(cls) ?? [])) continue;
+    const text = before.map((r) => ruleCss(cls, r)).join("\n");
+    if (text.includes("var(--tw-")) continue;
+    pins.push(text);
+  }
+  return pins.length > 0 ? `${pins.join("\n")}\n` : "";
 }
 
 /** `compatCss` for the app's discovered (or given) Tailwind entry. */
@@ -423,7 +489,7 @@ async function compileBase(
       try {
         base = await tw4Compile(
           root,
-          `@import "tailwindcss/theme.css";\n@config ${JSON.stringify(configPath)};\n${src}`,
+          `@import "tailwindcss/theme.css" layer(theme);\n@config ${JSON.stringify(configPath)};\n${src}`,
         );
         break;
       } catch (e) {
