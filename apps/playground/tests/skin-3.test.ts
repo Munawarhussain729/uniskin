@@ -463,7 +463,7 @@ describe("accessibility fixes", () => {
 
   it("default: text fields focus with a solid 2px ring-colour outline (not a faint shadow)", () => {
     const css = ruleBlock(skin("default"), ".ui-input");
-    expect(css).toMatch(/&:focus-visible \{\s*outline: 2px solid var\(--ui-ring\);\s*outline-offset: 1px;/);
+    expect(css).toMatch(/&:focus-visible \{\s*outline: var\(--ui-field-focus-ring, 2px solid var\(--ui-ring\)\);\s*outline-offset: 1px;/);
   });
 
   it("daisyui pins readable text colours for its bright intents", () => {
