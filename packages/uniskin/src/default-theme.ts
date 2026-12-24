@@ -127,14 +127,14 @@ const sliderThumb: CssRuleObject = {
    a moving gradient and the emitter stops it under reduced motion. */
 const skeletonVisual: CssRuleObject = {
   "box-sizing": "border-box",
-  border: "1px solid color-mix(in oklab, var(--ui-border) 55%, var(--ui-surface-fg))",
+  border: "var(--ui-skeleton-border, 1px solid color-mix(in oklab, var(--ui-border) 55%, var(--ui-surface-fg)))",
   "background-color": "var(--ui-skeleton-bg, var(--ui-surface-muted))",
   "background-image":
-    "linear-gradient(90deg, transparent 0%, color-mix(in oklab, var(--ui-surface-fg) 12%, transparent) 50%, transparent 100%)",
+    "var(--ui-skeleton-shine, linear-gradient(90deg, transparent 0%, color-mix(in oklab, var(--ui-surface-fg) 12%, transparent) 50%, transparent 100%))",
   "background-size": "200% 100%",
   "background-position": "200% 0",
   "background-repeat": "no-repeat",
-  animation: "ui-skeleton-shimmer 1.6s linear infinite",
+  animation: "var(--ui-skeleton-animation, ui-skeleton-shimmer 1.6s linear infinite)",
 };
 
 /* ---- text fields (input / textarea / select) ---- */
