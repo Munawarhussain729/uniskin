@@ -58,6 +58,8 @@ export interface ComponentModel {
 /** One JSX usage of a scanned component. */
 export interface Usage {
   component: string;
+  /** `file` of the component the usage's import resolves to. */
+  definedIn: string;
   file: string;
   line: number;
   /**

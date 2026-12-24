@@ -1,5 +1,5 @@
 import { VOCABULARY, type ComponentName } from "uniskin/adapter";
-import type { ComponentModel } from "./model.js";
+import type { ComponentModel, Usage } from "./model.js";
 
 /**
  * Naming for a cva component's axis values. Every non-default value is a
@@ -121,28 +121,44 @@ export function resolveVocabulary(
   return null;
 }
 
+/** Names repeat across files, so a component is its file and its name. */
+export function componentKey(file: string, name: string): string {
+  return `${file}\0${name}`;
+}
+
 /**
  * Sets `vocab` on every component. Two components may not take the same
- * vocabulary word: the first in file order keeps it and the rest are marked
+ * vocabulary word: the most used keeps it (file order on a tie) and the rest are marked
  * unsupported with a note saying which component holds it.
  */
 export function assignVocabulary(
   components: ComponentModel[],
   userMap: Readonly<Record<string, ComponentName>> = {},
+  usages: readonly Usage[] = [],
 ): void {
+  const used = new Map<string, number>();
+  for (const u of usages) {
+    const key = componentKey(u.definedIn, u.component);
+    used.set(key, (used.get(key) ?? 0) + 1);
+  }
+  const uses = (c: ComponentModel) => used.get(componentKey(c.file, c.name)) ?? 0;
   const ordered = [...components].sort(
-    (a, b) => a.file.localeCompare(b.file) || a.line - b.line,
+    (a, b) => uses(b) - uses(a) || a.file.localeCompare(b.file) || a.line - b.line,
   );
   const counts = new Map<string, number>();
-  for (const c of components) counts.set(c.name, (counts.get(c.name) ?? 0) + 1);
+  for (const c of components) {
+    const key = componentKey(c.file, c.name);
+    counts.set(key, (counts.get(key) ?? 0) + 1);
+  }
   const holders = new Map<ComponentName, ComponentModel>();
   for (const c of ordered) {
     const vocab = resolveVocabulary(c.name, userMap);
-    if ((counts.get(c.name) ?? 0) > 1) {
+    const styles = counts.get(componentKey(c.file, c.name))!;
+    if (styles > 1) {
       // The scan attributes a cva to the first export that uses it, so two
       // styles can end up under one name; which element each styles is unknown.
       c.vocab = null;
-      c.vocabNote = `${c.name} names ${counts.get(c.name)} cva styles in this app; they cannot be told apart`;
+      c.vocabNote = `${c.name} names ${styles} cva styles in ${c.file}; they cannot be told apart`;
       c.label = "unsupported";
       continue;
     }
@@ -157,9 +173,12 @@ export function assignVocabulary(
     const holder = holders.get(vocab);
     if (holder) {
       c.vocab = null;
+      // --map goes by name, so it cannot move one of two same-named components.
       c.vocabNote =
-        `${vocab} is already used by ${holder.name} (${holder.file}:${holder.line}); ` +
-        `map ${c.name} to another word with --map ${c.name}=<word>`;
+        `${vocab} is already used by ${holder.name} (${holder.file}:${holder.line})` +
+        (holder.name === c.name
+          ? ""
+          : `; map ${c.name} to another word with --map ${c.name}=<word>`);
       c.label = "unsupported";
       continue;
     }

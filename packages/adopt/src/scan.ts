@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import type { ComponentName } from "uniskin/adapter";
 import ts from "typescript";
-import { assignVocabulary } from "./plan.js";
+import { assignVocabulary, componentKey } from "./plan.js";
 import type {
   ComponentModel,
   CompoundRule,
@@ -725,7 +725,6 @@ export function scanApp(rootIn: string, opts: ScanOptions = {}): ScanResult {
   }
   const wanted = opts.components ? new Set(opts.components) : null;
   const kept = wanted ? components.filter((c) => wanted.has(c.name)) : components;
-  assignVocabulary(kept, opts.vocabulary);
   const keptFiles = new Map<string, ComponentModel[]>();
   for (const c of kept) {
     const abs = byRel.get(c.file);
@@ -784,6 +783,7 @@ export function scanApp(rootIn: string, opts: ScanOptions = {}): ScanResult {
       const label: Label = notes.length ? "needs review" : "automatic";
       usages.push({
         component: model.name,
+        definedIn: model.file,
         file: info.rel,
         line: raw.line,
         props: raw.props,
@@ -798,6 +798,8 @@ export function scanApp(rootIn: string, opts: ScanOptions = {}): ScanResult {
       });
     }
   }
+
+  assignVocabulary(kept, opts.vocabulary, usages);
 
   // Flat labelled item list.
   const items: ScanItem[] = [];
@@ -815,9 +817,9 @@ export function scanApp(rootIn: string, opts: ScanOptions = {}): ScanResult {
         (c.notes.length ? ` — ${c.notes.join("; ")}` : ""),
     });
   }
-  const vocabOf = new Map(kept.map((c) => [c.name, c] as const));
+  const vocabOf = new Map(kept.map((c) => [componentKey(c.file, c.name), c] as const));
   for (const u of usages) {
-    const owner = vocabOf.get(u.component);
+    const owner = vocabOf.get(componentKey(u.definedIn, u.component));
     const unmapped = owner && owner.vocab === null ? owner.vocabNote : undefined;
     const props = Object.entries(u.props)
       .map(([k, v]) => `${k}=${v.map((x) => JSON.stringify(x)).join("|")}`)

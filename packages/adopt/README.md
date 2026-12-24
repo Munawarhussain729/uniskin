@@ -76,11 +76,13 @@ rest, on hover and on keyboard focus.
   `Stepper` → `steps`, `Timeline*` → `timeline*`, `Accordion*` →
   `accordion*`, `DropdownMenu*` → `dropdown` / `menu*`, `Card*` → `card*`
   (see `PART_VOCABULARY` in `src/plan.ts`).
-- Two components cannot take the same word. The first in file order keeps it
-  and the other is unsupported, with a note to map it with `--map`. So
+- Two components cannot take the same word. The most used one keeps it (file
+  order on a tie) and the other is unsupported, with a note to map it with
+  `--map`. Components with the same name in different files are told apart by
+  import, but `--map` goes by name, so only one of them is ported. So
   `SheetContent` and `DialogContent` cannot both be ported: they share
-  `modal-box`. A name that two `cva` styles share, such as `Stepper` when the
-  scan attributes two styles to it, is unsupported because the styles cannot be
+  `modal-box`. A name that two `cva` styles in one file share, such as
+  `Stepper` when the scan attributes two styles to it, is unsupported because the styles cannot be
   told apart.
 - MUI, CSS modules and styled-components are reported as unsupported.
 - Skin class names follow the component's own axes (`ui-color-danger`,
