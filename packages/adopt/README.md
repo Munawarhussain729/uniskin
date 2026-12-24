@@ -16,6 +16,10 @@ Build first (`pnpm -r build`), then run `node packages/adopt/dist/cli/bin.js`.
 | `rewrite <app>` | Makes the components emit `ui-*` classes. Needs a clean git worktree; `--dry-run` prints the diff. |
 
 `--components Button,Input` limits any command to those components.
+`--map SheetContent=modal-box` maps a component name to a uniskin vocabulary
+word (several pairs separated by commas). Every command takes it and reads the
+same mapping, so `scan` reports exactly what `generate`, `check` and `rewrite`
+will port.
 
 ## Moving a Tailwind 3 app
 
@@ -58,8 +62,24 @@ rest, on hover and on keyboard focus.
 
 ## Limits
 
-- Only `cva` components whose names are in the uniskin vocabulary are ported.
-  MUI, CSS modules and styled-components are reported as unsupported.
+- Only `cva` components that map to a uniskin vocabulary word are ported. A
+  component maps when its name is a vocabulary word (`Button` → `button`), when
+  it is a common shadcn/Radix part in the built-in table, or when `--map` names
+  it. The built-in table covers parts whose element is that vocabulary
+  component, for example `DialogContent` → `modal-box`, `TooltipContent` →
+  `tooltip-surface`, `PopoverContent` → `popover-surface`, `SelectTrigger` →
+  `combobox-trigger`, `RadioGroupItem` → `radio`, `CircularProgress` →
+  `progressbar`, `Label` → `field-label`, `Breadcrumbs` → `breadcrumb`,
+  `Stepper` → `steps`, `Timeline*` → `timeline*`, `Accordion*` →
+  `accordion*`, `DropdownMenu*` → `dropdown` / `menu*`, `Card*` → `card*`
+  (see `PART_VOCABULARY` in `src/plan.ts`).
+- Two components cannot take the same word. The first in file order keeps it
+  and the other is unsupported, with a note to map it with `--map`. So
+  `SheetContent` and `DialogContent` cannot both be ported: they share
+  `modal-box`. A name that two `cva` styles share, such as `Stepper` when the
+  scan attributes two styles to it, is unsupported because the styles cannot be
+  told apart.
+- MUI, CSS modules and styled-components are reported as unsupported.
 - Skin class names follow the component's own axes (`ui-color-danger`,
   `ui-variant-outline`), not uniskin's `ui-danger` and `ui-outline`, so another
   adapter cannot be swapped in without renaming.

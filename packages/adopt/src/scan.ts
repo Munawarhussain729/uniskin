@@ -1,6 +1,8 @@
 import fs from "node:fs";
 import path from "node:path";
+import type { ComponentName } from "uniskin/adapter";
 import ts from "typescript";
+import { assignVocabulary } from "./plan.js";
 import type {
   ComponentModel,
   CompoundRule,
@@ -585,6 +587,7 @@ function modelFromCva(info: FileInfo, raw: RawCva, name: string, scope: ts.Node)
     defaults: {},
     extras: [],
     label: "automatic",
+    vocab: null,
     notes,
   };
   const [arg0, arg1] = raw.node.arguments;
@@ -688,6 +691,8 @@ function modelFromCva(info: FileInfo, raw: RawCva, name: string, scope: ts.Node)
 export interface ScanOptions {
   /** Restrict to these component names (e.g. ["Button", "Input"]). */
   components?: string[];
+  /** Extra component-name → vocabulary-word mappings (`--map`); these win. */
+  vocabulary?: Record<string, ComponentName>;
 }
 
 /** Scan an app directory for cva components, their usages and unsupported styling systems. */
@@ -720,6 +725,7 @@ export function scanApp(rootIn: string, opts: ScanOptions = {}): ScanResult {
   }
   const wanted = opts.components ? new Set(opts.components) : null;
   const kept = wanted ? components.filter((c) => wanted.has(c.name)) : components;
+  assignVocabulary(kept, opts.vocabulary);
   const keptFiles = new Map<string, ComponentModel[]>();
   for (const c of kept) {
     const abs = byRel.get(c.file);
@@ -809,7 +815,10 @@ export function scanApp(rootIn: string, opts: ScanOptions = {}): ScanResult {
         (c.notes.length ? ` — ${c.notes.join("; ")}` : ""),
     });
   }
+  const vocabOf = new Map(kept.map((c) => [c.name, c] as const));
   for (const u of usages) {
+    const owner = vocabOf.get(u.component);
+    const unmapped = owner && owner.vocab === null ? owner.vocabNote : undefined;
     const props = Object.entries(u.props)
       .map(([k, v]) => `${k}=${v.map((x) => JSON.stringify(x)).join("|")}`)
       .join(" ");
@@ -818,10 +827,11 @@ export function scanApp(rootIn: string, opts: ScanOptions = {}): ScanResult {
         (u.classNamePartial.unknownParts ? ` (+${u.classNamePartial.unknownParts} unknown)` : "")
       : "";
     const notes = [...u.notes, ...(partial ? [partial] : [])];
+    if (unmapped) notes.push(unmapped);
     items.push({
       file: u.file,
       line: u.line,
-      label: u.label,
+      label: unmapped ? "unsupported" : u.label,
       summary:
         `<${u.component}${props ? ` ${props}` : ""}>` +
         (notes.length ? ` — ${notes.join("; ")}` : ""),

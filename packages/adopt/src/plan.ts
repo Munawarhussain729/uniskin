@@ -71,8 +71,104 @@ export function conditionSelector(
     .join("");
 }
 
+/**
+ * Built-in mapping from common shadcn/Radix part names to the uniskin
+ * vocabulary word for the element that part renders. Only parts whose element
+ * really is that vocabulary component are listed. Several names can share a
+ * word; the first one scanned keeps it (see `assignVocabulary`).
+ */
+export const PART_VOCABULARY: Readonly<Record<string, ComponentName>> = {
+  SelectTrigger: "combobox-trigger",
+  TooltipContent: "tooltip-surface",
+  PopoverContent: "popover-surface",
+  DialogContent: "modal-box",
+  SheetContent: "modal-box",
+  RadioGroupItem: "radio",
+  CircularProgress: "progressbar",
+  Label: "field-label",
+  Stepper: "steps",
+  Step: "step",
+  Timeline: "timeline",
+  TimelineItem: "timeline-item",
+  TimelineDot: "timeline-marker",
+  TimelineContent: "timeline-content",
+  Breadcrumbs: "breadcrumb",
+  AccordionItem: "accordion-item",
+  AccordionTrigger: "accordion-trigger",
+  AccordionContent: "accordion-panel",
+  DropdownMenuContent: "dropdown",
+  DropdownMenuItem: "menu-item",
+  DropdownMenuLabel: "menu-label",
+  DropdownMenuSeparator: "menu-separator",
+  CardHeader: "card-header",
+  CardContent: "card-body",
+  CardFooter: "card-footer",
+};
+
+/**
+ * Vocabulary word a component name maps to, or null. A `userMap` entry wins,
+ * then a name equal to a vocabulary word (Button → button), then the built-in
+ * part table.
+ */
+export function resolveVocabulary(
+  name: string,
+  userMap: Readonly<Record<string, ComponentName>> = {},
+): ComponentName | null {
+  if (Object.hasOwn(userMap, name)) return userMap[name]!;
+  const lower = name.toLowerCase();
+  if ((VOCABULARY as readonly string[]).includes(lower)) return lower as ComponentName;
+  if (Object.hasOwn(PART_VOCABULARY, name)) return PART_VOCABULARY[name]!;
+  return null;
+}
+
+/**
+ * Sets `vocab` on every component. Two components may not take the same
+ * vocabulary word: the first in file order keeps it and the rest are marked
+ * unsupported with a note saying which component holds it.
+ */
+export function assignVocabulary(
+  components: ComponentModel[],
+  userMap: Readonly<Record<string, ComponentName>> = {},
+): void {
+  const ordered = [...components].sort(
+    (a, b) => a.file.localeCompare(b.file) || a.line - b.line,
+  );
+  const counts = new Map<string, number>();
+  for (const c of components) counts.set(c.name, (counts.get(c.name) ?? 0) + 1);
+  const holders = new Map<ComponentName, ComponentModel>();
+  for (const c of ordered) {
+    const vocab = resolveVocabulary(c.name, userMap);
+    if ((counts.get(c.name) ?? 0) > 1) {
+      // The scan attributes a cva to the first export that uses it, so two
+      // styles can end up under one name; which element each styles is unknown.
+      c.vocab = null;
+      c.vocabNote = `${c.name} names ${counts.get(c.name)} cva styles in this app; they cannot be told apart`;
+      c.label = "unsupported";
+      continue;
+    }
+    if (vocab === null) {
+      c.vocab = null;
+      c.vocabNote =
+        `${c.name} is not in the uniskin vocabulary; map it to one with ` +
+        `--map ${c.name}=<word>`;
+      c.label = "unsupported";
+      continue;
+    }
+    const holder = holders.get(vocab);
+    if (holder) {
+      c.vocab = null;
+      c.vocabNote =
+        `${vocab} is already used by ${holder.name} (${holder.file}:${holder.line}); ` +
+        `map ${c.name} to another word with --map ${c.name}=<word>`;
+      c.label = "unsupported";
+      continue;
+    }
+    holders.set(vocab, c);
+    c.vocab = vocab;
+  }
+}
+
 /** Vocabulary name this component maps to (Button → button), or null. */
 export function vocabularyName(component: ComponentModel): ComponentName | null {
-  const lower = component.name.toLowerCase() as ComponentName;
-  return (VOCABULARY as readonly string[]).includes(lower) ? lower : null;
+  return component.vocab;
 }

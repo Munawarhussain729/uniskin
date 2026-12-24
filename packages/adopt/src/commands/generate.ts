@@ -1,5 +1,6 @@
 import { writeFileSync } from "node:fs";
 import path from "node:path";
+import type { ComponentName } from "uniskin/adapter";
 import type { Io } from "../cli/main.js";
 import { findTailwindConfig, generate } from "../generate.js";
 import { appCompatCss } from "../render/styles.js";
@@ -7,6 +8,7 @@ import { appCompatCss } from "../render/styles.js";
 export interface GenerateCommandOptions {
   dir: string;
   components?: string[];
+  vocabulary?: Record<string, ComponentName>;
   name?: string;
   out?: string;
   css?: string;
@@ -17,6 +19,7 @@ export async function runGenerate(opts: GenerateCommandOptions, io: Io): Promise
   const { code, report } = await generate({
     dir: opts.dir,
     components: opts.components,
+    vocabulary: opts.vocabulary,
     name: opts.name,
     css: opts.css,
   });
