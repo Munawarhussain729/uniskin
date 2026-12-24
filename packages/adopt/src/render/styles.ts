@@ -161,10 +161,30 @@ function compileScss(
 function stylesheetCss(file: string, root: string, notes: string[]): string | null {
   if (file.endsWith(".scss")) return compileScss(file, root, notes);
   try {
-    return fs.readFileSync(file, "utf8");
+    return inlineRelativeImports(file, new Set());
   } catch {
     return null;
   }
+}
+
+/**
+ * A stylesheet with its relative `@import`s written out, ahead of its own
+ * rules as Next's css-loader orders them. The compiled text is served from
+ * elsewhere, so a path relative to this file would no longer resolve.
+ */
+function inlineRelativeImports(file: string, seen: Set<string>): string {
+  seen.add(path.resolve(file));
+  const imported: string[] = [];
+  const own = fs.readFileSync(file, "utf8").replace(
+    /@import\s+(["'])(\.{1,2}\/[^"']+)\1\s*;/g,
+    (statement, _quote, specifier: string) => {
+      const target = path.resolve(path.dirname(file), specifier);
+      if (!fs.existsSync(target)) return statement;
+      if (!seen.has(target)) imported.push(inlineRelativeImports(target, seen));
+      return "";
+    },
+  );
+  return [...imported, own].join("\n");
 }
 
 /** Remove `@tailwind base/components/utilities/screens;` directives. */
