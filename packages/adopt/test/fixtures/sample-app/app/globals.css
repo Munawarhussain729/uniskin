@@ -1,0 +1,31 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --brand: 262 83% 58%;
+    --brand-fg: 0 0% 100%;
+    --danger: 0 84% 60%;
+    --danger-fg: 0 0% 98%;
+    --edge: 220 13% 91%;
+    --ink: 222 47% 11%;
+    --paper: 0 0% 100%;
+    --field: 220 14% 96%;
+    --field-100: 220 14% 92%;
+  }
+
+  .dark {
+    --ink: 210 40% 98%;
+    --paper: 222 47% 11%;
+    --edge: 215 25% 27%;
+    --field: 222 30% 15%;
+    --field-100: 222 30% 20%;
+  }
+}
+
+@layer components {
+  .lifted {
+    @apply shadow-md -translate-y-0.5;
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "name": "@uniskin/adopt",
+  "version": "0.0.0",
+  "description": "Port an existing app's Tailwind component styles into a uniskin skin",
+  "type": "module",
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Munawarhussain729/uniskin.git",
+    "directory": "packages/adopt"
+  },
+  "homepage": "https://github.com/Munawarhussain729/uniskin#readme",
+  "bugs": {
+    "url": "https://github.com/Munawarhussain729/uniskin/issues"
+  },
+  "bin": {
+    "adopt": "./dist/cli/bin.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "(playwright install chromium --only-shell || playwright install chromium) && vitest run",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "@playwright/test": "~1.66.0",
+    "@types/node": "^26.6.12",
+    "@types/pngjs": "^6.0.5",
+    "@types/react": "^18.3.0",
+    "@types/react-dom": "^18.3.0",
+    "class-variance-authority": "^0.7.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "tailwind3": "npm:tailwindcss@3.3.3"
+  },
+  "dependencies": {
+    "@tailwindcss/node": "^4.3.5",
+    "@tailwindcss/oxide": "^4.3.5",
+    "autoprefixer": "^10.4.27",
+    "esbuild": "^0.27.0",
+    "playwright": "~1.66.0",
+    "pngjs": "^7.0.0",
+    "postcss": "^8.5.6",
+    "sass": "^1.97.3",
+    "tailwind-merge": "^3.6.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^5.9.3",
+    "uniskin": "workspace:^"
+  }
+}
