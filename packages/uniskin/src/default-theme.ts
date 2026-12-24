@@ -1591,11 +1591,11 @@ export const defaultAdapter = defineAdapter({
         "font-size": "var(--ui-text-md)",
         "line-height": "1.25",
         color: "var(--ui-surface-fg)",
-        border: "1px solid var(--ui-accordion-border, var(--ui-border))",
-        "border-radius": "var(--ui-radius)",
-        overflow: "hidden",
+        border: "var(--ui-accordion-border-w, 1px) solid var(--ui-accordion-border, var(--ui-border))",
+        "border-radius": "var(--ui-accordion-radius, var(--ui-radius))",
+        overflow: "var(--ui-accordion-overflow, hidden)",
         "& .ui-accordion-item + .ui-accordion-item": {
-          "border-top": "1px solid var(--ui-accordion-border, var(--ui-border))",
+          "border-top": "var(--ui-accordion-border-w, 1px) solid var(--ui-accordion-border, var(--ui-border))",
         },
       },
       intents,
@@ -1693,7 +1693,7 @@ export const defaultAdapter = defineAdapter({
         "&::marker": { content: '""' },
         /* chevron drawn from borders, not an icon font */
         "&::after": {
-          content: '""',
+          content: 'var(--ui-accordion-chevron, "")',
           flex: "none",
           width: "0.5em",
           height: "0.5em",
@@ -2054,6 +2054,8 @@ export const defaultAdapter = defineAdapter({
         "inset-inline-end": "0",
         '&[data-placement^="top"]': { "inset-block-start": "0", "inset-block-end": "auto" },
         '&[data-placement$="start"]': { "inset-inline-start": "0", "inset-inline-end": "auto" },
+        /* for a library that positions its own viewport */
+        '&[data-placement="custom"]': { inset: "auto" },
         '&[data-placement$="center"]': {
           left: "50%",
           right: "auto",
@@ -4768,9 +4770,9 @@ export const defaultAdapter = defineAdapter({
         "font-size": "var(--ui-text-md)",
         "line-height": "1.25",
         color: "var(--ui-surface-fg)",
-        border: "1px solid var(--ui-collapsible-border, var(--ui-border))",
-        "border-radius": "var(--ui-radius)",
-        overflow: "hidden",
+        border: "var(--ui-collapsible-border-w, 1px) solid var(--ui-collapsible-border, var(--ui-border))",
+        "border-radius": "var(--ui-collapsible-radius, var(--ui-radius))",
+        overflow: "var(--ui-collapsible-overflow, hidden)",
         "&[open] > .ui-collapsible-trigger, &[data-state=\"open\"] .ui-collapsible-trigger": {
           color: "color-mix(in oklab, var(--ui-c-text) 75%, var(--ui-surface-fg))",
         },
@@ -4816,7 +4818,7 @@ export const defaultAdapter = defineAdapter({
         "&::marker": { content: '""' },
         /* chevron drawn from borders, not an icon font */
         "&::after": {
-          content: '""',
+          content: 'var(--ui-collapsible-chevron, "")',
           flex: "none",
           width: "0.5em",
           height: "0.5em",
