@@ -124,18 +124,43 @@ function unwrap(e: ts.Expression): ts.Expression {
   }
 }
 
+/** What a literal-resolving expression can read: same-file consts and object members. */
+interface Env {
+  consts: Map<string, string[]>;
+  /** Literal outcomes of `base.key` when `base` is a provably known object, else null. */
+  member: (base: ts.Identifier, key: string) => string[] | null;
+}
+
+/** Name-level keys of a plain object literal, or null when any entry is not a static `key: value`. */
+function objectEntries(
+  e: ts.Expression,
+  env: Env,
+): Map<string, string[] | null> | null {
+  const obj = unwrap(e);
+  if (!ts.isObjectLiteralExpression(obj)) return null;
+  const out = new Map<string, string[] | null>();
+  for (const p of obj.properties) {
+    if (!ts.isPropertyAssignment(p)) return null;
+    if (ts.isComputedPropertyName(p.name)) return null;
+    const key = propKey(p.name);
+    // A repeated key is ambiguous (the last one wins at runtime): leave it unknown.
+    out.set(key, out.has(key) ? null : resolveLiterals(p.initializer, env));
+  }
+  return out;
+}
+
 /**
  * Literal outcomes of an expression: a string for `"a"`, both branches of a
  * conditional, literal unions of `||`/`&&`/`??`, template literals whose holes
  * are all literal, and same-file `const` literals. Null when anything is not
  * statically enumerable.
  */
-function resolveLiterals(e: ts.Expression, consts: Map<string, string[]>): string[] | null {
+function resolveLiterals(e: ts.Expression, env: Env): string[] | null {
   e = unwrap(e);
   if (ts.isStringLiteral(e) || ts.isNoSubstitutionTemplateLiteral(e)) return [e.text];
   if (ts.isConditionalExpression(e)) {
-    const a = resolveLiterals(e.whenTrue, consts);
-    const b = resolveLiterals(e.whenFalse, consts);
+    const a = resolveLiterals(e.whenTrue, env);
+    const b = resolveLiterals(e.whenFalse, env);
     return a && b ? [...a, ...b] : null;
   }
   if (ts.isBinaryExpression(e)) {
@@ -145,8 +170,8 @@ function resolveLiterals(e: ts.Expression, consts: Map<string, string[]>): strin
       op === ts.SyntaxKind.AmpersandAmpersandToken ||
       op === ts.SyntaxKind.QuestionQuestionToken
     ) {
-      const l = resolveLiterals(e.left, consts);
-      const r = resolveLiterals(e.right, consts);
+      const l = resolveLiterals(e.left, env);
+      const r = resolveLiterals(e.right, env);
       if (l && r) return [...l, ...r];
       // `cond && "cls"` → "cls" or nothing; `cond || "cls"` → "cls" or cond.
       if (op === ts.SyntaxKind.AmpersandAmpersandToken && r) return [...r, ""];
@@ -158,24 +183,32 @@ function resolveLiterals(e: ts.Expression, consts: Map<string, string[]>): strin
   if (ts.isTemplateExpression(e)) {
     let acc = [e.head.text];
     for (const span of e.templateSpans) {
-      const lits = resolveLiterals(span.expression, consts);
+      const lits = resolveLiterals(span.expression, env);
       if (!lits) return null;
       acc = acc.flatMap((pre) => lits.map((l) => `${pre}${l}${span.literal.text}`));
     }
     return acc;
   }
   if (ts.isArrayLiteralExpression(e)) {
-    const parts = e.elements.map((el) => resolveLiterals(el, consts));
+    const parts = e.elements.map((el) => resolveLiterals(el, env));
     return parts.every((p) => p !== null) ? (parts as string[][]).flat() : null;
   }
-  if (ts.isIdentifier(e)) return consts.get(e.text) ?? null;
+  if (ts.isIdentifier(e)) return env.consts.get(e.text) ?? null;
+  if (ts.isPropertyAccessExpression(e) && ts.isIdentifier(e.expression))
+    return env.member(e.expression, e.name.text);
+  if (
+    ts.isElementAccessExpression(e) &&
+    ts.isIdentifier(e.expression) &&
+    ts.isStringLiteralLike(e.argumentExpression)
+  )
+    return env.member(e.expression, e.argumentExpression.text);
   return null;
 }
 
 /** One literal class-string option (already split) from a cva config value. */
 function classStringOf(
   e: ts.Expression,
-  consts: Map<string, string[]>,
+  env: Env,
 ): { classes: string[]; dynamic: boolean } {
   const obj = unwrap(e);
   // `{ class: "..." }` / `{ className: "..." }` object form.
@@ -183,11 +216,11 @@ function classStringOf(
     for (const m of obj.properties) {
       if (!ts.isPropertyAssignment(m)) continue;
       const key = propKey(m.name);
-      if (key === "class" || key === "className") return classStringOf(m.initializer, consts);
+      if (key === "class" || key === "className") return classStringOf(m.initializer, env);
     }
     return { classes: [], dynamic: true };
   }
-  const lits = resolveLiterals(obj, consts);
+  const lits = resolveLiterals(obj, env);
   if (!lits) return { classes: [], dynamic: true };
   return { classes: splitClasses(lits.join(" ")), dynamic: false };
 }
@@ -213,7 +246,7 @@ interface StaticClassParts {
  * branches of conditions. Options are unioned, never combined, so no class
  * combination is invented. Sub-expressions that cannot be read are counted.
  */
-function staticClassParts(e: ts.Expression, consts: Map<string, string[]>): StaticClassParts {
+function staticClassParts(e: ts.Expression, env: Env): StaticClassParts {
   const classes = new Set<string>();
   let unknownParts = 0;
   const add = (s: string) => splitClasses(s).forEach((c) => classes.add(c));
@@ -266,7 +299,7 @@ function staticClassParts(e: ts.Expression, consts: Map<string, string[]>): Stat
       return;
     }
     if (ts.isIdentifier(node)) {
-      const lits = consts.get(node.text);
+      const lits = env.consts.get(node.text);
       if (lits) lits.forEach(add);
       else unknownParts++;
       return;
@@ -329,6 +362,9 @@ interface FileInfo {
   namespaceImports: Map<string, string>;
   /** top-level `const x = <literal>` values for prop resolution */
   consts: Map<string, string[]>;
+  /** top-level `const x = { key: <literal> }` objects; null values are unknown */
+  objects: Map<string, Map<string, string[] | null>>;
+  env: Env;
   cvaNames: Set<string>;
   cvas: RawCva[];
   /** exported name → declaration node */
@@ -360,10 +396,120 @@ function hasModifier(node: ts.Node, kind: ts.SyntaxKind): boolean {
   ) ?? false;
 }
 
-function analyzeFile(abs: string, root: string): FileInfo {
+function parseSource(abs: string): ts.SourceFile {
+  return ts.createSourceFile(
+    abs,
+    fs.readFileSync(abs, "utf8"),
+    ts.ScriptTarget.Latest,
+    true,
+    scriptKind(abs),
+  );
+}
+
+/** Declared names of a binding pattern. */
+function boundNames(n: ts.BindingName): string[] {
+  if (ts.isIdentifier(n)) return [n.text];
+  return n.elements.flatMap((el) => (ts.isOmittedExpression(el) ? [] : boundNames(el.name)));
+}
+
+function declaresName(st: ts.Statement, name: string): boolean {
+  if (ts.isVariableStatement(st))
+    return st.declarationList.declarations.some((d) => boundNames(d.name).includes(name));
+  return (ts.isFunctionDeclaration(st) || ts.isClassDeclaration(st)) && st.name?.text === name;
+}
+
+/** True when a nearer scope than the module declares `name`, so `name` at `ref` is not the module binding. */
+function isShadowed(ref: ts.Node, name: string): boolean {
+  for (let cur = ref.parent; cur && !ts.isSourceFile(cur); cur = cur.parent) {
+    if (ts.isFunctionLike(cur) && cur.parameters.some((p) => boundNames(p.name).includes(name)))
+      return true;
+    if ((ts.isBlock(cur) || ts.isModuleBlock(cur)) && cur.statements.some((st) => declaresName(st, name)))
+      return true;
+    if (
+      (ts.isForStatement(cur) || ts.isForOfStatement(cur) || ts.isForInStatement(cur)) &&
+      cur.initializer &&
+      ts.isVariableDeclarationList(cur.initializer) &&
+      cur.initializer.declarations.some((d) => boundNames(d.name).includes(name))
+    )
+      return true;
+    if (
+      ts.isCatchClause(cur) &&
+      cur.variableDeclaration &&
+      boundNames(cur.variableDeclaration.name).includes(name)
+    )
+      return true;
+  }
+  return false;
+}
+
+const NO_ENV: Env = { consts: new Map(), member: () => null };
+
+/** Names that may be written to, or whose object escapes as a bare value, anywhere in the scan. */
+function unsafeNamesOf(files: ts.SourceFile[]): Set<string> {
+  const unsafe = new Set<string>();
+  const visit = (n: ts.Node): void => {
+    if (ts.isIdentifier(n)) {
+      const p = n.parent;
+      const isAccessBase =
+        (ts.isPropertyAccessExpression(p) || ts.isElementAccessExpression(p)) && p.expression === n;
+      if (isAccessBase) {
+        const gp = p.parent;
+        const written =
+          (ts.isBinaryExpression(gp) &&
+            gp.left === p &&
+            gp.operatorToken.kind >= ts.SyntaxKind.FirstAssignment &&
+            gp.operatorToken.kind <= ts.SyntaxKind.LastAssignment) ||
+          ts.isDeleteExpression(gp) ||
+          ((ts.isPrefixUnaryExpression(gp) || ts.isPostfixUnaryExpression(gp)) &&
+            (gp.operator === ts.SyntaxKind.PlusPlusToken || gp.operator === ts.SyntaxKind.MinusMinusToken));
+        if (written) unsafe.add(n.text);
+      } else {
+        const declarationName =
+          ((ts.isVariableDeclaration(p) || ts.isParameter(p) || ts.isBindingElement(p) ||
+            ts.isFunctionDeclaration(p) || ts.isClassDeclaration(p) || ts.isPropertyAssignment(p) ||
+            ts.isPropertyAccessExpression(p) || ts.isPropertySignature(p) ||
+            ts.isPropertyDeclaration(p) || ts.isMethodDeclaration(p) || ts.isMethodSignature(p)) &&
+            p.name === n) ||
+          (ts.isBindingElement(p) && p.propertyName === n) ||
+          ts.isImportSpecifier(p) || ts.isImportClause(p) || ts.isNamespaceImport(p);
+        if (!declarationName) unsafe.add(n.text);
+      }
+    }
+    n.forEachChild(visit);
+  };
+  files.forEach((sf) => visit(sf));
+  return unsafe;
+}
+
+/** Cross-file facts the member resolver needs; built once per scan. */
+interface ObjectIndex {
+  root: string;
+  aliases: Alias[];
+  unsafeNames: Set<string>;
+  /** Exported top-level `const` object literals of a file, keyed by export name. */
+  exportedObjects: (abs: string) => Map<string, Map<string, string[] | null>>;
+}
+
+/** Literal value of `base.key` for an object the scan can see whole, or null. */
+function memberValue(
+  info: FileInfo,
+  base: ts.Identifier,
+  key: string,
+  index: ObjectIndex,
+): string[] | null {
+  const name = base.text;
+  if (index.unsafeNames.has(name) || isShadowed(base, name)) return null;
+  const local = info.objects.get(name);
+  if (local) return local.get(key) ?? null;
+  const b = info.bindings.get(name);
+  if (!b || b.imported === "default") return null;
+  const target = resolveSpecifier(b.module, info.abs, index.root, index.aliases);
+  if (!target || !/\.[cm]?[jt]sx?$/.test(target)) return null;
+  return index.exportedObjects(target).get(b.imported)?.get(key) ?? null;
+}
+
+function analyzeFile(abs: string, root: string, sf: ts.SourceFile, index: ObjectIndex): FileInfo {
   const rel = path.relative(root, abs).split(path.sep).join("/");
-  const text = fs.readFileSync(abs, "utf8");
-  const sf = ts.createSourceFile(abs, text, ts.ScriptTarget.Latest, true, scriptKind(abs));
   const info: FileInfo = {
     abs,
     rel,
@@ -371,12 +517,18 @@ function analyzeFile(abs: string, root: string): FileInfo {
     bindings: new Map(),
     namespaceImports: new Map(),
     consts: new Map(),
+    objects: new Map(),
+    env: NO_ENV,
     cvaNames: new Set(),
     cvas: [],
     exports: new Map(),
     defaultDecl: null,
     usages: [],
     unsupported: [],
+  };
+  info.env = {
+    consts: info.consts,
+    member: (base, key) => memberValue(info, base, key, index),
   };
 
   const declared = new Map<string, ts.Node>();
@@ -434,8 +586,10 @@ function analyzeFile(abs: string, root: string): FileInfo {
         declared.set(d.name.text, d);
         if (isExport) exportedLocals.set(d.name.text, d.name.text);
         if (isConst && d.initializer) {
-          const lits = resolveLiterals(d.initializer, info.consts);
+          const lits = resolveLiterals(d.initializer, info.env);
           if (lits) info.consts.set(d.name.text, lits);
+          const entries = objectEntries(d.initializer, info.env);
+          if (entries) info.objects.set(d.name.text, entries);
         }
       }
       continue;
@@ -509,7 +663,7 @@ function analyzeFile(abs: string, root: string): FileInfo {
           let lits: string[] | null = null;
           if (ts.isStringLiteral(attr.initializer)) lits = [attr.initializer.text];
           else if (ts.isJsxExpression(attr.initializer) && attr.initializer.expression)
-            lits = resolveLiterals(attr.initializer.expression, info.consts);
+            lits = resolveLiterals(attr.initializer.expression, info.env);
           if (lits) {
             raw.props[name] = lits;
             if (lits.length > 1) raw.multiLiteral.push(name);
@@ -520,7 +674,7 @@ function analyzeFile(abs: string, root: string): FileInfo {
               ts.isJsxExpression(attr.initializer) &&
               attr.initializer.expression
             )
-              raw.classNamePartial = staticClassParts(attr.initializer.expression, info.consts);
+              raw.classNamePartial = staticClassParts(attr.initializer.expression, info.env);
           }
         }
         raw.forwardsProps = raw.spread && allSpreadsForward;
@@ -594,7 +748,7 @@ function modelFromCva(info: FileInfo, raw: RawCva, name: string, scope: ts.Node)
   if (!arg0) {
     notes.push("cva call has no base class argument");
   } else {
-    const c = classStringOf(arg0, info.consts);
+    const c = classStringOf(arg0, info.env);
     model.base = c.classes;
     if (c.dynamic) notes.push("cva base classes are not fully literal");
   }
@@ -612,7 +766,7 @@ function modelFromCva(info: FileInfo, raw: RawCva, name: string, scope: ts.Node)
           const values: Record<string, string[]> = {};
           for (const v of axis.initializer.properties) {
             if (!ts.isPropertyAssignment(v)) continue;
-            const c = classStringOf(v.initializer, info.consts);
+            const c = classStringOf(v.initializer, info.env);
             values[propKey(v.name)] = c.classes;
             if (c.dynamic)
               notes.push(`variant "${propKey(axis.name)}.${propKey(v.name)}" is not literal`);
@@ -631,7 +785,7 @@ function modelFromCva(info: FileInfo, raw: RawCva, name: string, scope: ts.Node)
             if (!ts.isPropertyAssignment(m)) continue;
             const k = propKey(m.name);
             if (k === "class" || k === "className") {
-              const c = classStringOf(m.initializer, info.consts);
+              const c = classStringOf(m.initializer, info.env);
               classes = c.classes;
               if (c.dynamic) notes.push("compoundVariant classes are not literal");
             } else {
@@ -671,13 +825,13 @@ function modelFromCva(info: FileInfo, raw: RawCva, name: string, scope: ts.Node)
         if (arg === site || subtreeCallsVar(arg, raw.varName)) continue;
         const e = unwrap(arg);
         if (ts.isConditionalExpression(e)) {
-          const t = classStringOf(e.whenTrue, info.consts);
-          const f = classStringOf(e.whenFalse, info.consts);
+          const t = classStringOf(e.whenTrue, info.env);
+          const f = classStringOf(e.whenFalse, info.env);
           const classes = [...t.classes, ...f.classes];
           if (classes.length)
             model.extras.push({ condition: e.condition.getText(info.sf), classes });
         } else {
-          const c = classStringOf(e, info.consts);
+          const c = classStringOf(e, info.env);
           if (c.classes.length) model.extras.push({ condition: null, classes: c.classes });
         }
       }
@@ -699,7 +853,32 @@ export interface ScanOptions {
 export function scanApp(rootIn: string, opts: ScanOptions = {}): ScanResult {
   const root = path.resolve(rootIn);
   const aliases = loadAliases(root);
-  const files = listSources(root).map((abs) => analyzeFile(abs, root));
+  const sources = listSources(root);
+  const parsed = new Map(sources.map((abs) => [abs, parseSource(abs)] as const));
+  const exportedCache = new Map<string, Map<string, Map<string, string[] | null>>>();
+  const index: ObjectIndex = {
+    root,
+    aliases,
+    unsafeNames: unsafeNamesOf([...parsed.values()]),
+    exportedObjects(abs) {
+      let out = exportedCache.get(abs);
+      if (out) return out;
+      out = new Map();
+      exportedCache.set(abs, out);
+      const sf = parsed.get(abs) ?? parseSource(abs);
+      for (const st of sf.statements) {
+        if (!ts.isVariableStatement(st) || !hasModifier(st, ts.SyntaxKind.ExportKeyword)) continue;
+        if ((st.declarationList.flags & ts.NodeFlags.Const) === 0) continue;
+        for (const d of st.declarationList.declarations) {
+          if (!ts.isIdentifier(d.name) || !d.initializer) continue;
+          const entries = objectEntries(d.initializer, NO_ENV);
+          if (entries) out.set(d.name.text, entries);
+        }
+      }
+      return out;
+    },
+  };
+  const files = sources.map((abs) => analyzeFile(abs, root, parsed.get(abs)!, index));
   const byRel = new Map(files.map((f) => [f.rel, f.abs] as const));
 
   // Build the component index.
