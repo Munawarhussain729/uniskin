@@ -45,6 +45,8 @@ release.
   minor cycle while their flag set settles; they join the stable CLI row
   once frozen.
 - **Playground, site and examples** under `apps/`.
+- **`@uniskin/adopt`.** The migration tool in `packages/adopt` is experimental,
+  published as 0.x on the same terms as `@uniskin/react`.
 - **`@uniskin/react`.** The package in `packages/react` is experimental: it is
   published as 0.x but is **not** covered by this policy — it is not part of
   the fixed changeset group or release smoke tests, and breaking changes may
