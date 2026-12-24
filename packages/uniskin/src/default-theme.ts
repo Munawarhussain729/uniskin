@@ -1360,6 +1360,10 @@ export const defaultAdapter = defineAdapter({
           position: "sticky",
           top: "0",
         },
+        /* two or more header rows: cells stuck one by one at top:0 pile onto
+           each other, so the whole head sticks instead */
+        "& thead:has(> tr + tr)": { position: "sticky", top: "0" },
+        "& thead:has(> tr + tr) th": { position: "static" },
         "& th[aria-sort]": { cursor: "pointer" },
         '& th[aria-sort="ascending"]::after, & th[aria-sort="descending"]::after': {
           content: '""',
