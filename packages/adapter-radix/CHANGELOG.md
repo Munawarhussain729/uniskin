@@ -1,5 +1,11 @@
 # @uniskin/radix
 
+## 1.6.0
+
+### Minor Changes
+
+- 0dda746: Text fields can show focus by the border colour alone: set `--ui-field-focus-ring: none` to remove the ring.
+
 ## 1.5.0
 
 No changes in this release.

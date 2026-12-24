@@ -1,5 +1,18 @@
 # uniskin
 
+## 1.6.0
+
+### Minor Changes
+
+- 64cf046: Add `colorVariant(color, foreground)` to `uniskin/adapter`: one call gives a component a colour of your own, with solid, outline, soft and ghost looks.
+- 0dda746: Text fields can show focus by the border colour alone: set `--ui-field-focus-ring: none` to remove the ring.
+- 7ba54c2: Headless libraries such as Radix can drop the accordion and collapsible frame and chevron with `--ui-accordion-*` and `--ui-collapsible-*` hooks, and position a toast viewport themselves with `data-placement="custom"`.
+- 07c4878: Skeletons can drop their border, highlight and animation with `--ui-skeleton-border`, `--ui-skeleton-shine` and `--ui-skeleton-animation`.
+
+### Patch Changes
+
+- 8b6a27c: A sticky table header with two or more rows keeps them stacked instead of collapsing them onto each other.
+
 ## 1.5.0
 
 ### Minor Changes
