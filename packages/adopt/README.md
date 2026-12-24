@@ -65,6 +65,10 @@ rest, on hover and on keyboard focus.
   adapter cannot be swapped in without renaming.
 - Classes built at runtime are flagged, not guessed. Usages with a dynamic
   `className` are checked without it.
+- A value read from a const object literal (`styles.key`, `styles["key"]`)
+  resolves only when the object is fully literal, the name is never written to
+  or passed on as a bare value anywhere in the scanned app, and it is not
+  shadowed. Any other member read stays flagged.
 - Classes a component adds outside `cva` stay in the component.
 - A component with unconditional classes outside `cva`, or with non-literal
   class strings, is skipped by `rewrite` with a reason.
