@@ -347,7 +347,7 @@ is harmless:
 | `ui-carousel` | `--ui-carousel-control-size`, `--ui-carousel-control-bg` (set on `ui-carousel-prev` and `ui-carousel-next` as well), `--ui-carousel-dot-color`, `--ui-carousel-dot-active`, `--ui-carousel-dot-size`. Do not set `--ui-carousel-gap` or `--ui-carousel-peek`: layout is the consumer's |
 | `ui-menubar` | `--ui-menubar-bg`, `--ui-menubar-border`, `--ui-menubar-fs` (sizes set it), `--ui-menubar-trigger-py`, `--ui-menubar-trigger-px` (sizes set them), `--ui-menubar-hover-bg`, `--ui-menubar-open-bg`. Keep the open caret, so the open state never depends on colour alone |
 | `ui-avatar` | `--ui-avatar-size` (diameter; sizes set it), `--ui-avatar-bg`, `--ui-avatar-fg` |
-| `ui-skeleton` | `--ui-skeleton-w`, `--ui-skeleton-h` (sizes set height on block/text and width on circle), `--ui-skeleton-bg`, `--ui-skeleton-radius` |
+| `ui-skeleton` | `--ui-skeleton-w`, `--ui-skeleton-h` (sizes set height on block/text and width on circle), `--ui-skeleton-bg`, `--ui-skeleton-radius`, `--ui-skeleton-border` (border shorthand, `none` removes it), `--ui-skeleton-shine` (the moving highlight, `none` removes it), `--ui-skeleton-animation` (`none` stops it) |
 | `ui-spinner` | `--ui-spinner-size` (diameter; sizes set it), `--ui-spinner-width` (ring thickness), `--ui-spinner-color` (the arc), `--ui-spinner-track` (the rest of the ring) |
 | `ui-popover` | `--ui-popover-w` (minimum width; sizes set it), `--ui-popover-max-w`, `--ui-popover-pad` (sizes set it), `--ui-popover-fs` (sizes set it), `--ui-popover-gap` (distance from the button), `--ui-popover-shadow` |
 | `ui-kbd` | `--ui-kbd-bg` (key-cap fill), `--ui-kbd-radius`; sizes set padding and font size |
