@@ -2,6 +2,7 @@ import fs from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { resolveAdapter } from "uniskin";
+import type { ComponentName } from "uniskin/adapter";
 import { enumerateCases, type RenderCase } from "../cases.js";
 import type { Io } from "../cli/main.js";
 import { findTailwindConfig, generate } from "../generate.js";
@@ -15,6 +16,7 @@ import { runReport } from "../report.js";
 export interface CheckCommandOptions {
   dir: string;
   components?: string[];
+  vocabulary?: Record<string, ComponentName>;
   out?: string;
   skin?: string;
   css?: string;
@@ -102,7 +104,10 @@ export async function runCheck(opts: CheckCommandOptions, io: Io): Promise<numbe
   const skinSrcDir = path.join(out, "skinsrc");
   fs.mkdirSync(skinSrcDir, { recursive: true });
 
-  const scan = scanApp(root, { components: opts.components });
+  const scan = scanApp(root, {
+    components: opts.components,
+    vocabulary: opts.vocabulary,
+  });
   const components = scan.components.filter((c) => vocabularyName(c) !== null);
   if (components.length === 0) {
     throw new Error("adopt check: no scannable cva components map to the uniskin vocabulary");
@@ -123,7 +128,13 @@ export async function runCheck(opts: CheckCommandOptions, io: Io): Promise<numbe
     resolveAdapter(src, { base: path.dirname(src) });
     fs.copyFileSync(src, skinPath);
   } else {
-    const gen = await generate({ dir: root, components: opts.components, css: opts.css, scan });
+    const gen = await generate({
+      dir: root,
+      components: opts.components,
+      vocabulary: opts.vocabulary,
+      css: opts.css,
+      scan,
+    });
     fs.writeFileSync(skinPath, gen.code);
     for (const s of gen.report.skippedComponents)
       io.log(`  skipped ${s.name}: ${s.reason}`);

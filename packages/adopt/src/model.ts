@@ -1,3 +1,5 @@
+import type { ComponentName } from "uniskin/adapter";
+
 /** The tri-state label every scanned item gets. */
 export type Label = "automatic" | "needs review" | "unsupported";
 
@@ -47,11 +49,17 @@ export interface ComponentModel {
   extras: ExtraClasses[];
   label: Label;
   notes: string[];
+  /** Vocabulary word this component ports as, or null (set by `assignVocabulary`). */
+  vocab: ComponentName | null;
+  /** Why `vocab` is null: shown in scan, generate, rewrite. */
+  vocabNote?: string;
 }
 
 /** One JSX usage of a scanned component. */
 export interface Usage {
   component: string;
+  /** `file` of the component the usage's import resolves to. */
+  definedIn: string;
   file: string;
   line: number;
   /**

@@ -1,12 +1,14 @@
 import { spawnSync } from "node:child_process";
 import { writeFileSync } from "node:fs";
 import path from "node:path";
+import type { ComponentName } from "uniskin/adapter";
 import type { Io } from "../cli/main.js";
 import { planRewrite, unifiedDiff } from "../rewrite.js";
 
 export interface RewriteCommandOptions {
   dir: string;
   components?: string[];
+  vocabulary?: Record<string, ComponentName>;
   dryRun?: boolean;
 }
 
@@ -48,7 +50,7 @@ export async function runRewrite(opts: RewriteCommandOptions, io: Io): Promise<n
     throw e;
   }
 
-  const result = planRewrite(dir, { components: opts.components });
+  const result = planRewrite(dir, { components: opts.components, vocabulary: opts.vocabulary });
 
   for (const f of result.files) {
     if (opts.dryRun) io.log(unifiedDiff(f.file, f.before, f.after));

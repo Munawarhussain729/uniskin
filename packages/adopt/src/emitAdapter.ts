@@ -77,7 +77,8 @@ export function printAdapter(adapter: Adapter): string {
     lines.push(`  components: {`);
     for (const name of names) {
       const def = components[name as keyof typeof components]!;
-      lines.push(`    ${name}: {`);
+      const key = /^[a-zA-Z_$][\w$]*$/.test(name) ? name : JSON.stringify(name);
+      lines.push(`    ${key}: {`);
       for (const group of SLOT_ORDER) {
         const slot = def[group as keyof typeof def] as Record<string, CssRuleObject> | CssRuleObject | undefined;
         if (!slot || Object.keys(slot).length === 0) continue;

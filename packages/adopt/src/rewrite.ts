@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import ts from "typescript";
+import type { ComponentName } from "uniskin/adapter";
 import type { ComponentModel } from "./model.js";
 import { modifierClass, vocabularyName } from "./plan.js";
 import { scanApp } from "./scan.js";
@@ -40,6 +41,7 @@ export interface RewriteResult {
 
 export interface RewriteOptions {
   components?: string[];
+  vocabulary?: Record<string, ComponentName>;
 }
 
 interface Edit {
@@ -94,7 +96,7 @@ function findCvaCall(sf: ts.SourceFile, varName: string): ts.CallExpression | nu
 /** Edits that make one component's cva config emit skin classes. */
 function planComponent(component: ComponentModel, sf: ts.SourceFile, text: string): Plan {
   const slot = vocabularyName(component);
-  if (!slot) throw new Skip(`"${component.name.toLowerCase()}" is not in the uniskin vocabulary`);
+  if (!slot) throw new Skip(component.vocabNote ?? "no uniskin vocabulary word");
   if (component.label !== "automatic")
     throw new Skip(component.notes.join("; ") || "needs review before it can be rewritten");
   if (component.extras.some((e) => e.condition === null))
@@ -164,7 +166,7 @@ function applyEdits(text: string, edits: Edit[]): string {
 /** Compute the rewrite for an app without touching the disk. */
 export function planRewrite(dirIn: string, opts: RewriteOptions = {}): RewriteResult {
   const root = path.resolve(dirIn);
-  const scan = scanApp(root, { components: opts.components });
+  const scan = scanApp(root, { components: opts.components, vocabulary: opts.vocabulary });
   const result: RewriteResult = { files: [], rewritten: [], unchanged: [], skipped: [] };
   const editsByFile = new Map<string, Map<string, Edit>>();
   const textByFile = new Map<string, string>();

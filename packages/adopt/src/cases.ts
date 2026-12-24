@@ -1,5 +1,5 @@
 import type { ComponentModel, ScanResult, SourceRef, Usage } from "./model.js";
-import { modifierClass, vocabularyName } from "./plan.js";
+import { modifierClass, vocabularyName, componentKey } from "./plan.js";
 
 /**
  * Enumerate the render cases `check` exercises: every *distinct*
@@ -189,13 +189,13 @@ interface Group {
 }
 
 export function enumerateCases(scan: ScanResult): CasesResult {
-  const byName = new Map(scan.components.map((c) => [c.name, c]));
+  const byKey = new Map(scan.components.map((c) => [componentKey(c.file, c.name), c]));
   const groups = new Map<string, Group>();
   const skipped: CasesResult["skipped"] = [];
   const notes: string[] = [];
 
   for (const usage of scan.usages) {
-    const component = byName.get(usage.component);
+    const component = byKey.get(componentKey(usage.definedIn, usage.component));
     if (!component || vocabularyName(component) === null) continue;
     const slot = vocabularyName(component)!;
 

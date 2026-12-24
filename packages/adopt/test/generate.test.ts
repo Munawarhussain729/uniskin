@@ -156,6 +156,7 @@ describe("generate", () => {
           extras: [],
           label: "automatic",
           notes: [],
+          vocab: "button",
         } satisfies ComponentModel,
       ],
     };
@@ -209,6 +210,7 @@ describe("generate", () => {
           extras: [],
           label: "automatic",
           notes: [],
+          vocab: "button",
         } satisfies ComponentModel,
       ],
     };
@@ -261,6 +263,7 @@ describe("generate", () => {
           extras: [],
           label: "automatic",
           notes: [],
+          vocab: "button",
         } satisfies ComponentModel,
       ],
     };
@@ -295,6 +298,7 @@ describe("generate", () => {
           extras: [],
           label: "automatic",
           notes: [],
+          vocab: "button",
         } satisfies ComponentModel,
       ],
     };

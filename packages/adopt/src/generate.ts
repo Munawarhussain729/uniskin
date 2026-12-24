@@ -2,7 +2,7 @@ import fs from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { defaultAdapter } from "uniskin";
-import type { Adapter, ComponentDef, CssRuleObject } from "uniskin/adapter";
+import type { Adapter, ComponentDef, ComponentName, CssRuleObject } from "uniskin/adapter";
 import { extractCssVars } from "./cssvars.js";
 import { printAdapter } from "./emitAdapter.js";
 import type { ComponentModel, ScanResult } from "./model.js";
@@ -27,6 +27,7 @@ import {
 export interface GenerateOptions {
   dir: string;
   components?: string[];
+  vocabulary?: Record<string, ComponentName>;
   name?: string;
   css?: string;
   scan?: ScanResult;
@@ -345,7 +346,8 @@ function findVarGaps(components: Record<string, ComponentDef>, known: Set<string
 /** Turn a scan + the app's Tailwind config into a defineAdapter skin. */
 export async function generate(opts: GenerateOptions): Promise<GenerateResult> {
   const root = path.resolve(opts.dir);
-  const scan = opts.scan ?? scanApp(root, { components: opts.components });
+  const scan =
+    opts.scan ?? scanApp(root, { components: opts.components, vocabulary: opts.vocabulary });
   const name =
     opts.name ??
     (JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8")) as { name?: string })
@@ -396,7 +398,7 @@ export async function generate(opts: GenerateOptions): Promise<GenerateResult> {
     if (!vocab) {
       report.skippedComponents.push({
         name: component.name,
-        reason: `"${component.name.toLowerCase()}" is not in the uniskin vocabulary`,
+        reason: component.vocabNote ?? "no uniskin vocabulary word",
       });
       return null;
     }
