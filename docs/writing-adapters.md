@@ -103,6 +103,25 @@ dashes, and cannot be a built-in modifier; other names are not emitted and are
 reported as unknown slots. Variants are yours, so check their contrast in both
 modes.
 
+### A colour of your own
+
+`colorVariant(color, foreground)` sets every colour variable a variant needs:
+
+```js
+import { colorVariant, defineAdapter } from "uniskin/adapter";
+
+export default defineAdapter({
+  name: "brand",
+  components: {
+    button: { variants: { brand: colorVariant("#0a7d5a", "#fff") } },
+  },
+});
+```
+
+`<button class="ui-button ui-brand">` is now solid, and `ui-outline`, `ui-soft`
+and `ui-ghost` follow the same colour. Outline and ghost use `color` as text, so
+check its contrast on your surface.
+
 ## The `--ui-c` composition model
 
 Intents and styles combine without combinatorial rules because the

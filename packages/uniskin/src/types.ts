@@ -299,6 +299,25 @@ export interface Adapter {
   components?: Partial<Record<ComponentName, ComponentDef>>;
 }
 
+/**
+ * A colour of your own for a component's `variants` slot: solid, outline, soft
+ * and ghost all follow it. `foreground` is the text on the solid fill; pick one
+ * that is readable on `color`.
+ *
+ * `variants: { brand: colorVariant("#0a7", "#fff") }` emits `.ui-button.ui-brand`.
+ */
+export function colorVariant(color: string, foreground: string): CssRuleObject {
+  return {
+    "--ui-c": color,
+    "--ui-c-text": color,
+    "--ui-on-c": foreground,
+    "--ui-c-border": color,
+    "--ui-c-hover": `color-mix(in oklab, ${color} 85%, black)`,
+    "--ui-c-soft": `color-mix(in oklab, ${color} 12%, var(--ui-surface))`,
+    "--ui-c-soft-fg": `color-mix(in oklab, ${color} 75%, var(--ui-surface-fg))`,
+  };
+}
+
 /** Identity helper that gives adapter authors full typing + inference. */
 export function defineAdapter<const A extends Adapter>(adapter: A): A {
   return adapter;
