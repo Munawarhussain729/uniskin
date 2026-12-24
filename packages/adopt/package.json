@@ -1,6 +1,6 @@
 {
   "name": "@uniskin/adopt",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Port an existing app's Tailwind component styles into a uniskin skin",
   "type": "module",
   "license": "MIT",
