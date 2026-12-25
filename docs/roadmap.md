@@ -1,9 +1,7 @@
 # Roadmap and release plan
 
-Status: the 1.x line is stable and **1.4.0** (vocabulary v1.41) is merged,
-published and tagged `uniskin@1.4.0`. The `uniskin add` / `snippets` /
-`check` CLI commands and the `@uniskin/react` publishing preparation have
-landed on `main` since, awaiting the next release. The scope of each
+Status: the 1.x line is stable and **1.6.0** (vocabulary v1.41) is merged,
+published and tagged `uniskin@1.6.0`. The scope of each
 release was a plan, not a promise; the numbers changed along the way, as
 recorded below.
 
@@ -17,7 +15,7 @@ in two focused PRs:
   to PRs/CI artifacts.
 
 `@uniskin/react` publishes independently as an experimental **0.x**
-package: `publishConfig` is public and `0.2.0` is versioned, but it stays
+package: `publishConfig` is public and `0.3.0` is versioned, but it stays
 outside the six-package `fixed` changeset group, the stability promise and
 the release sequence — breaking changes may land in any 0.x release. Its
 `peerDependencies.uniskin: "workspace:^"` rewrites to a real range on
@@ -31,7 +29,7 @@ Still queued / rejected:
 - automatic site deployment in any form — rejected by the owner; site
   deploys stay manual (see [releasing.md](releasing.md) step 6).
 
-Latest published release: **1.4.0** (vocabulary v1.41), published for
+Latest published release: **1.6.0** (vocabulary v1.41), published for
 `uniskin` and all five adapters. The original component order
 comes from [ADR-003](decisions/003-vocabulary-expansion.md); the final
 component designs are in [ADR-005](decisions/005-final-components.md); the
@@ -105,6 +103,8 @@ fixed six-package sequence applies from 1.1.0 onward.
 | 1.2.0 | v1.19 | `5059320` | published |
 | 1.3.0 | v1.28 | `87fe468` | published |
 | 1.4.0 | v1.41 | `4f75847` | published |
+| 1.5.0 | v1.41 | `614b7ff` | published |
+| 1.6.0 | v1.41 | `3847fdd` | published |
 
 Merging a Version Packages PR only versions a release. A GitHub Release
 appears when the tag is pushed, and the tag comes after the npm publish. To

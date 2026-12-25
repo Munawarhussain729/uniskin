@@ -14,7 +14,7 @@ tracks which version is published and which is still on main.
 
 ![The same Project settings markup rendered by the default, shadcn and daisyUI adapters](docs/assets/social-preview.png)
 
-Write `ui-button ui-primary ui-md` once — in plain HTML, React, Vue, PHP,
+Write `ui-button ui-primary` once — in plain HTML, React, Vue, PHP,
 anything. Pick an "adapter" in your CSS to decide how it looks: the
 built-in default; a shadcn/ui, daisyUI, Bootstrap, Flowbite or Radix Themes
 look; or your own. Switching adapters requires **zero markup changes**.
@@ -130,6 +130,7 @@ export default defineAdapter({
 ```
 
 ```css
+/* Loading a .ts adapter needs Node 22.18+; a .js one works on any Node 22 */
 @plugin "uniskin" { adapter: "./my-adapter.ts"; }
 ```
 

@@ -62,6 +62,11 @@ reports that and exits without installing or editing anything, even when you
 request a different adapter: change an existing adapter by editing the line.
 If install fails, the stylesheet is not touched.
 
+`uniskin --version` (or `-v`) prints the installed version.
+
+`add`, `snippets` and `check` are experimental: their flags may still change
+(see [stability.md](./stability.md)).
+
 ## `uniskin add <component>`
 
 Prints the documented markup for a component — the same snippet shown on the
@@ -87,8 +92,9 @@ editors or piping).
 
 ## `uniskin check [paths...]`
 
-Scans `class`/`className` attributes (and the `{`…`}` forms) in markup and
-source files for `ui-*` mistakes:
+Scans `class`/`className` attributes (and the `{`…`}` forms) in HTML, JS/TS,
+JSX, Vue, Svelte, Astro, MDX, PHP, Twig and ERB files for `ui-*` mistakes.
+Names built at runtime (`ui-<?= $intent ?>`) are skipped. It looks for:
 
 - classes that don't exist in the vocabulary (typos like `ui-primmary`);
 - modifiers a component can't take (`ui-lg` on `ui-field`, `ui-loading` on

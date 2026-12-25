@@ -32,9 +32,10 @@ Use it:
 @plugin "uniskin" { adapter: "./my-adapter.ts"; } /* or a local file */
 ```
 
-Package shorthand: `adapter: "foo"` resolves `foo`,
-`@uniskin/foo`, then `uniskin-adapter-foo`. Relative/absolute paths
-resolve from the project root (cwd).
+Package shorthand: `adapter: "foo"` resolves `@uniskin/foo`, then
+`uniskin-adapter-foo`, then `foo`. Relative paths resolve from the folder of
+the stylesheet that declares `@plugin`. The name `default` is reserved for
+the built-in theme, so do not use it for your own adapter.
 
 > **Adapters are executable build-time code.** Loading one runs it in the
 > build process — only reference adapters you control or have audited, and
@@ -183,6 +184,9 @@ which stays neutral because shadcn/ui has no colored-outline variant).
   (default `rgb(255 255 255 / 0.6)`). Both exist in the light and dark
   sets, so remap them in `tokens` and `darkTokens` to match your system's
   backdrop.
+- **`darkTokens` replace the default dark set as a whole** (`tokens` merge key
+  by key). If you set it, list every dark token you need: anything left out
+  keeps its light value in dark mode, which can leave text unreadable.
 - **`darkTokens`** are emitted under `.dark, [data-theme="dark"]`. If the
   system you are porting has its own dark scope, set
   `darkRootSelector` (for example `'.radix-themes[data-appearance="dark"]'`).
@@ -360,7 +364,7 @@ is harmless:
 | `ui-modal` | `--ui-modal-w` (width of `ui-modal-box`, default `32rem`; `ui-sm` and `ui-lg` set `24rem` and `48rem`) |
 | `ui-modal` (drawer) | `--ui-modal-w` (width of a side drawer, default `24rem`), `--ui-drawer-h` (maximum height of a top or bottom drawer, default `80%`) |
 | `ui-tab` | `--ui-tab-py`, `--ui-tab-px`, `--ui-tab-fs`, `--ui-tab-radius` (shape); `--ui-tab-hover-bg`, `--ui-tab-active-fg`, `--ui-tab-active-bg`, `--ui-tab-active-line`, `--ui-tab-active-shadow` (the active tab) |
-| `ui-input`, `ui-textarea`, `ui-select` | `--ui-field-focus-ring`: set to `none` to show focus by the border colour alone. Only do this if that colour change is at least 3:1 against the resting border |
+| `ui-input`, `ui-textarea`, `ui-select` | `--ui-field-focus-ring`: set to `none` to show focus by the border colour alone. Only do this if that colour change is at least 3:1 against the resting border. `none` is the only portable value: the default theme reads the token as an `outline` on keyboard focus, so a shadow value there removes the ring |
 | `ui-field` | `--ui-field-gap` (stack gap, default `0.375rem`), `--ui-field-label`, `--ui-field-hint`, `--ui-field-error` (text colours; the error falls back to `--ui-danger-text`, then `--ui-danger`) |
 | `ui-calendar` | `--ui-calendar-cell`, `--ui-calendar-fs` (sizes set them), `--ui-calendar-radius`, `--ui-calendar-range-bg`, `--ui-calendar-range-fg`, `--ui-calendar-today-ring`, `--ui-calendar-marker`, `--ui-calendar-outside-fg`, `--ui-calendar-nav-rot` (the chevron rotation; the default theme sets it for RTL), `--ui-calendar-week-w` (the week-number column), `--ui-calendar-preview-bg` (the hover preview band). Day states come from `aria-pressed`, `aria-current`, `data-range`, `data-outside` and `data-marker`, so adapters style those selectors rather than adding classes |
 | `ui-rating` | `--ui-rating-size` (sizes set it), `--ui-rating-fill` (default the intent text colour), `--ui-rating-empty` (unfilled star colour), `--ui-rating-dir` (fill direction; the default theme sets it for RTL). The read-only fill reads `--ui-rating-value` (0 to 5, set per element) and is a gradient, so adapters must keep `background-clip: text` or replace it in forced colours |
