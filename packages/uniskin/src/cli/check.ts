@@ -18,11 +18,12 @@ const EXTENSIONS = new Set([
   ".html", ".htm", ".js", ".jsx", ".ts", ".tsx",
   ".mjs", ".cjs", ".mts", ".cts",
   ".vue", ".svelte", ".astro", ".mdx",
+  ".php", ".twig", ".erb",
 ]);
 const SKIP_DIRS = new Set(["node_modules", "dist", "build", "coverage", "out", ".git", ".next", ".nuxt", ".svelte-kit"]);
 
 /* class="…", className="…", class:list="…" and the {`…`}/{"…"} JS forms. */
-const ATTR_RE = /(?:class|className|class:list)\s*=\s*(?:"([^"]*)"|'([^']*)'|\{\s*"([^"]*)"\s*\}|\{\s*'([^']*)'\s*\}|\{\s*`([^`]*)`\s*\})/g;
+const ATTR_RE = /(?<![-\w])(?:class|className|class:list)\s*=\s*(?:"([^"]*)"|'([^']*)'|\{\s*"([^"]*)"\s*\}|\{\s*'([^']*)'\s*\}|\{\s*`([^`]*)`\s*\})/g;
 
 const KIND_OF = new Map<string, "intents" | "styles" | "sizes" | "states">();
 for (const n of INTENTS) KIND_OF.set(n, "intents");
@@ -64,6 +65,8 @@ function issuesIn(rel: string, text: string, prefix: string, allow: Set<string>)
     const modifiers: string[] = [];
     for (const token of value.split(/\s+/)) {
       if (!token.startsWith(head) || allow.has(token)) continue;
+      // `ui-<?= $x ?>`, `ui-${x}`, `ui-{{ x }}`: the name is only known at runtime.
+      if (/[<{$%]/.test(token)) continue;
       const name = token.slice(head.length);
       if (KIND_OF.has(name)) modifiers.push(token);
       else if (COMPONENTS.has(name)) components.push(name as ComponentName);

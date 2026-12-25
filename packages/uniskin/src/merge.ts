@@ -64,10 +64,16 @@ function mergeNamedSlot<K extends string>(
   return out;
 }
 
+/** Drops `undefined` entries, so they mean "not defined" rather than erasing a value. */
+function defined(record: Record<string, string> = {}): Record<string, string> {
+  return Object.fromEntries(Object.entries(record).filter(([, value]) => value !== undefined));
+}
+
 /**
  * Merge an adapter over the default theme. The adapter only needs to
  * define what it changes — every missing token/component/slot falls
- * back to `base` (the built-in default style).
+ * back to `base` (the built-in default style). The exception is
+ * `darkTokens`: when set, it replaces the base dark set as a whole.
  */
 export function mergeAdapter(base: Adapter, override: Adapter): Adapter {
   const components: NonNullable<Adapter["components"]> = {};
@@ -84,10 +90,10 @@ export function mergeAdapter(base: Adapter, override: Adapter): Adapter {
   return {
     name: override.name,
     rootSelector: override.rootSelector ?? base.rootSelector,
-    darkTokens: override.darkTokens ?? base.darkTokens,
+    darkTokens: override.darkTokens ? defined(override.darkTokens) : base.darkTokens,
     darkRootSelector: override.darkRootSelector ?? base.darkRootSelector,
     keyframes: { ...base.keyframes, ...override.keyframes },
-    tokens: { ...base.tokens, ...override.tokens },
+    tokens: { ...base.tokens, ...defined(override.tokens) },
     components,
   };
 }

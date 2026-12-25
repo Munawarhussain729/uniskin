@@ -152,7 +152,7 @@ export function buildRules(
   if (kfNames.length > 0 && prefix !== DEFAULT_PREFIX) {
     // The lookbehind/lookahead keep custom properties (`--ui-*`) and longer
     // identifiers (`foo-ui-spin`, `ui-spin-custom`) untouched.
-    const ref = new RegExp(`(?<![-\\w])${DEFAULT_PREFIX}-(${kfNames.join("|")})(?![-\\w])`, "g");
+    const ref = new RegExp(`(?<![-\\w])${DEFAULT_PREFIX}-(${kfNames.map(escapeRegExp).join("|")})(?![-\\w])`, "g");
     for (const sel of Object.keys(utilities)) {
       utilities[sel] = rePrefixKeyframes(utilities[sel], ref, `${p}$1`);
     }
@@ -187,6 +187,10 @@ export function buildRules(
   return { base, utilities, forced };
 }
 
+function escapeRegExp(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
 /**
  * Tokens that alias other variables (`hsl(var(--primary))`) resolve where they
  * are declared. Declare them again on `scope`, so that an element carrying the
@@ -196,7 +200,7 @@ function scopedTokens(adapter: Adapter, scope: string, dark: DarkStrategy): Reco
   const light = adapter.tokens ?? {};
   const darkTokens = (dark && adapter.darkTokens) || {};
   const aliases = new Set(
-    [light, darkTokens].flatMap((t) => Object.keys(t).filter((k) => t[k]!.includes("var("))),
+    [light, darkTokens].flatMap((t) => Object.keys(t).filter((k) => t[k]?.includes("var("))),
   );
   const pick = (tokens: Record<string, string>) =>
     Object.fromEntries(Object.entries(tokens).filter(([key]) => aliases.has(key)));

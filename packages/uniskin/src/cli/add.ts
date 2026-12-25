@@ -22,7 +22,8 @@ export function add(name: string | undefined, opts: AddOptions, io: Io): number 
   if (name === undefined) {
     throw new CliError(`Usage: uniskin add <component> [--jsx] — ${ids.length} components, see \`uniskin add --list\`.`);
   }
-  const snippet = SNIPPETS[name.replace(/^ui-/, "")];
+  const id = name.replace(/^ui-/, "");
+  const snippet = Object.hasOwn(SNIPPETS, id) ? SNIPPETS[id] : undefined;
   if (!snippet) {
     throw new CliError(`No snippet "${name}". Available: ${ids.join(", ")}`);
   }

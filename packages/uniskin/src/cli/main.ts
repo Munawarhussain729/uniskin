@@ -17,6 +17,7 @@ Usage:
   uniskin add --list
   uniskin snippets [--stdout]
   uniskin check [paths...] [--prefix ui] [--allow ui-save,...]
+  uniskin --version
 
 init         Install packages and add the @plugin line to your Tailwind CSS.
 new-adapter  Scaffold uniskin-adapter-<name>/ (or <name>.js with --file).
@@ -95,9 +96,14 @@ export async function main(argv: string[], io: Io = realIo(), cwd = process.cwd(
         prefix: { type: "string" },
         allow: { type: "string" },
         help: { type: "boolean", short: "h" },
+        version: { type: "boolean", short: "v" },
       },
     });
     const [command, ...rest] = positionals;
+    if (values.version) {
+      io.log(ownVersion());
+      return 0;
+    }
     if (values.help || !command) {
       io.log(HELP);
       return values.help ? 0 : 1;
