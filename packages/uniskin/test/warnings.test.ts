@@ -77,6 +77,37 @@ describe("unknown slot keys", () => {
     ]);
   });
 
+  it("flags a component that is not in the vocabulary by its name", () => {
+    const adapter = {
+      name: "typo",
+      components: {
+        buton: { base: {}, intents: { primary: {} }, styles: { classic: {} } },
+        card: { base: {} },
+        toString: { base: {} },
+      },
+    } as unknown as Adapter;
+    expect(unknownSlots(adapter)).toEqual(["buton", "toString"]);
+  });
+
+  it("warns about unknown components apart from slots that are never emitted", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const adapter = { name: "x", components: { buton: { base: {} } } } as unknown as Adapter;
+    warnUnsupported(adapter, { builtin: true });
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(String(warn.mock.calls[0]![0])).toContain("not in the vocabulary: buton\n");
+
+    warn.mockClear();
+    warnUnsupported(
+      {
+        name: "x",
+        components: { buton: { base: {} }, card: { styles: { classic: {} } } },
+      } as unknown as Adapter,
+      { builtin: true },
+    );
+    expect(warn).toHaveBeenCalledTimes(2);
+    expect(String(warn.mock.calls[1]![0])).toContain("never emitted: card.styles.classic\n");
+  });
+
   it("warns once, even for built-in adapters, and stays silent when clean", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     warnUnsupported(defaultAdapter, { builtin: true });

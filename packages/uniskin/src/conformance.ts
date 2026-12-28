@@ -16,7 +16,10 @@ export interface ConformanceReport {
   covered: number;
   /** What falls back to the default style. */
   missing: MissingCoverage[];
-  /** Slot keys outside the closed modifier sets; these are never emitted. */
+  /**
+   * Slot keys outside the closed modifier sets, which are never emitted, and
+   * the names of components outside the vocabulary.
+   */
   unknownSlots: string[];
   /** `true` when nothing is missing and no slot is unknown. */
   complete: boolean;
