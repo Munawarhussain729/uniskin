@@ -15,10 +15,29 @@ describe("readableOn", () => {
     ["rgb(124, 58, 237)", "#fff"],
     ["hsl(262 83% 58%)", "#fff"],
     ["hsl(48, 96%, 53%)", "#000"],
+    ["hsl(60deg 100% 40%)", "#000"],
+    ["hsl(0.1667turn 100% 40%)", "#000"],
+    ["hsl(1.0472rad 100% 40%)", "#000"],
+    ["hsl(66.6667grad 100% 40%)", "#000"],
+    ["hsl(60deg 150% 40%)", "#000"],
+    ["hsl(0 0% 150%)", "#000"],
+    ["hsl(0 0% -20%)", "#fff"],
     ["oklch(0.55 0.21 267)", "#fff"],
     ["oklch(85% 0.15 90)", "#000"],
+    ["oklch(0.85 0.15 0.25turn)", "#000"],
+    ["oklch(0.85 0.15 1.5708rad)", "#000"],
+    ["oklch(0.85 0.15 100grad)", "#000"],
   ])("%s -> %s", (color, fg) => {
     expect(readableOn(color)).toBe(fg);
+  });
+
+  it("treats turn, rad, and grad hues equivalently to deg for hsl() and oklch()", () => {
+    expect(readableOn("hsl(0.1667turn 100% 40%)")).toBe(readableOn("hsl(60deg 100% 40%)"));
+    expect(readableOn("hsl(1.0472rad 100% 40%)")).toBe(readableOn("hsl(60deg 100% 40%)"));
+    expect(readableOn("hsl(66.6667grad 100% 40%)")).toBe(readableOn("hsl(60deg 100% 40%)"));
+    expect(readableOn("oklch(0.55 0.21 0.7417turn)")).toBe(readableOn("oklch(0.55 0.21 267deg)"));
+    expect(readableOn("oklch(0.55 0.21 4.66rad)")).toBe(readableOn("oklch(0.55 0.21 267deg)"));
+    expect(readableOn("oklch(0.55 0.21 296.67grad)")).toBe(readableOn("oklch(0.55 0.21 267deg)"));
   });
 
   it("gives up on colours it cannot evaluate at build time", () => {

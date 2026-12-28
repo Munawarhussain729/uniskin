@@ -9,6 +9,15 @@ function num(token: string, full: number): number {
   return token.endsWith("%") ? (parseFloat(token) / 100) * full : parseFloat(token);
 }
 
+/** CSS `<angle>` (`deg`, `turn`, `rad`, `grad`, or bare degrees) → degrees. */
+function angleToDegrees(token: string): number {
+  const n = parseFloat(token);
+  if (token.endsWith("turn")) return n * 360;
+  if (token.endsWith("grad")) return n * 0.9;
+  if (token.endsWith("rad")) return (n * 180) / Math.PI;
+  return n;
+}
+
 const linear = (c: number) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
 
 function hslToRgb(h: number, s: number, l: number): Rgb {
@@ -46,10 +55,10 @@ function toLinear(color: string): Rgb | undefined {
   const [a, b, c] = fn[2]!.split("/")[0]!.split(/[\s,]+/).filter(Boolean);
   if (a === undefined || b === undefined || c === undefined) return undefined;
   let rgb: Rgb;
-  if (fn[1] === "oklch") rgb = oklchToLinear(num(a, 1), num(b, 0.4), parseFloat(c));
+  if (fn[1] === "oklch") rgb = oklchToLinear(num(a, 1), num(b, 0.4), angleToDegrees(c));
   else if (fn[1]!.startsWith("hsl")) {
-    const h = ((parseFloat(a) % 360) + 360) % 360;
-    rgb = hslToRgb(h, parseFloat(b) / 100, parseFloat(c) / 100).map(linear) as Rgb;
+    const h = ((angleToDegrees(a) % 360) + 360) % 360;
+    rgb = hslToRgb(h, clamp(parseFloat(b) / 100), clamp(parseFloat(c) / 100)).map(linear) as Rgb;
   } else rgb = [a, b, c].map((t) => linear(clamp(num(t, 255) / 255))) as Rgb;
   return rgb.every(Number.isFinite) ? rgb : undefined;
 }
