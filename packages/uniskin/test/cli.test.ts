@@ -5,6 +5,7 @@ import { PassThrough } from "node:stream";
 import { beforeEach, describe, expect, it } from "vitest";
 import { main, promptSelect } from "../src/cli/main.js";
 import type { Io } from "../src/cli/init.js";
+import { checkTailwind } from "../src/cli/project.js";
 
 interface Harness {
   io: Io;
@@ -224,6 +225,25 @@ describe("init: Tailwind detection", () => {
     expect(await main(["init", "--yes"], h.io, root2)).toBe(1);
     expect(h.err[0]).toMatch(/older than/);
   });
+
+  it.each(["^4", "~4", "4", "4.x", "^4.x.x", "^4.3", "~4.3", ">=4", ">= 4.0.0", ">=3", "^4.3.3", "^5"])(
+    "accepts the declared range %s when Tailwind is not installed yet",
+    (range) => {
+      project(root, { tailwind: range });
+      expect(checkTailwind(root)).toEqual({ ok: true, version: range });
+    },
+  );
+
+  it.each(["^4.2.0", "~4.2.0", "~4.2", "4.2.x", "^3", "3.x", "4.3.2", "<4", ">=4 <4.3"])(
+    "rejects the declared range %s when Tailwind is not installed yet",
+    (range) => {
+      project(root, { tailwind: range });
+      expect(checkTailwind(root)).toEqual({
+        ok: false,
+        reason: `package.json declares tailwindcss "${range}", which is older than the supported 4.3.3. Upgrade Tailwind CSS first.`,
+      });
+    },
+  );
 
   it("prefers the installed version over the declared range", async () => {
     project(root, { tailwind: "^4.0.0", installed: "4.3.5" });

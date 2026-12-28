@@ -75,6 +75,19 @@ function parseVersion(text: string): Version | undefined {
   return [Number(m[1]), Number(m[2] ?? 0), Number(m[3] ?? 0)];
 }
 
+/**
+ * The version a declared range is judged by. In a single `^`, `~` or plain
+ * range, a part that is left out ("^4", "4.3.x") allows any value, so it counts
+ * as the highest one. `>=` has no upper limit at all.
+ */
+function rangeVersion(range: string): Version | undefined {
+  const m = /^(\^|~|>=)?\s*v?(\d+)(?:\.(\d+|[xX*]))?(?:\.(\d+|[xX*]))?$/.exec(range.trim());
+  if (!m) return parseVersion(range);
+  if (m[1] === ">=") return [Infinity, Infinity, Infinity];
+  const part = (text: string | undefined) => (text && /^\d/.test(text) ? Number(text) : Infinity);
+  return [Number(m[2]), part(m[3]), part(m[4])];
+}
+
 function gte(a: Version, b: Version): boolean {
   for (let i = 0; i < 3; i++) {
     if (a[i] !== b[i]) return a[i]! > b[i]!;
@@ -120,7 +133,7 @@ export function checkTailwind(cwd: string): TailwindCheck {
           reason: `Installed tailwindcss ${installed!.version} is older than the supported ${MIN_TAILWIND}. Upgrade Tailwind CSS first.`,
         };
   }
-  const declaredVersion = /^[\^~<>=\sv0-9.xX*|-]+$/.test(range) ? parseVersion(range) : undefined;
+  const declaredVersion = /^[\^~<>=\sv0-9.xX*|-]+$/.test(range) ? rangeVersion(range) : undefined;
   if (!declaredVersion) {
     return {
       ok: true,
