@@ -4,12 +4,27 @@ import { SNIPPETS } from "./snippets.generated.js";
 export interface AddOptions {
   /** Print every snippet id with its classes instead of one markup block. */
   list?: boolean;
-  /** Rewrite the markup for JSX (`class` → `className`, `for` → `htmlFor`). */
+  /** Rewrite the markup for JSX (React attribute names such as `className`, `htmlFor`, `tabIndex`). */
   jsx?: boolean;
 }
 
+const JSX_ATTRS: Record<string, string> = {
+  autocomplete: "autoComplete",
+  class: "className",
+  colspan: "colSpan",
+  contenteditable: "contentEditable",
+  datetime: "dateTime",
+  for: "htmlFor",
+  inputmode: "inputMode",
+  maxlength: "maxLength",
+  "stroke-width": "strokeWidth",
+  tabindex: "tabIndex",
+};
+
+const JSX_ATTR_RE = new RegExp(`(?<=\\s)(${Object.keys(JSX_ATTRS).join("|")})(?==)`, "g");
+
 function toJsx(markup: string): string {
-  return markup.replace(/(?<=\s)class=/g, "className=").replace(/(?<=\s)for=/g, "htmlFor=");
+  return markup.replace(JSX_ATTR_RE, (attr) => JSX_ATTRS[attr]!);
 }
 
 /** Prints the documented markup for a component. */
