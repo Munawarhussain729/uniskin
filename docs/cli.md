@@ -101,7 +101,7 @@ Names built at runtime (`ui-<?= $intent ?>`) are skipped. It looks for:
   `ui-table-sort`) — checked against the coverage matrix;
 - modifier classes with no component class on the same element.
 
-Exits 1 when any problem is found, so it can run in CI. Flags:
+Exits 1 when any problem is found, or when there is no file to check, so it can run in CI. Flags:
 
 - `paths`: files or directories (default: the current directory, recursively;
   `node_modules`, `dist`, build output and dot-directories are skipped).
