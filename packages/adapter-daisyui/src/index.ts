@@ -1099,7 +1099,6 @@ export default defineAdapter({
        secondary fill is about 2.6:1 in both modes); a near-black text clears 4.5:1 on them */
     calendar: {
       intents: {
-        primary: { "--ui-on-c": "#111827" },
         secondary: { "--ui-on-c": "#111827" },
         success: { "--ui-on-c": "#111827" },
         danger: { "--ui-on-c": "#111827" },
