@@ -17,6 +17,7 @@ const JSX_ATTRS: Record<string, string> = {
   for: "htmlFor",
   inputmode: "inputMode",
   maxlength: "maxLength",
+  popovertarget: "popoverTarget",
   "stroke-width": "strokeWidth",
   tabindex: "tabIndex",
 };

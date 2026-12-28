@@ -409,7 +409,7 @@ describe("add", () => {
     const list = harness();
     expect(await main(["add", "--list"], list.io, root)).toBe(0);
     const ids = list.out.map((line) => line.trim().split(/\s+/)[0]!);
-    const forbidden = /\s(autocomplete|class|colspan|contenteditable|datetime|for|inputmode|maxlength|stroke-width|tabindex)=/;
+    const forbidden = /\s(autocomplete|class|colspan|contenteditable|datetime|for|inputmode|maxlength|popovertarget|stroke-width|tabindex)=/;
     for (const id of ids) {
       const h = harness();
       expect(await main(["add", id, "--jsx"], h.io, root)).toBe(0);
