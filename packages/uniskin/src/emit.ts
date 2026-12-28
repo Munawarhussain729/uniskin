@@ -45,6 +45,11 @@ export interface EmittedRules {
   forced: Record<string, CssRuleObject>;
 }
 
+/** A nested rule, as opposed to a value: number, string or fallback array. */
+function isRule(value: unknown): value is CssRuleObject {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
 /** Re-point `ui-<keyframe>` references in declaration values at `replacement`. */
 function rePrefixKeyframes(
   rule: CssRuleObject,
@@ -53,10 +58,10 @@ function rePrefixKeyframes(
 ): CssRuleObject {
   const out: CssRuleObject = {};
   for (const [key, value] of Object.entries(rule)) {
-    out[key] =
-      typeof value === "string"
-        ? value.replace(ref, replacement)
-        : value && rePrefixKeyframes(value, ref, replacement);
+    const swap = (v: unknown) => (typeof v === "string" ? v.replace(ref, replacement) : v);
+    out[key] = isRule(value)
+      ? rePrefixKeyframes(value, ref, replacement)
+      : ((Array.isArray(value) ? value.map(swap) : swap(value)) as CssRuleObject[string]);
   }
   return out;
 }
@@ -70,7 +75,7 @@ function rePrefixClassSelectors(
   const out: CssRuleObject = {};
   for (const [key, value] of Object.entries(rule)) {
     out[key.replace(ref, replacement)] =
-      value && typeof value === "object" ? rePrefixClassSelectors(value, ref, replacement) : value;
+      isRule(value) ? rePrefixClassSelectors(value, ref, replacement) : value;
   }
   return out;
 }
@@ -231,11 +236,11 @@ function splitImportant(rule: CssRuleObject): [CssRuleObject | undefined, CssRul
   const important: CssRuleObject = {};
   const rest: CssRuleObject = {};
   for (const [key, value] of Object.entries(rule)) {
-    if (typeof value === "object") {
+    if (isRule(value)) {
       const [inner, other] = splitImportant(value);
       if (inner) important[key] = inner;
       if (other) rest[key] = other;
-    } else if (value?.endsWith("!important")) important[key] = value;
+    } else if (typeof value === "string" && value.endsWith("!important")) important[key] = value;
     else rest[key] = value;
   }
   const filled = (r: CssRuleObject) => (Object.keys(r).length > 0 ? r : undefined);
@@ -253,7 +258,7 @@ function withReducedMotion(rule: CssRuleObject): CssRuleObject {
   const out: CssRuleObject = {};
   let animates = false;
   for (const [key, value] of Object.entries(rule)) {
-    if (typeof value === "object" && value !== null) out[key] = withReducedMotion(value);
+    if (isRule(value)) out[key] = withReducedMotion(value);
     else {
       out[key] = value;
       if (key === "animation" && typeof value === "string" && value !== "none") animates = true;
