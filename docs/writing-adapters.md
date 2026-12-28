@@ -321,7 +321,7 @@ import adapter from "./my-adapter.js";
 const report = checkAdapter(adapter);
 console.log(`${report.covered}/${report.total} combinations defined`);
 for (const m of report.missing) console.log(m.whole ? `${m.component} (all)` : `${m.component}: ${m.slots.join(", ")}`);
-if (report.unknownSlots.length) console.error("never emitted:", report.unknownSlots);
+if (report.unknownSlots.length) console.error("unknown:", report.unknownSlots);
 ```
 
 - `missing` lists each component the adapter does not define at all
@@ -330,6 +330,8 @@ if (report.unknownSlots.length) console.error("never emitted:", report.unknownSl
   (`--ui-primary`), because the default intent rule picks the variable up.
 - `unknownSlots` lists keys outside the closed modifier sets (a
   `styles: { classic: ... }`, a misspelt `intent:`), which are never emitted.
+  A component that is not in the vocabulary (a misspelt `buton:`) is listed by
+  its name.
 - `complete` is `true` only when both lists are empty. Use it in a test if you
   want a port to stay complete as the vocabulary grows; leave it out if
   falling back is fine.

@@ -8,6 +8,7 @@ import {
   SIZES,
   STATES,
   STYLES,
+  VOCABULARY,
   type Adapter,
   type ComponentDef,
   type CssRuleObject,
@@ -303,15 +304,26 @@ const SLOT_KEYS: Record<string, readonly string[]> = {
   states: STATES,
 };
 
+function isComponentName(name: string): boolean {
+  return (VOCABULARY as readonly string[]).includes(name);
+}
+
 /**
  * Slot keys outside the closed modifier sets (`styles: { classic: … }`,
  * `states: { invalid: … }`, a misspelt `intent:`) are never emitted. List
  * them so the silent drop is visible. Skipped in production builds.
+ *
+ * A component outside the vocabulary (a misspelt `buton:`) is listed by its
+ * name alone. Its rules are emitted, but under a class nobody uses.
  */
 export function unknownSlots(adapter: Adapter): string[] {
   const out: string[] = [];
   for (const [name, def] of Object.entries(adapter.components ?? {})) {
     if (!def) continue;
+    if (!isComponentName(name)) {
+      out.push(name);
+      continue;
+    }
     for (const [group, value] of Object.entries(def)) {
       if (group === "base") continue;
       if (group === "variants") {
@@ -334,7 +346,17 @@ export function unknownSlots(adapter: Adapter): string[] {
 
 function warnUnknownSlots(adapter: Adapter): void {
   if (process.env.NODE_ENV === "production") return;
-  const unknown = unknownSlots(adapter);
+  const report = unknownSlots(adapter);
+  const components = Object.keys(adapter.components ?? {}).filter(
+    (name) => !isComponentName(name) && report.includes(name),
+  );
+  if (components.length > 0) {
+    console.warn(
+      `[uniskin] adapter "${adapter.name}" defines components that are not in the vocabulary: ${components.join(", ")}\n` +
+        `          → check the spelling; the component names are in docs/vocabulary.md.`,
+    );
+  }
+  const unknown = report.filter((key) => !components.includes(key));
   if (unknown.length === 0) return;
   console.warn(
     `[uniskin] adapter "${adapter.name}" defines slots that are never emitted: ${unknown.join(", ")}\n` +
