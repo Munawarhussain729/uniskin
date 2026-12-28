@@ -123,8 +123,9 @@ function uniskin(this: unknown, options: UniskinOptions = {}) {
   const adapter = resolveAdapter(options.adapter ?? "default", {
     base: stylesheetDir(this),
   });
+  // keyed on the option: a custom adapter may itself be named "default"
   let merged =
-    adapter.name === "default" ? defaultAdapter : mergeAdapter(defaultAdapter, adapter);
+    (options.adapter ?? "default") === "default" ? defaultAdapter : mergeAdapter(defaultAdapter, adapter);
   const { primary } = options;
   if (primary !== undefined) {
     merged = withPrimary(merged, String(primary), options["primary-foreground"]);
