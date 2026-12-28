@@ -68,3 +68,22 @@ describe("cli", () => {
     expect(await run("add", name)).toBe(1);
   });
 });
+
+describe("adapter declaration values", () => {
+  const card = (base: Record<string, unknown>) =>
+    mergeAdapter(defaultAdapter, { name: "x", components: { card: { base: base as never } } });
+
+  it.each(["ui", "uk"])("keeps numbers and fallback arrays with prefix %s", (prefix) => {
+    const merged = card({ "z-index": 40, display: ["-webkit-box", "flex"] });
+    const { utilities } = buildRules(merged, prefix, defaultKeyframes);
+    expect(utilities[`.${prefix}-card`]).toMatchObject({
+      "z-index": 40,
+      display: ["-webkit-box", "flex"],
+    });
+  });
+
+  it("accepts a number inside a forced-colors block", () => {
+    const merged = card({ "@media (forced-colors: active)": { opacity: 1 } });
+    expect(() => buildRules(merged, "ui", defaultKeyframes)).not.toThrow();
+  });
+});
