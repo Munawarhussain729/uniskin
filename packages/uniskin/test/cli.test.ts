@@ -385,6 +385,17 @@ describe("add", () => {
     expect(h.out.join("\n")).toContain('class="ui-modal-box"');
   });
 
+  it.each([
+    ["card-header", "card"],
+    ["ui-toggle-group", "toggle"],
+  ])("resolves the part class %s to the %s snippet", async (part, component) => {
+    const expected = harness();
+    await main(["add", component], expected.io, root);
+    const h = harness();
+    expect(await main(["add", part], h.io, root)).toBe(0);
+    expect(h.out).toEqual(expected.out);
+  });
+
   it("--jsx rewrites class and for attributes", async () => {
     const h = harness();
     expect(await main(["add", "field", "--jsx"], h.io, root)).toBe(0);

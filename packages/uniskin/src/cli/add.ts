@@ -23,7 +23,11 @@ export function add(name: string | undefined, opts: AddOptions, io: Io): number 
     throw new CliError(`Usage: uniskin add <component> [--jsx] — ${ids.length} components, see \`uniskin add --list\`.`);
   }
   const id = name.replace(/^ui-/, "");
-  const snippet = Object.hasOwn(SNIPPETS, id) ? SNIPPETS[id] : undefined;
+  // Snippet ids come from the first class of a docs heading; parts such as
+  // `card-header` resolve to the snippet that lists them.
+  const snippet = Object.hasOwn(SNIPPETS, id)
+    ? SNIPPETS[id]
+    : Object.values(SNIPPETS).find((s) => s.classes.includes(`ui-${id}`));
   if (!snippet) {
     throw new CliError(`No snippet "${name}". Available: ${ids.join(", ")}`);
   }

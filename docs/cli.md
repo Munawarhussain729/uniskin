@@ -80,6 +80,8 @@ uniskin add combobox > src/components/combobox.html
 - `uniskin add --list` prints every snippet id with its classes.
 - The name works with or without the `ui-` prefix (`uniskin add modal` or
   `uniskin add ui-modal`).
+- A part name prints the snippet that contains it: `uniskin add card-header`
+  prints the `card` snippet.
 - `--jsx` rewrites `class`/`for` to `className`/`htmlFor`.
 
 ## `uniskin snippets`
