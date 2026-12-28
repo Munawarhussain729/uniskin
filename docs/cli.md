@@ -95,8 +95,10 @@ editors or piping).
 ## `uniskin check [paths...]`
 
 Scans `class`/`className` attributes (and the `{`…`}` forms) in HTML, JS/TS,
-JSX, Vue, Svelte, Astro, MDX, PHP, Twig and ERB files for `ui-*` mistakes.
-Names built at runtime (`ui-<?= $intent ?>`) are skipped. It looks for:
+JSX, Vue, Svelte, Astro, MDX, PHP, Twig, ERB, Liquid (`.liquid`), HEEx (`.heex`),
+Razor (`.razor`, `.cshtml`), Nunjucks (`.njk`) and Handlebars (`.hbs`) files
+for `ui-*` mistakes.
+Names built at runtime (`ui-<?= $intent ?>`, `ui-@intent`) are skipped. It looks for:
 
 - classes that don't exist in the vocabulary (typos like `ui-primmary`);
 - modifiers a component can't take (`ui-lg` on `ui-field`, `ui-loading` on

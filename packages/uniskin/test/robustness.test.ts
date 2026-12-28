@@ -39,7 +39,10 @@ describe("adapter input", () => {
 });
 
 describe("uniskin check", () => {
-  it.each(["page.php", "page.twig", "page.erb"])("reads %s", async (file) => {
+  it.each([
+    "page.php", "page.twig", "page.erb",
+    "page.liquid", "page.heex", "page.razor", "page.cshtml", "page.njk", "page.hbs",
+  ])("reads %s", async (file) => {
     write(file, '<div class="ui-nonsense"></div>');
     expect(await run("check")).toBe(1);
     expect(out.join("\n")).toContain('unknown class "ui-nonsense"');
@@ -47,6 +50,11 @@ describe("uniskin check", () => {
 
   it("ignores class names built by a template expression", async () => {
     write("page.php", '<a class="ui-button ui-<?= $intent ?>">x</a>');
+    expect(await run("check")).toBe(0);
+  });
+
+  it("ignores class names built by a Razor expression", async () => {
+    write("page.razor", '<button class="ui-button ui-@intent">Save</button>');
     expect(await run("check")).toBe(0);
   });
 
