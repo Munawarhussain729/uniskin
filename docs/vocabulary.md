@@ -633,7 +633,7 @@ driven entirely by the `ui-active` state selectors, so
   the container, not per tab.
 - **`ui-tabs` sizes:** `ui-sm`, `ui-lg` — set `--ui-tab-*` padding/font
   vars the tabs inherit.
-- **`ui-tab` intents / sizes:** all five / `ui-sm`, `ui-lg`, for
+- **`ui-tab` intents / sizes:** all seven / `ui-sm`, `ui-lg`, for
   overriding a single tab.
 - **`ui-tab` states:** `ui-disabled`, `ui-loading`, `ui-active`.
 - **Native equivalents:** `:disabled`, `[aria-disabled="true"]`,
@@ -1595,7 +1595,7 @@ button label you build yourself.
 <span class="ui-spinner ui-primary" role="status" aria-label="Loading"></span>
 ```
 
-- **Modifiers:** the five intents colour the arc; `ui-sm` and `ui-lg` set
+- **Modifiers:** the seven intents colour the arc; `ui-sm` and `ui-lg` set
   the size. There are no style or state modifiers.
 - **Hooks:** `--ui-spinner-size`, `--ui-spinner-width`,
   `--ui-spinner-color`, `--ui-spinner-track`.
