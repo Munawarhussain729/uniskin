@@ -2,4 +2,4 @@
 "@uniskin/daisyui": patch
 ---
 
-The selected day in a `ui-calendar ui-primary` uses daisyUI's primary content colour again, so the date stays readable.
+The selected day in a `ui-calendar ui-primary` uses white text (overridable with `--ui-brand-fg`), so the date stays readable in light and dark.
