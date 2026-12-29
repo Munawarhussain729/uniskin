@@ -92,3 +92,15 @@ for (const width of [360, 545, 768, 1280]) {
     expect(metrics.ghRight).toBeLessThanOrEqual(width);
   });
 }
+
+test("first Tab focuses the skip link and Enter moves focus into main", async ({ page }) => {
+  await page.goto("/");
+  await page.keyboard.press("Tab");
+
+  const skipLink = page.getByRole("link", { name: "Skip to content" });
+  await expect(skipLink).toBeFocused();
+  await expect(skipLink).toBeVisible();
+
+  await page.keyboard.press("Enter");
+  await expect(page.locator("main")).toBeFocused();
+});
