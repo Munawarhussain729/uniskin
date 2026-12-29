@@ -57,7 +57,7 @@ release mechanics are in [releasing.md](releasing.md).
 ### Release sequence (every version)
 
 1. Every planned PR is merged and `main` is green.
-2. The Version Packages PR is reviewed and merged (check the bumped
+2. The owner opens the Version Packages PR, reviews and merges it (check the bumped
    versions and the changelog text).
 3. Publish `uniskin`, then the five adapters
    ([releasing.md](releasing.md); needs the owner's 2FA).
@@ -240,8 +240,8 @@ Criteria, all required:
 4. **Docs and examples.** Every component documented with markup,
    modifiers, native equivalents and accessibility notes; the site's
    demo and builder match the published packages.
-5. **Release hygiene.** The Release workflow opens the Version Packages
-   PR unattended; the tag workflow creates the GitHub Release; the smoke
+5. **Release hygiene.** The owner opens the Version Packages PR; the tag
+   workflow creates the GitHub Release; the smoke
    test passes against the published packages.
 6. **Support policy.** A short statement of supported Node and Tailwind
    versions, and of how deprecations are announced.
