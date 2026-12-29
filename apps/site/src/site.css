@@ -81,6 +81,37 @@ code {
 
 h1, h2, h3 { line-height: 1.15; }
 
+/* ---------- skip link ---------- */
+
+.skip-link {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+.skip-link:focus-visible {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 100;
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 0.5rem 1rem;
+  overflow: visible;
+  clip-path: none;
+  background: var(--paper-2);
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+}
+main:focus { outline: none; }
+
 /* ---------- header ---------- */
 
 .site-head { border-bottom: 1px solid var(--line); }
