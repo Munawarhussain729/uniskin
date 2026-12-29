@@ -96,4 +96,14 @@ test.describe("rating direction and motion", () => {
     expect(colours.system[0]).not.toBe(colours.system[1]);
     for (const colour of colours.system) expect(colours.fill).toContain(colour);
   });
+
+  test("forced colours keep the system focus ring", async ({ page }) => {
+    await openPlayground(page, "default", "light");
+    await page.emulateMedia({ forcedColors: "active" });
+    const adjust = await page
+      .locator(".ui-rating-star > input")
+      .first()
+      .evaluate((el) => getComputedStyle(el).getPropertyValue("forced-color-adjust"));
+    expect(adjust).toBe("auto");
+  });
 });
