@@ -35,6 +35,5 @@ a visible-but-non-blocking annotation instead of freezing every PR.
 
 - Status checks only appear in the picker after a workflow has produced
   them once — open a throwaway PR first if a check isn't listed.
-- The "Version Packages" PR opened by `changesets/action` is authored by
-  `github-actions[bot]`; with PR-required protection it still needs a
-  human review/merge, which is what you want.
+- The "Version Packages" PR is opened by the owner (see
+  [releasing.md](releasing.md)), so CI runs on it like on any other PR.

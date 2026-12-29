@@ -82,8 +82,7 @@ Semver rules (from 1.0.0; the stable surface is in
 - chores that touch nothing published (CI, repo docs, the private apps)
   need no changeset
 - **never hand-edit** a `version` field or a `CHANGELOG.md` — the
-  automated Version Packages PR rewrites them mechanically on merge to
-  `main`
+  owner's Version Packages PR rewrites them with `pnpm changeset version`
 
 The private apps (`playground`, `site`) are ignored by changesets and
 are never published. Publishing itself is manual and owner-only — never

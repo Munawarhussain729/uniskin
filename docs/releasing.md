@@ -1,34 +1,27 @@
 # Releasing
 
-Releases are two phases: an automated **Version Packages** PR, then a
-**manual** publish by the owner. Nothing publishes to npm from CI — there
-is no npm token in the workflows and no `publish` step.
+Releases are two phases, both done by the owner: a **Version Packages** PR,
+then a publish. Nothing publishes to npm from CI — there is no npm token in
+the workflows and no `publish` step.
 
-## What the automation does
+## The Version Packages PR
 
-`.github/workflows/release.yml` runs `changesets/action` in version-PR
-mode on every push to `main`:
+Feature PRs should include a changeset (`pnpm changeset`) when they change
+published behaviour. When it is time to release, apply the pending ones:
 
-- If pending changesets exist, it runs `pnpm changeset version` — bumps
-  versions, rewrites changelogs, applies internal `workspace:^` bumps
-  (`updateInternalDependencies: "patch"` in `.changeset/config.json`) —
-  and opens or updates a PR titled **"Version Packages"**.
-- If nothing is pending, the PR closes itself / stays absent.
+```sh
+git checkout main && git pull
+git checkout -b release
+pnpm install --frozen-lockfile
+pnpm changeset version
+git commit -am "chore: version packages"
+git push -u origin release
+gh pr create --title "Version Packages" --body ""
+```
 
-Feature PRs should include a changeset (`pnpm changeset`) when they
-change published behaviour.
-
-A PR opened by the workflow's `GITHUB_TOKEN` does not trigger CI, because
-GitHub suppresses recursive workflow events from that token. If checks must
-run on the generated branch, open the Version Packages PR by hand instead;
-that manual open event does trigger CI.
-
-## Allowing the Version Packages PR
-
-The workflow can only open that PR if **Settings → Actions → General →
-"Allow GitHub Actions to create and approve pull requests"** is on. With it
-off, the run fails after pushing `changeset-release/main`; open the PR from
-that branch by hand.
+`pnpm changeset version` bumps versions, rewrites changelogs, removes the
+applied changesets and applies internal `workspace:^` bumps
+(`updateInternalDependencies: "patch"` in `.changeset/config.json`).
 
 ## The short way (owner)
 
@@ -48,9 +41,8 @@ steps below. The site deploy stays manual (step 6).
 ## The manual sequence (owner)
 
 1. **Review the "Version Packages" PR.** Check the bumped versions and
-   changelogs. To change a bump, push a commit editing the pending
-   `.changeset/*.md` files; the action regenerates the PR on the next
-   push to `main`.
+   changelogs. To change a bump, edit the pending `.changeset/*.md` files
+   first and run `pnpm changeset version` again from a fresh branch.
 2. **Merge the PR.** Squash or merge normally.
 3. **Check npm authentication, then publish locally with 2FA.** npm
    commands must run outside this repository because `devEngines` requires
