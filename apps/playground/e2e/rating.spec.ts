@@ -97,7 +97,8 @@ test.describe("rating direction and motion", () => {
     for (const colour of colours.system) expect(colours.fill).toContain(colour);
   });
 
-  test("forced colours keep the system focus ring", async ({ page }) => {
+  test("forced colours keep the system focus ring", async ({ page, browserName }) => {
+    test.skip(browserName === "webkit", "WebKit has no forced-color-adjust");
     await openPlayground(page, "default", "light");
     await page.emulateMedia({ forcedColors: "active" });
     const adjust = await page
