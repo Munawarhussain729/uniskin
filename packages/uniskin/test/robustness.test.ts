@@ -39,6 +39,18 @@ describe("adapter input", () => {
 });
 
 describe("uniskin check", () => {
+  it("fails when there is no file to check", async () => {
+    write("page.txt", '<div class="ui-nonsense"></div>');
+    expect(await run("check")).toBe(1);
+    expect(out.join("\n")).toContain("No files to check");
+  });
+
+  it.each(["uk", "uk-"])("reads --prefix %s like the plugin does", async (prefix) => {
+    write("page.html", '<div class="uk-nonsense"></div>');
+    expect(await run("check", "--prefix", prefix)).toBe(1);
+    expect(out.join("\n")).toContain('unknown class "uk-nonsense"');
+  });
+
   it.each(["page.php", "page.twig", "page.erb"])("reads %s", async (file) => {
     write(file, '<div class="ui-nonsense"></div>');
     expect(await run("check")).toBe(1);

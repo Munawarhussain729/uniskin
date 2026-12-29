@@ -96,7 +96,8 @@ function issuesIn(rel: string, text: string, prefix: string, allow: Set<string>)
 /** Lints markup for ui-* classes that don't exist or aren't valid on a component. */
 export function check(opts: CheckOptions, io: Io): number {
   const root = path.resolve(opts.cwd);
-  const prefix = opts.prefix ?? "ui";
+  // trailing dashes are dropped the same way the plugin drops them
+  const prefix = opts.prefix?.replace(/-+$/, "") || "ui";
   const allow = new Set(opts.allow ?? []);
   const files: string[] = [];
   for (const target of opts.paths.length ? opts.paths : ["."]) {
@@ -109,6 +110,10 @@ export function check(opts: CheckOptions, io: Io): number {
     }
     if (stat.isDirectory()) files.push(...walk(abs));
     else files.push(abs);
+  }
+  // "clean" would be a false pass when nothing was looked at
+  if (files.length === 0) {
+    throw new CliError(`No files to check. Supported extensions: ${[...EXTENSIONS].join(" ")}`);
   }
   const issues: Issue[] = [];
   for (const file of files) {
