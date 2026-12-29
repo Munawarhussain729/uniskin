@@ -79,10 +79,32 @@ test.describe("rating direction and motion", () => {
     expect(dir).toBe("rtl");
   });
 
-  test("the forced-colours fallback is a plain glyph colour", async ({ page }) => {
+  test("forced colours keep filled and empty stars apart", async ({ page }) => {
     await openPlayground(page, "default", "light");
     await page.emulateMedia({ forcedColors: "active" });
-    const bg = await page.locator("#rating-read-half").evaluate((el) => getComputedStyle(el, "::before").backgroundImage);
-    expect(bg).toBe("none");
+    const star = page.locator("#rating-read-half");
+    const colours = await star.evaluate((el) => {
+      const probe = document.body.appendChild(document.createElement("span"));
+      probe.style.cssText = "forced-color-adjust:none";
+      const system = ["CanvasText", "GrayText"].map((name) => {
+        probe.style.color = name;
+        return getComputedStyle(probe).color;
+      });
+      probe.remove();
+      return { system, fill: getComputedStyle(el, "::before").backgroundImage };
+    });
+    expect(colours.system[0]).not.toBe(colours.system[1]);
+    for (const colour of colours.system) expect(colours.fill).toContain(colour);
+  });
+
+  test("forced colours keep the system focus ring", async ({ page, browserName }) => {
+    test.skip(browserName === "webkit", "WebKit has no forced-color-adjust");
+    await openPlayground(page, "default", "light");
+    await page.emulateMedia({ forcedColors: "active" });
+    const adjust = await page
+      .locator(".ui-rating-star > input")
+      .first()
+      .evaluate((el) => getComputedStyle(el).getPropertyValue("forced-color-adjust"));
+    expect(adjust).toBe("auto");
   });
 });

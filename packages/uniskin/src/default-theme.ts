@@ -4360,8 +4360,14 @@ export const defaultAdapter = defineAdapter({
           "background-clip": "text",
           color: "transparent",
         },
+        /* system colours keep filled and empty stars apart; without opting out,
+           forced colours paint every star the same */
         "@media (forced-colors: active)": {
-          '&[role="img"]::before': { "background-image": "none", color: "CanvasText" },
+          "forced-color-adjust": "none",
+          "--ui-rating-fill": "CanvasText",
+          "--ui-rating-empty": "GrayText",
+          /* the input paints only its focus ring, which keeps the system colour */
+          "& .ui-rating-star > input": { "forced-color-adjust": "auto" },
         },
         "&:not(:has(.ui-rating-star:hover)) .ui-rating-star:has(input:checked)": { color: "var(--ui-rating-fill)" },
         "&:not(:has(.ui-rating-star:hover)) .ui-rating-star:has(~ .ui-rating-star input:checked)": {
