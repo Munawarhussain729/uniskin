@@ -40,7 +40,7 @@ describe("adapter input", () => {
 
 describe("uniskin check", () => {
   it("fails when there is no file to check", async () => {
-    write("page.liquid", '<div class="ui-nonsense"></div>');
+    write("page.txt", '<div class="ui-nonsense"></div>');
     expect(await run("check")).toBe(1);
     expect(out.join("\n")).toContain("No files to check");
   });
