@@ -69,6 +69,8 @@ const uiMap = {
   "--ui-radius": "var(--radius)",
   /* shadcn's secondary is already a soft tint: use it (and its foreground)
      as the soft look so ui-secondary ui-soft stays above WCAG AA */
+  /* the same pale fill is unreadable as text (menu, command and accordion labels) */
+  "--ui-secondary-text": "var(--ui-secondary-fg)",
   "--ui-secondary-soft": "var(--ui-secondary)",
   "--ui-secondary-soft-fg": "var(--ui-secondary-fg)",
   /* shadcn's destructive is ~3.6:1 as text on white: error messages and
