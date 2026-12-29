@@ -51,6 +51,15 @@ function intentMap(extra?: (intent: Intent) => CssRuleObject): Record<Intent, Cs
 
 const intents = intentMap();
 
+/* Menu and command labels sit on tinted rows, even at rest in a soft menu.
+   Prefer a secondary foreground over a pale fill when no text token is set. */
+const itemIntents = intentMap((intent) =>
+  intent === "secondary"
+    ? { "--ui-c-text": "var(--ui-secondary-text, var(--ui-secondary-soft-fg, var(--ui-secondary)))" }
+    : {},
+);
+const itemText = "color-mix(in oklab, var(--ui-c-text) 75%, var(--ui-surface-fg))";
+
 /** Variables for the neutral (no intent) look. */
 const neutralVars: CssRuleObject = {
   "--ui-c": "var(--ui-neutral)",
@@ -2243,7 +2252,7 @@ export const defaultAdapter = defineAdapter({
         "line-height": "1.3",
         "text-align": "start",
         "text-decoration": "none",
-        color: "var(--ui-c-text)",
+        color: itemText,
         "background-color": "transparent",
         border: "0",
         "border-radius": "calc(var(--ui-radius) * 0.75)",
@@ -2252,7 +2261,7 @@ export const defaultAdapter = defineAdapter({
         /* :hover, keyboard focus and the headless library's highlight */
         "&:hover, &:focus-visible, &[data-highlighted]": {
           "background-color": "var(--ui-menu-item-hover-bg, color-mix(in oklab, var(--ui-c-text) 6%, transparent))",
-          color: "var(--ui-menu-item-hover-fg, var(--ui-c-text))",
+          color: `var(--ui-menu-item-hover-fg, ${itemText})`,
         },
         "&:focus-visible": { outline: "2px solid var(--ui-ring)", "outline-offset": "-2px" },
         /* a checked menuitemcheckbox / menuitemradio shows a trailing check;
@@ -2264,7 +2273,7 @@ export const defaultAdapter = defineAdapter({
         },
         "@media (prefers-reduced-motion: reduce)": { transition: "none" },
       },
-      intents,
+      intents: itemIntents,
       sizes: {
         sm: { "--ui-menu-fs": "0.8125rem", "--ui-menu-item-py": "0.25rem", "--ui-menu-item-px": "0.5rem" },
         lg: { "--ui-menu-fs": "1.0625rem", "--ui-menu-item-py": "0.5rem", "--ui-menu-item-px": "0.75rem" },
@@ -5105,7 +5114,7 @@ export const defaultAdapter = defineAdapter({
         "border-inline-start": "2px solid transparent",
         "border-radius": "calc(var(--ui-radius) * 0.75)",
         "background-color": "transparent",
-        color: "var(--ui-c-text)",
+        color: itemText,
         font: "inherit",
         "text-align": "start",
         "text-decoration": "none",
@@ -5120,7 +5129,7 @@ export const defaultAdapter = defineAdapter({
         "&[hidden]": { display: "none" },
         "@media (prefers-reduced-motion: reduce)": { transition: "none" },
       },
-      intents,
+      intents: itemIntents,
       states: {
         disabled: { opacity: "0.5", cursor: "not-allowed", "pointer-events": "none" },
         active: {

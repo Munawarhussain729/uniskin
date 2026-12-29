@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { INTENTS } from "uniskin/adapter";
 import { ADAPTERS, MODES, openPlayground } from "./helpers.js";
 
 /**
@@ -11,7 +12,7 @@ import { ADAPTERS, MODES, openPlayground } from "./helpers.js";
  * neutral field border of the default and shadcn skins.
  */
 
-const INTENTS = ["primary", "success", "warning", "danger", "info", "dark"];
+const CONTROL_INTENTS = INTENTS.filter((intent) => intent !== "secondary");
 const STYLES = ["", "ui-outline", "ui-soft"];
 
 /** Runs in the browser: resolved colours via canvas, so oklch()/color-mix() work. */
@@ -67,7 +68,7 @@ for (const adapter of ADAPTERS) {
       await openPlayground(page, adapter, mode);
       await page.addStyleTag({ content: "*,*::before,*::after{transition:none!important}" });
       const cases: Array<{ name: string; html: string; kind: "checked" | "unchecked" | "field" }> = [];
-      for (const i of INTENTS) {
+      for (const i of CONTROL_INTENTS) {
         for (const s of STYLES) {
           const c = `ui-${i} ${s}`;
           cases.push({ name: `checkbox ${c}`, kind: "checked", html: `<input type="checkbox" checked class="ui-checkbox ${c}">` });
@@ -101,6 +102,46 @@ for (const adapter of ADAPTERS) {
         expect(v, `${adapter}/${mode} ${r.name} boundary`).toBeGreaterThanOrEqual(3);
         if (r.dot != null && r.kind === "checked") {
           expect(r.dot, `${adapter}/${mode} ${r.name} dot`).toBeGreaterThanOrEqual(3);
+        }
+      }
+    });
+
+    test(`${adapter}/${mode}: menu and command item text is >= 4.5:1`, async ({ page }) => {
+      await openPlayground(page, adapter, mode);
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await page.evaluate(() => {
+        const host = document.createElement("div");
+        host.id = "contrast-items";
+        host.style.padding = "16px";
+        host.innerHTML = `
+          <div class="ui-menu"><button class="ui-menu-item">Rename</button></div>
+          <div class="ui-menu ui-soft"><button class="ui-menu-item">Rename</button></div>
+          <div class="ui-command"><button class="ui-command-item">Rename</button></div>`;
+        document.body.prepend(host);
+      });
+      const items = page.locator("#contrast-items button");
+      await expect(items).toHaveCount(3);
+      for (const item of await items.all()) {
+        await page.mouse.move(0, 0);
+        for (const state of ["rest", "highlighted", "active", "hover"]) {
+          if (state === "hover") await item.hover();
+          const results = await item.evaluate(
+            (el, { fn, intents, state }) => {
+              const measureFn = eval(`(${fn})`) as (node: Element) => { text: number };
+              el.toggleAttribute("data-highlighted", state === "highlighted");
+              el.classList.toggle("ui-active", state === "active");
+              return intents.map((intent) => {
+                el.classList.add(`ui-${intent}`);
+                const { text } = measureFn(el);
+                el.classList.remove(`ui-${intent}`);
+                return { name: `${el.parentElement!.className} ${intent}`, text };
+              });
+            },
+            { fn: measure.toString(), intents: INTENTS, state },
+          );
+          for (const { name, text } of results) {
+            expect.soft(text, `${adapter}/${mode} ${name} ${state}`).toBeGreaterThanOrEqual(4.5);
+          }
         }
       }
     });
