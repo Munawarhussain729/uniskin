@@ -1,5 +1,11 @@
 # @uniskin/shadcn
 
+## 1.8.0
+
+### Patch Changes
+
+- d15a38f: `ui-secondary` text is now readable: menu items, command items, open accordion and collapsible labels and other secondary-coloured text use shadcn's `secondary-foreground` instead of the pale `secondary` fill.
+
 ## 1.7.0
 
 No changes in this release.

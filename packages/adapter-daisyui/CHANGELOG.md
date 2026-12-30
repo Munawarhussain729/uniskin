@@ -1,5 +1,11 @@
 # @uniskin/daisyui
 
+## 1.8.0
+
+### Patch Changes
+
+- 68b6191: The selected day in a `ui-calendar ui-primary` uses white text (overridable with `--ui-brand-fg`), so the date stays readable in light and dark.
+
 ## 1.7.0
 
 No changes in this release.
