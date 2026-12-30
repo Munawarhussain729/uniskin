@@ -1,5 +1,24 @@
 # uniskin
 
+## 1.8.0
+
+### Minor Changes
+
+- df13c25: Declarative JSON themes: `adapter: "./my-theme.json"` loads a theme written as data. The file is parsed with `JSON.parse` and validated before merging, so nothing in it runs. Ships `uniskin/adapter.schema.json` for editor completion and validation.
+
+### Patch Changes
+
+- eafc3d3: A custom adapter whose `name` is `"default"` is now applied. It used to be ignored without a warning.
+- 728d4fa: Rewrite all HTML/SVG attributes that React spells differently (`tabindex`, `maxlength`, `colspan`, `autocomplete`, `contenteditable`, `datetime`, `inputmode`, `popovertarget`, `stroke-width`) alongside `class` and `for` in `uniskin add --jsx`.
+- 916b5f5: Let `uniskin add` find a snippet by any of its classes, so part names such as `card-header` or `toggle-group` no longer fail with `No snippet`.
+- 705bfdb: `uniskin check` no longer reports `clean` when it scanned no files (it now exits 1), and `--prefix uk-` works like `--prefix uk`.
+- 3067bfa: Convert CSS `<angle>` hue units (`turn`, `rad`, `grad`) to degrees for `hsl()` and `oklch()` in `readableOn()`/`contrastOn()`, and clamp `hsl()` saturation and lightness to `0–100%`.
+- b5590a7: Numbers and fallback arrays in adapter declarations are emitted as written. They used to be dropped, turned into objects, or could crash the build.
+- 2c3fad0: `uniskin init` no longer rejects a declared Tailwind range that leaves parts open, such as `^4` or `>=4`, before Tailwind is installed.
+- 406ad6d: `ui-rating` shows its value in forced-colors mode. Filled and empty stars used to be drawn in the same colour.
+- 972e086: Improve text contrast for menu and command items on soft, highlighted and active backgrounds.
+- ef74e6a: A component name that is not in the vocabulary (`components: { buton: … }`) in a JS adapter now gives a warning, and `checkAdapter` lists it in `unknownSlots`. Its CSS is still emitted.
+
 ## 1.7.0
 
 ### Minor Changes
