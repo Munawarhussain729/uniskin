@@ -13,6 +13,13 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
+    # TypeScript 7 breaks build and lint, and adopt uses the compiler API at runtime.
+    # Take these majors by hand, each in its own PR.
+    ignore:
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "sass"
+        update-types: ["version-update:semver-major"]
     groups:
       production-dependencies:
         dependency-type: "production"
