@@ -405,6 +405,18 @@ describe("add", () => {
     expect(out).not.toContain(' class="ui-field"');
   });
 
+  it("--jsx leaves no lowercase React-renamed HTML/SVG attributes in any snippet", async () => {
+    const list = harness();
+    expect(await main(["add", "--list"], list.io, root)).toBe(0);
+    const ids = list.out.map((line) => line.trim().split(/\s+/)[0]!);
+    const forbidden = /\s(autocomplete|class|colspan|contenteditable|datetime|for|inputmode|maxlength|popovertarget|stroke-width|tabindex)=/;
+    for (const id of ids) {
+      const h = harness();
+      expect(await main(["add", id, "--jsx"], h.io, root)).toBe(0);
+      expect(h.out.join("\n"), `snippet "${id}"`).not.toMatch(forbidden);
+    }
+  });
+
   it("--list prints every snippet id", async () => {
     const h = harness();
     expect(await main(["add", "--list"], h.io, root)).toBe(0);

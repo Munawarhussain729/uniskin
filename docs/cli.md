@@ -82,7 +82,11 @@ uniskin add combobox > src/components/combobox.html
   `uniskin add ui-modal`).
 - A part name prints the snippet that contains it: `uniskin add card-header`
   prints the `card` snippet.
-- `--jsx` rewrites `class`/`for` to `className`/`htmlFor`.
+- `--jsx` rewrites HTML/SVG attributes to their React JSX names (`class`/`for`,
+  `tabindex`, `maxlength`, `colspan`, `autocomplete`, `contenteditable`,
+  `datetime`, `inputmode`, `popovertarget`, `stroke-width` → `className`,
+  `htmlFor`, `tabIndex`, `maxLength`, `colSpan`, `autoComplete`,
+  `contentEditable`, `dateTime`, `inputMode`, `popoverTarget`, `strokeWidth`).
 
 ## `uniskin snippets`
 
