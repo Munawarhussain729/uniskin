@@ -133,13 +133,13 @@ If variables such as `--primary` are set on a wrapper instead of `:root`, add
 
 ### A custom intent
 
-To colour a button something other than the five intents, set the composition
+To colour a button something other than the seven intents, set the composition
 variables from an `@utility`:
 
 ```css
-@utility intent-info {
-  --ui-c: hsl(var(--info));                 /* fill and border */
-  --ui-on-c: hsl(var(--info-foreground));   /* text on the fill */
+@utility intent-brand {
+  --ui-c: hsl(var(--brand));                /* fill and border */
+  --ui-on-c: hsl(var(--brand-foreground));  /* text on the fill */
   --ui-c-text: var(--ui-c);                 /* outline and ghost text */
   --ui-c-soft: color-mix(in oklab, var(--ui-c) 14%, var(--ui-surface));
   --ui-c-soft-fg: color-mix(in oklab, var(--ui-c) 80%, var(--ui-surface-fg));
@@ -147,7 +147,7 @@ variables from an `@utility`:
 ```
 
 ```html
-<button class="ui-button intent-info">Details</button>
+<button class="ui-button intent-brand">Details</button>
 ```
 
 Hover follows `--ui-c`. Use `@utility`, not a class in `@layer components`,
