@@ -24,8 +24,26 @@ const JSX_ATTRS: Record<string, string> = {
 
 const JSX_ATTR_RE = new RegExp(`(?<=\\s)(${Object.keys(JSX_ATTRS).join("|")})(?==)`, "g");
 
+// The documented snippets use simple declarations with no embedded semicolons.
+function jsxStyle(css: string): string {
+  const entries: string[] = [];
+  for (const declaration of css.split(";")) {
+    const colon = declaration.indexOf(":");
+    if (colon < 0) continue;
+    const name = declaration.slice(0, colon).trim();
+    const value = declaration.slice(colon + 1).trim();
+    const key = name.startsWith("--")
+      ? JSON.stringify(name)
+      : name.replace(/-([a-z])/g, (_, letter: string) => letter.toUpperCase());
+    entries.push(`${key}: ${JSON.stringify(value)}`);
+  }
+  return `style={{ ${entries.join(", ")} }}`;
+}
+
 function toJsx(markup: string): string {
-  return markup.replace(JSX_ATTR_RE, (attr) => JSX_ATTRS[attr]!);
+  return markup
+    .replace(JSX_ATTR_RE, (attr) => JSX_ATTRS[attr]!)
+    .replace(/(?<=\s)style="([^"]*)"/g, (_, css: string) => jsxStyle(css));
 }
 
 /** Prints the documented markup for a component. */

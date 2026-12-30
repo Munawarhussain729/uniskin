@@ -5,6 +5,7 @@ import { PassThrough } from "node:stream";
 import { beforeEach, describe, expect, it } from "vitest";
 import { main, promptSelect } from "../src/cli/main.js";
 import type { Io } from "../src/cli/init.js";
+import { SNIPPETS } from "../src/cli/snippets.generated.js";
 import { checkTailwind } from "../src/cli/project.js";
 
 interface Harness {
@@ -415,6 +416,42 @@ describe("add", () => {
       expect(await main(["add", id, "--jsx"], h.io, root)).toBe(0);
       expect(h.out.join("\n"), `snippet "${id}"`).not.toMatch(forbidden);
     }
+  });
+
+  it("--jsx never prints string styles and plain HTML stays verbatim", async () => {
+    for (const [id, { markup }] of Object.entries(SNIPPETS)) {
+      const jsx = harness();
+      expect(await main(["add", id, "--jsx"], jsx.io, root)).toBe(0);
+      expect(jsx.out.join("\n"), id).not.toMatch(/\sstyle\s*=\s*["']/);
+
+      const html = harness();
+      expect(await main(["add", id], html.io, root)).toBe(0);
+      expect(html.out, id).toEqual([markup]);
+    }
+  });
+
+  it.each<[string, string[]]>([
+    ["aspect-ratio", ['"--ui-aspect-ratio": "4 / 3", maxWidth: "20rem"']],
+    ["chart-legend", [
+      '"--ui-chart-c": "var(--ui-chart-muted)"',
+      '"--ui-chart-c": "var(--ui-chart-3)"',
+      'position: "static"',
+    ]],
+    ["progressbar", ['"--ui-progress-value": "60"']],
+    ["rating", ['"--ui-rating-value": "3.5"']],
+    ["resizable", [
+      '"--ui-resizable-min": "6rem", "--ui-resizable-max": "24rem"',
+      '"--ui-resizable-size": "38%"',
+      '"--ui-resizable-size": "62%"',
+    ]],
+    ["scroll-area", ['maxHeight: "9rem"']],
+    ["sidebar", ['display: "flex", minHeight: "100vh"']],
+    ["skeleton", ['"--ui-skeleton-w": "55%"', '"--ui-skeleton-w": "80%"']],
+    ["slider", ['"--ui-slider-fill": "40%"']],
+  ])("--jsx emits style objects for %s", async (id, styles) => {
+    const h = harness();
+    expect(await main(["add", id, "--jsx"], h.io, root)).toBe(0);
+    expect(h.out.join("\n").match(/\bstyle=\{\{.*?\}\}/g)).toEqual(styles.map((s) => `style={{ ${s} }}`));
   });
 
   it("--list prints every snippet id", async () => {
