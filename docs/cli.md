@@ -87,6 +87,8 @@ uniskin add combobox > src/components/combobox.html
   `datetime`, `inputmode`, `popovertarget`, `stroke-width` → `className`,
   `htmlFor`, `tabIndex`, `maxLength`, `colSpan`, `autoComplete`,
   `contentEditable`, `dateTime`, `inputMode`, `popoverTarget`, `strokeWidth`).
+  It also converts inline styles to JSX objects, for example
+  `style={{ "--ui-aspect-ratio": "4 / 3", maxWidth: "20rem" }}`.
 
 ## `uniskin snippets`
 
